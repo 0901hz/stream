@@ -102,8 +102,7 @@
     const ID = "6HaGTQPmzraVmaVxvz6EUc";
     const fmt = (n) => Number(n).toLocaleString("ko-KR");
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const clean = (t) => t.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, "").trim();   // 괄호 안 설명은 빼고 보여요
-    // 원곡만: 이름에 아래 말이 들어간 버전(리믹스·인스트루멘털 등)은 빼요. 새 버전을 빼려면 여기에 | 로 단어를 추가하세요
+    const clean = (t) => t.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, "").trim();
     const VER = /remix|instrumental|acapella|a cappella|sped up|slowed|\bmix\b|band ver|alternate|extended/i;
     const list = document.getElementById("stream-list");
 
@@ -112,15 +111,11 @@
       const jk = db[ID];
       const top = Object.values(jk.songs).filter((s) => !VER.test(s.title)).sort((a, b) => b.streams - a.streams);
       window.stDates.spotify = "기준일 " + jk.date.replace(/-/g, ". ") + ".";
-      // 억·만 단위로 짧게: 487,660,000 → 4억 8,766만
       const kr = (n) => { const e = Math.floor(n / 1e8), m = Math.floor((n % 1e8) / 1e4); return (e ? e + "억" : "") + (m ? (e ? " " : "") + fmt(m) + "만" : "") || fmt(n); };
-      // 다음 목표: n 을 st 단위로 올림
       const goal = (n, st) => Math.floor(n / st) * st + st;
-      // 지금 속도(어제 하루 증가량)로 목표까지 며칠 걸릴지. 1000일 넘으면 안 보여요
       const eta = (left, d) => { if (!d) return ""; const n = Math.ceil(left / d); return n > 999 ? "" : " · 약 " + fmt(n) + "일"; };
       const total = top.reduce((t, s) => t + (s.daily || 0), 0);
       const sum = document.getElementById("stSum");
-      // 곧 달성: 다음 1억 목표까지 30일 이내
       const SOON = 30, days = (s) => s.daily ? Math.ceil((goal(s.streams, 1e8) - s.streams) / s.daily) : Infinity;
       const nBil = top.filter((s) => s.streams >= 1e9).length, nSoon = top.filter((s) => days(s) <= SOON).length;
       sum.innerHTML = '<div class="st-sum-a"><small>' + jk.date.slice(5).replace("-", ".") + ' 하루 전체 곡 합계</small><b>+' + fmt(total) + "</b></div>" +
@@ -130,7 +125,6 @@
       const draw = (k) => {
         const list2 = k === "daily" ? top.slice().sort((a, b) => (b.daily || 0) - (a.daily || 0)) : top;
         list.innerHTML = list2.map((s, i) => {
-          // 가까운 목표(1억 단위)는 막대로, 10억 넘은 곡은 큰 목표(5억 단위)도 한 줄 더
           const g = goal(s.streams, 1e8), pct = Math.max(2, Math.round((s.streams - (g - 1e8)) / 1e8 * 100));
           const big = s.streams >= 1e9 ? goal(s.streams, 5e8) : 0;
           const soon = days(s) <= SOON;
@@ -162,7 +156,6 @@
     }
   </script>
   <script>
-  /* 차트 안내: 제목 옆 ⓘ 를 누르면 지금 보는 탭(멜론 · 스포티파이)의 설명이 팝업으로 떠요. 문구는 여기서 고쳐요 */
   (function () {
     var INFO = {
       melon: [
