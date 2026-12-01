@@ -12,7 +12,7 @@
     if (!s) { body.innerHTML = '<p class="sg-empty">아직 정리된 곡 기록이 없어요.</p>'; return; }
     document.getElementById("sgTitle").textContent = s.title;
     document.getElementById("sgSub").textContent = "발매 " + s.release + " · 차트 기록과 달성 기록을 모았어요.";
-    document.title = s.title + " 곡 기록 - 정국음원정보팀";
+    document.title = s.title + " 곡 기록 - 정국 음원정보팀";
 
     /* 1. 요약: 순위 칸 + 스포티파이 · 유튜브 누적(봇 데이터로 채워요) */
     var sum = s.summary.map(function (x) { return '<div class="sg-sc"><small>' + esc(x[0]) + '</small><b class="g">' + esc(x[1]) + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") +
