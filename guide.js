@@ -172,10 +172,10 @@ function render() {
           list.map(function (t) { n++; return '<li><i>' + n + "</i><span>" + t + "</span></li>"; }).join("") + "</ol></div>";
       }
       views.detail.innerHTML = modeBar +
-        '<a class="wv-go" href="' + W.url + '" target="_blank" rel="noopener">정국음원정보팀 뮤직웨이브 바로가기 ›</a>' +
+        '<a class="wv-go" href="' + W.url + '" target="_blank" rel="noopener">정국 음원정보팀 뮤직웨이브 바로가기 ›</a>' +
         '<div class="wv-box">' + grp("처음 한 번", W.first || []) + grp("다음부터 들어올 때", W.again || []) +
         (W.image ? '<button type="button" class="wv-pic" data-zoom="' + W.image + '">그림으로 보기 ›</button>' : "") + "</div>";
-      title = "뮤직웨이브로 함께 듣기"; sub = "정국음원정보팀 채널을 북마크하고 같이 들어요";
+      title = "뮤직웨이브로 함께 듣기"; sub = "정국 음원정보팀 채널을 북마크하고 같이 들어요";
     } else {
       views.detail.innerHTML = modeBar + rows + '<div class="g-tip"><b>TIP</b><p>' + s.tip + '</p></div>';
       title = s.name + " 스트리밍 가이드"; sub = "스트리밍 시작 전 준비하기";
@@ -195,7 +195,7 @@ function render() {
     else { title = "시작하기"; sub = "어디서 시작할지 모르겠다면 여기부터 확인해요."; }
   }
   titleEl.textContent = title; subEl.textContent = sub;
-  document.title = title + " - 정국음원정보팀";
+  document.title = title + " - 정국 음원정보팀";
   show(key);
 }
 
