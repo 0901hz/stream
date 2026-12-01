@@ -72,7 +72,7 @@
     </div>
   </div>
   <footer class="site-foot">
-    <p>ⓒ 2026 정국음원정보팀. All rights reserved.</p>
+    <p>ⓒ 2026 정국 음원정보팀. All rights reserved.</p>
     <p>본 사이트는 비영리 팬 사이트이며, 아티스트 관련 콘텐츠의 권리는 각 권리자에게 있습니다.</p>
   </footer>
 
@@ -88,7 +88,7 @@
       document.querySelectorAll("#stTabs a").forEach(function (a) {
         if (a.dataset.id === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
       });
-      document.title = (id === "melon" ? "멜론" : "스포티파이") + " 차트 - 정국음원정보팀";
+      document.title = (id === "melon" ? "멜론" : "스포티파이") + " 차트 - 정국 음원정보팀";
     };
     window.addEventListener("hashchange", function () { window.stRender(); window.scrollTo(0, 0); });
     window.stRender();

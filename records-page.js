@@ -207,7 +207,7 @@
 
     $("recTitle").textContent = c ? c.name : "기록";
     $("recSub").textContent = c ? c.desc : "보고 싶은 분류를 골라 주세요.";
-    document.title = (c ? c.name : "기록") + " - 정국음원정보팀";
+    document.title = (c ? c.name : "기록") + " - 정국 음원정보팀";
     home.hidden = !!c;
     back.hidden = !c;
     var isMelon = sid === "melon";
