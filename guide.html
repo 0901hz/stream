@@ -211,7 +211,6 @@
   <script src="guide-data.js?v=30"></script>
   <script src="guide.js?v=39"></script>
   <script>
-    /* 스밍리스트 전체 시간: 각 곡의 .tm 시간을 더해서 TOTAL 에 자동으로 넣어요. */
     (function () {
       var sec = 0;
       document.querySelectorAll('.sl-list .tm').forEach(function (e) {
@@ -220,12 +219,10 @@
       });
       var m = Math.floor(sec / 60), s = sec % 60;
       var t = document.getElementById('slTotal');
-      if (t) { if (sec) t.textContent = 'TOTAL ' + m + ':' + (s < 10 ? '0' : '') + s; else t.hidden = true; }   /* 곡 시간이 하나도 없으면 TOTAL 을 숨겨요 */
+      if (t) { if (sec) t.textContent = 'TOTAL ' + m + ':' + (s < 10 ? '0' : '') + s; else t.hidden = true; }
     })();
   </script>
   <script>
-  /* 포스터 효과: 곡 목록은 살짝 흐리게, 흰 도형 안에서만 선명하게 보여요.
-     도형마다 곡 목록 복사본을 넣고, 같은 자리에 오도록 위치를 맞춰요. (위의 TOTAL 계산 뒤에 실행돼요) */
   (function () {
     var card = document.querySelector('.sl-card'), list = card && card.querySelector('.sl-body > .sl-list');
     if (!list) return;
@@ -248,7 +245,6 @@
   })();
 </script>
   <script>
-  /* 시작하기 로드맵: 펼치기 · 체크 · 진행 막대. 체크 기록은 이 브라우저에만 저장돼요. */
   (function () {
     var KEY = "guideRoadmap", st = [].slice.call(document.querySelectorAll(".rm-st"));
     if (!st.length) return;
@@ -276,9 +272,8 @@
       });
     });
     document.getElementById("rmReset").addEventListener("click", function () { done = done.map(function () { return 0; }); save(); openOnly(-1); draw(); });
-    draw();   /* 처음엔 모두 닫힌 상태로 시작해요 */
+    draw(); openOnly(0);
 
-    /* 로드맵 바로가기로 다른 탭에 가면 위에 "돌아가기" 띠를 띄워요. 누르면 하던 단계가 펼쳐진 채로 돌아와요. */
     var BK = "guideRoadmapBack", bar = document.createElement("a");
     bar.className = "rm-back"; bar.href = "#"; bar.hidden = true;
     var anchor = document.getElementById("gSvc") || document.getElementById("gTabs");
