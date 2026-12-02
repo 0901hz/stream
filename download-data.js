@@ -1,4 +1,4 @@
-/* ===== 멜론 원클릭 다운 (melon-down.html) =====
+/* ===== 멜론 다운로드 (melon-down.html) =====
    곡 목록은 albums-data.js 의 발매곡·참여곡이 자동으로 들어가요. 여기는 "더할 것"만 적어요.
    멜론 곡 번호와 커버는 봇(find-newsong)이 멜론에서 찾아 data/melon-ids.json 에 저장해요.
 
@@ -23,7 +23,5 @@ var DOWN_IDS = {
 };
 
 var DOWN_EXTRA = [
-  { title: "스윔", album: "", melon: "601555642" },
-  { title: "봄날", album: "BTS", melon: "30244931" },
-  { title: "다너마", album: "", melon: "32872978" }
+  /* 예: { title: "곡 제목", album: "가수", melon: "12345678" }, */
 ];

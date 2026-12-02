@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>멜론 원클릭 다운 · 정국 음원정보팀</title>
+  <title>멜론 다운로드 · 정국 음원정보팀</title>
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="stylesheet" href="style.css?v=30">
   <link rel="stylesheet" href="theme-v2.css?v=3">
@@ -70,7 +70,7 @@
 
   <main class="sub-page">
     <div class="mc-wrap">
-      <h1 class="mc-title">멜론 원클릭 다운<span>⬇️</span></h1>
+      <h1 class="mc-title">멜론 다운로드<span>⬇️</span></h1>
       <p class="mc-lead" id="mdLead">받을 곡을 고르고 아래 버튼을 누르면 멜론 앱의 구매 화면이 바로 열려요.</p>
 
       <ol class="mc-steps" id="mdSteps">
@@ -89,7 +89,7 @@
         <p style="margin:0">앱이 열리지 않나요?</p>
         <span><a href="https://play.google.com/store/apps/details?id=com.iloen.melon" target="_blank" rel="noopener">앱 설치</a> · <a href="melon-cash.html">캐시 충전</a></span>
       </div>
-      <div class="mc-pc" id="pc">원클릭 다운은 안드로이드 멜론 앱에서만 돼요. 아이폰·PC는 <a href="guide.html#melon-down">다운 가이드</a>를 봐 주세요.</div>
+      <div class="mc-pc" id="pc">멜론 다운로드는 안드로이드 멜론 앱에서만 돼요. 아이폰·PC는 <a href="guide.html#melon-down">다운 가이드</a>를 봐 주세요.</div>
 
       <a class="mc-sub" id="back" href="guide.html">← 돌아가기</a>
     </div>
@@ -131,13 +131,17 @@
       var songs = [], seen = {};
       function add(s) { var k = norm(s.title); if (!k || seen[k]) return; seen[k] = 1; songs.push(s); }
       var AL = typeof ALBUMS === 'undefined' ? [] : ALBUMS.slice();
-      AL.sort(function (a, b) { return (a.kind === b.kind ? 0 : a.kind === 'release' ? -1 : 1) || String(b.date || '').localeCompare(String(a.date || '')); });
+      /* 같은 곡이 싱글과 앨범에 둘 다 있으면 먼저 나온 것(싱글)을 써요 */
+      AL.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
       AL.forEach(function (a) {
         (a.tracks || []).forEach(function (t) {
           var title = typeof t === 'string' ? t : t.t;
-          add({ title: title, album: a.kind === 'feature' ? (a.artist || a.title) : a.title, img: a.image || '', soon: String(a.date || '') > today() });
+          add({ title: title, album: a.kind === 'feature' ? (a.artist || a.title) : a.title, img: a.image || '', soon: String(a.date || '') > today(),
+                date: String(a.date || ''), feat: a.kind === 'feature' });
         });
       });
+      /* 보이는 순서: 발매곡(최신 앨범부터) → 참여곡(최신부터) */
+      songs.sort(function (a, b) { return (a.feat === b.feat ? 0 : a.feat ? 1 : -1) || b.date.localeCompare(a.date); });
       (typeof DOWN_EXTRA === 'undefined' ? [] : DOWN_EXTRA).forEach(function (s) { add({ title: s.title, album: s.album || '', img: s.img || '', melon: s.melon }); });
       function today() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10).replace(/-/g, '.'); }
 

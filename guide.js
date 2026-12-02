@@ -158,7 +158,7 @@ function render() {
         var dvBar = D.mobile && D.pc ? '<div class="oc-pills dn-dev" role="group" aria-label="기기 고르기">' +
           [["mobile", "모바일"], ["pc", "PC"]].map(function (m) {
             return '<button type="button" class="oc-pill" data-dndev="' + m[0] + '" aria-pressed="' + (m[0] === dv) + '">' + m[1] + (m[0] === dnMine ? "<small>지금 기기</small>" : "") + "</button>";
-          }).join("") + (id === "melon" ? '<a class="oc-pill dn-cash" href="melon-down.html">멜론 원클릭 다운<em>›</em></a><a class="oc-pill dn-cash" href="melon-cash.html">멜론 캐시 충전<em>›</em></a>' : "") + "</div>" : "";
+          }).join("") + (id === "melon" ? '<a class="oc-pill dn-cash" href="melon-cash.html">멜론 캐시 충전<em>›</em></a><a class="oc-pill dn-cash" href="melon-down.html">멜론 다운로드<em>›</em></a>' : "") + "</div>" : "";
         views.detail.innerHTML = modeBar + rl + dvBar + renderChecklist({ groups: part.groups, shots: part.shots }, id + "-down-" + dv) +
           (D.tip ? '<div class="g-tip"><b>TIP</b><p>' + D.tip + "</p></div>" : "");
       } else {
