@@ -252,6 +252,7 @@ function render() {
       '<div class="oc-step"><p class="oc-st">② 기기</p><div class="oc-pills">' + devs + "</div></div>" +
       '<div class="oc-step oc-go"><p class="oc-st">③ ' + (many ? "1번부터 차례로 담기" : "눌러서 담기") +
         (links.length ? '<span class="oc-cnt">' + cnt + " / " + links.length + " 담음</span>" : "") + "</p>" +
+        (links.length ? '<p class="oc-clear">담기 전에 앱의 <b>재생목록을 먼저 비워</b> 주세요. 기존 곡 뒤에 이어서 담겨요.</p>' : "") +
         (links.length ? '<div class="oc-nums">' + btns + "</div>" : '<p class="oc-wait">링크 준비 중이에요. 곧 올려 둘게요.</p>') +
         (sv.note ? '<p class="oc-note">' + esc(sv.note) + "</p>" : "") +
         (cnt ? '<button type="button" class="oc-reset">✓ 표시 지우기</button>' : "") +

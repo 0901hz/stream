@@ -170,9 +170,11 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .oc-pill[aria-pressed="true"] i { background: #0b0b0d; }
 .oc-pill[aria-pressed="true"] small { color: #1f3555; }
 .oc-go { border-left: 3px solid var(--c, var(--accent)); }
-.oc-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.oc-num { display: grid; place-items: center; height: 54px; font-size: 18px; font-weight: 900; color: var(--text); border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); transition: transform 0.15s; }
-.oc-num.one { grid-column: 1 / -1; }
+.oc-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.oc-num { display: grid; place-items: center; height: 38px; font-size: 15px; font-weight: 900; color: var(--text); border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.03); transition: transform 0.15s; }
+.oc-num.one { grid-column: 1 / -1; width: 120px; }
+.oc-clear { margin: 0 0 10px; padding: 8px 10px; font-size: 12px; line-height: 1.6; color: #d8dde6; background: rgba(255, 255, 255, 0.05); border-radius: 8px; word-break: keep-all; }
+.oc-clear b { color: #fff; }
 .oc-num:hover { transform: translateY(-1px); }
 .oc-num.next { border: 2px solid color-mix(in srgb, var(--c, var(--accent)) 75%, #fff); color: color-mix(in srgb, var(--c, var(--accent)) 60%, #fff); }
 .oc-num.done { color: #0b0b0d; background: color-mix(in srgb, var(--c, var(--accent)) 65%, #fff); border-color: transparent; }
