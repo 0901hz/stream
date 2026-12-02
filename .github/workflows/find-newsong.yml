@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: data-push
+  group: newsong
 jobs:
   run:
     runs-on: ubuntu-latest
