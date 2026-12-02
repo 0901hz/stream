@@ -1,0 +1,68 @@
+// 신곡 번호 찾기 봇: 멜론·지니·벅스에서 신곡을 검색해 곡 번호를 data/newsong.json 에 적어요.
+// 사이트 원클릭 화면(guide-data.js)의 {멜론} {지니} {벅스} 자리에 이 번호가 자동으로 들어가요.
+// 이미 찾은 앱은 다시 찾지 않아요. 번호가 틀렸으면 data/newsong.json 에서 직접 고치면 그대로 둬요.
+import fs from "fs";
+
+const KEYWORD = "Love is Blind";                       // 검색어 (제목이 바뀌면 여기만 고치세요)
+const TITLE = /love\s*is\s*blind/i;                    // 제목에 들어가야 하는 글자
+const ARTIST = /정국|jung\s?kook/i;                    // 제목이나 가수에 들어가야 하는 이름
+const SKIP = /inst\b|instrumental|sped\s*up|slowed|acapella/i;   // 이런 버전은 건너뛰어요
+
+const FILE = "data/newsong.json";
+const UA = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36" };
+const q = encodeURIComponent(KEYWORD);
+const text = (h) => h.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/\s+/g, " ");
+const good = (t) => TITLE.test(t) && ARTIST.test(t) && !SKIP.test(t);
+
+async function get(url, extra = {}) {
+  const r = await fetch(url, { headers: { ...UA, ...extra } });
+  if (!r.ok) throw new Error(url + " → " + r.status);
+  return r.text();
+}
+// 검색 결과 HTML 을 줄(row) 단위로 나눠서, 조건에 맞는 첫 줄의 번호를 꺼내요
+function pick(html, splitter, idRe) {
+  for (const row of html.split(splitter).slice(1)) {
+    const m = row.match(idRe) || [];
+    const id = m.slice(1).find(Boolean);
+    if (id && good(text(row))) return id;
+  }
+  return "";
+}
+
+const FIND = {
+  async melon() {
+    try {   // 1) 자동완성 JSON
+      const j = JSON.parse(await get(`https://www.melon.com/search/keyword/index.json?query=${q}`, { Referer: "https://www.melon.com/" }));
+      const hit = (j.SONGCONTENTS || []).find((s) => good(`${s.SONGNAME} ${s.ARTISTNAME}`));
+      if (hit) return String(hit.SONGID);
+    } catch (e) { console.log("멜론 JSON 실패:", e.message); }
+    // 2) 곡 검색 페이지
+    const h = await get(`https://www.melon.com/search/song/index.htm?q=${q}&section=song`, { Referer: "https://www.melon.com/" });
+    return pick(h, /<tr[\s>]/i, /goSongDetail\(\s*'(\d+)'|data-song-no="(\d+)"|value="(\d{5,})"/i);
+  },
+  async genie() {
+    const h = await get(`https://www.genie.co.kr/search/searchSong?query=${q}`);
+    return pick(h, /<tr[^>]*class="list"/i, /songid="(\d+)"/i);
+  },
+  async bugs() {
+    const h = await get(`https://music.bugs.co.kr/search/track?q=${q}`);
+    return pick(h, /<tr[^>]*rowType="track"/i, /trackId="(\d+)"/i);
+  }
+};
+
+const db = JSON.parse(fs.readFileSync(FILE, "utf8"));
+db.found ??= {};
+const kst = new Date(Date.now() + 9 * 3600e3).toISOString().replace("T", " ").slice(0, 16);
+let changed = false;
+
+for (const app of ["melon", "genie", "bugs"]) {
+  if (db[app]) { console.log(app, "이미 있음:", db[app]); continue; }
+  try {
+    const id = await FIND[app]();
+    if (id) { db[app] = id; db.found[app] = kst; changed = true; console.log(app, "찾음:", id); }
+    else console.log(app, "아직 없음");
+  } catch (e) { console.log(app, "오류:", e.message); }
+}
+
+if (changed) fs.writeFileSync(FILE, JSON.stringify(db, null, 2) + "\n");
+console.log(["melon", "genie", "bugs"].every((a) => db[a]) ? "세 앱 모두 찾았어요." : "아직 못 찾은 앱이 있어요.");
