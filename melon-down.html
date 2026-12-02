@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>멜론 원클릭 다운 · 정국 음원정보팀</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="theme-v2.css?v=3">
+  <style>
+    .mc-wrap { max-width: 360px; margin: 0 auto; }
+    .mc-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding-left: 10px;
+      font-size: 17px; border-left: 3px solid var(--accent); }
+    .mc-title span { font-size: 16px; }
+    .mc-lead { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .mc-steps { list-style: none; margin: 0 0 12px; padding: 2px 14px; background: var(--surface); border-radius: 10px; }
+    .mc-steps li { display: flex; align-items: center; gap: 10px; padding: 11px 0; font-size: 13px; border-bottom: 1px solid var(--line); }
+    .mc-steps li:last-child { border-bottom: 0; }
+    .mc-steps b { flex: none; width: 20px; height: 20px; line-height: 20px; text-align: center; font-size: 11px;
+      font-weight: 500; color: var(--accent2); background: var(--line); border-radius: 50%; }
+    .mc-btn { display: block; width: 100%; padding: 11px; font: inherit; font-size: 14px; font-weight: 700;
+      text-align: center; text-decoration: none; color: #0b0b0d; background: var(--accent2);
+      border: 0; border-radius: 9px; cursor: pointer; }
+    .mc-btn:active { opacity: .85; }
+    .mc-btn.off { opacity: .4; pointer-events: none; }
+    .mc-note { margin: 9px 0 14px; text-align: center; font-size: 12px; color: var(--dim, #8f8f98); }
+    .mc-help { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px;
+      font-size: 12px; color: var(--muted); background: var(--surface); border-radius: 10px; }
+    .mc-help span a { color: var(--accent2); text-decoration: underline; white-space: nowrap; }
+    .mc-pc { display: none; margin-top: 10px; padding: 10px 14px; font-size: 12px; color: var(--muted);
+      background: var(--surface); border-radius: 10px; }
+    .mc-pc a { color: var(--accent2); }
+    .mc-sub { display: block; margin-top: 12px; font-size: 12px; color: var(--muted); text-decoration: none; }
+    .md-search { display: block; width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 10px 12px; font: inherit; font-size: 14px;
+      color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 9px; outline: none; }
+    .md-search:focus { border-color: var(--accent2); }
+    .md-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+    .md-card { position: relative; display: block; padding: 8px; font: inherit; color: var(--text); text-align: center; text-decoration: none;
+      background: var(--surface); border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+    .md-card.sel { border-color: var(--accent2); }
+    .md-card.wait { cursor: default; opacity: .55; }
+    .md-cv { display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; background: #23262e center / cover no-repeat;
+      font-size: 18px; font-weight: 700; color: #aab6c6; }
+    .md-t { display: block; margin: 6px 0 0; font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .md-a { display: block; font-size: 10px; color: #aab6c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .md-ck { position: absolute; top: -7px; left: -7px; display: none; width: 22px; height: 22px; line-height: 22px; font-size: 12px;
+      font-weight: 700; color: #0b0b0d; background: var(--accent2); border-radius: 50%; }
+    .md-card.sel .md-ck { display: block; }
+    .md-tag { position: absolute; top: 12px; right: 12px; padding: 0 6px; font-size: 10px; font-weight: 700; color: #0b0b0d; background: var(--accent2); border-radius: 99px; }
+    .md-done { position: absolute; top: 12px; right: 12px; padding: 0 6px; font-size: 10px; color: var(--text); background: rgba(0,0,0,.6); border-radius: 99px; }
+    .md-empty { grid-column: 1 / -1; padding: 14px 0; font-size: 13px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <a class="logo" href="index.html">정국 음원정보팀</a>
+    </div>
+
+    <nav>
+      <a href="index.html">홈<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+      <a href="guide.html" class="on">스밍준비<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12z"/><path d="M19 16h-12a2 2 0 0 0 -2 2"/><path d="M9 8h6"/></svg></a>
+      <a href="streams.html">차트<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/></svg></a>
+      <a href="videos.html">유튜브<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13 -8z"/></svg></a>
+      <a href="albums.html">앨범<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M7 12a5 5 0 0 1 5 -5"/><path d="M12 17a5 5 0 0 0 5 -5"/></svg></a>
+      <a href="stages.html">무대<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12.9a5 5 0 1 0 -3.902 -3.9"/><path d="M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515z"/></svg></a>
+      <a href="records.html">기록<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21l8 0"/><path d="M12 17l0 4"/><path d="M7 4l10 0"/><path d="M17 4v8a5 5 0 0 1 -10 0v-8"/><path d="M3 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></svg></a>
+    </nav>
+  </header>
+
+  <main class="sub-page">
+    <div class="mc-wrap">
+      <h1 class="mc-title">멜론 원클릭 다운<span>⬇️</span></h1>
+      <p class="mc-lead" id="mdLead">받을 곡을 고르고 아래 버튼을 누르면 멜론 앱의 구매 화면이 바로 열려요.</p>
+
+      <ol class="mc-steps" id="mdSteps">
+        <li><b>1</b>받을 곡을 눌러 골라요 (여러 곡 가능)</li>
+        <li><b>2</b>아래 버튼을 누르고 결제해요</li>
+        <li><b>3</b>다운로드까지 끝낸 뒤 받은 파일은 지워요</li>
+      </ol>
+
+      <input class="md-search" id="mdQ" type="search" placeholder="곡 검색" autocomplete="off">
+      <div class="md-grid" id="mdGrid"></div>
+
+      <a id="mdGo" class="mc-btn off" href="#">곡을 골라 주세요</a>
+      <p class="mc-note">다운로드는 아이디당 1회만 반영돼요</p>
+
+      <div class="mc-help">
+        <p style="margin:0">앱이 열리지 않나요?</p>
+        <span><a href="https://play.google.com/store/apps/details?id=com.iloen.melon" target="_blank" rel="noopener">앱 설치</a> · <a href="melon-cash.html">캐시 충전</a></span>
+      </div>
+      <div class="mc-pc" id="pc">원클릭 다운은 안드로이드 멜론 앱에서만 돼요. 아이폰·PC는 <a href="guide.html#melon-down">다운 가이드</a>를 봐 주세요.</div>
+
+      <a class="mc-sub" id="back" href="guide.html">← 돌아가기</a>
+    </div>
+  </main>
+
+  <script src="albums-data.js?v=1"></script>
+  <script src="download-data.js?v=1"></script>
+  <script>
+    (function () {
+      var back = document.getElementById('back');
+      var ref = document.referrer;
+      if (ref && ref.indexOf(location.origin) === 0 && history.length > 1) {
+        back.addEventListener('click', function (e) { e.preventDefault(); history.back(); });
+      }
+    })();
+
+    (function () {
+      /* 멜론 앱 구매 링크: {ID} 두 곳(contsId, byContsId)에 곡 번호가, {PAY} 에 금액이 들어가요. 여러 곡은 쉼표로 이어요 */
+      var LINK = 'melonapp://webview?url=https://m2.melon.com/buy/contents/purchase.htm%3FcontsId%3D{ID}%26byContsId%3D{ID}%26bySclasCode%3DFG1102%26prodSclasCode%3DFG1102%26byCodecTypeCode%3DAG0113%26price%3D700%26contsType%3D3C0001%26paramsName%3DcontsId%26tab%3DBUYSONG%26menuId%3D1000000386%26paymtAmt%3D{PAY}%26prodId%3D%26retUrl%3D%26buyActUrl%3D%2Fcommerce%2Fm%2Fchannel%2Fcontents%2Fmobileapp%2Fandroidchannel_downloadProc.htm%26viewType%3D%26isNineteenContentExcept%3DN%26pocId%3DAS20%26memberKey=1';
+      var MULTI = typeof DOWN_MULTI === 'undefined' ? true : DOWN_MULTI;
+      var IDS = typeof DOWN_IDS === 'undefined' ? {} : DOWN_IDS;
+      var KEY = 'md-done-v1';
+      var grid = document.getElementById('mdGrid'), q = document.getElementById('mdQ'), go = document.getElementById('mdGo');
+      var android = /Android/i.test(navigator.userAgent);
+      if (!android) document.getElementById('pc').style.display = 'block';
+      if (!MULTI) {
+        document.getElementById('mdLead').textContent = '곡을 누르면 멜론 앱의 구매 화면이 바로 열려요.';
+        document.getElementById('mdSteps').children[0].innerHTML = '<b>1</b>받을 곡을 눌러요';
+        document.getElementById('mdSteps').children[1].innerHTML = '<b>2</b>열린 구매 화면에서 결제해요';
+        go.style.display = 'none';
+      }
+      var done = {}, sel = [];
+      try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+      function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function norm(t) { return String(t || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); }
+      function link(ids) { return LINK.split('{ID}').join(ids.join(',')).split('{PAY}').join(String(700 * ids.length)); }
+
+      /* 곡 목록: albums-data.js 발매곡 → 참여곡 → DOWN_EXTRA */
+      var songs = [], seen = {};
+      function add(s) { var k = norm(s.title); if (!k || seen[k]) return; seen[k] = 1; songs.push(s); }
+      var AL = typeof ALBUMS === 'undefined' ? [] : ALBUMS.slice();
+      AL.sort(function (a, b) { return (a.kind === b.kind ? 0 : a.kind === 'release' ? -1 : 1) || String(b.date || '').localeCompare(String(a.date || '')); });
+      AL.forEach(function (a) {
+        (a.tracks || []).forEach(function (t) {
+          var title = typeof t === 'string' ? t : t.t;
+          add({ title: title, album: a.kind === 'feature' ? (a.artist || a.title) : a.title, img: a.image || '', soon: String(a.date || '') > today() });
+        });
+      });
+      (typeof DOWN_EXTRA === 'undefined' ? [] : DOWN_EXTRA).forEach(function (s) { add({ title: s.title, album: s.album || '', img: s.img || '', melon: s.melon }); });
+      function today() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10).replace(/-/g, '.'); }
+
+      var found = {};   /* data/melon-ids.json : { songs: { "제목": { id, img } } } */
+      function idOf(s) { return String(IDS[s.title] || s.melon || (found[s.title] || {}).id || ''); }
+      function imgOf(s) { return s.img || (found[s.title] || {}).img || ''; }
+
+      function draw() {
+        var k = norm(q.value);
+        var rows = songs.filter(function (s) { return !k || norm(s.title + s.album).indexOf(k) > -1; });
+        grid.innerHTML = rows.length ? rows.map(function (s) {
+          var id = idOf(s), ok = /^\d+$/.test(id), img = imgOf(s);
+          var cv = '<span class="md-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')">' : '>' + esc(s.title.charAt(0))) + '</span>';
+          var tag = !ok ? '<span class="md-tag">' + (s.soon ? 'NEW' : '준비 중') + '</span>' : done[id] ? '<span class="md-done">✓ 받음</span>' : '';
+          var inner = '<span class="md-ck">✓</span>' + cv + tag + '<span class="md-t">' + esc(s.title) + '</span><span class="md-a">' + esc(s.album) + '</span>';
+          if (!ok) return '<div class="md-card wait">' + inner + '</div>';
+          if (!MULTI) return '<a class="md-card" data-one="' + esc(id) + '" href="' + esc(link([id])) + '">' + inner + '</a>';
+          return '<button type="button" class="md-card' + (sel.indexOf(id) > -1 ? ' sel' : '') + '" data-id="' + esc(id) + '">' + inner + '</button>';
+        }).join('') : '<p class="md-empty">검색 결과가 없어요</p>';
+        if (MULTI) {
+          go.classList.toggle('off', !sel.length);
+          go.textContent = sel.length ? '선택한 ' + sel.length + '곡 다운로드' : '곡을 골라 주세요';
+          go.href = sel.length ? link(sel) : '#';
+        }
+      }
+      function mark(ids) { ids.forEach(function (i) { done[i] = 1; }); try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+      grid.addEventListener('click', function (e) {
+        var c = e.target.closest('[data-id], [data-one]');
+        if (!c) return;
+        if (c.dataset.one) { mark([c.dataset.one]); setTimeout(draw, 300); return; }
+        var i = sel.indexOf(c.dataset.id);
+        if (i > -1) sel.splice(i, 1); else sel.push(c.dataset.id);
+        draw();
+      });
+      go.addEventListener('click', function () { if (sel.length) { mark(sel); sel = []; setTimeout(draw, 300); } });
+      q.addEventListener('input', draw);
+      draw();
+      fetch('data/melon-ids.json?t=' + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (d) { found = (d && d.songs) || {}; draw(); }).catch(function () {});
+    })();
+  </script>
+  <script src="tabbar.js?v=1" defer></script>
+  <script data-goatcounter="https://0901hz.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
