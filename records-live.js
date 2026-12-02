@@ -7,8 +7,10 @@
 
   var css = [
     ".lv-row[data-id]{cursor:pointer}",
-    ".dt-tabs{display:flex;gap:6px;margin:14px 0 2px;flex-wrap:wrap}",
-    ".dt-tabs button{padding:7px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#cfd3dd;font:inherit;font-size:13px;font-weight:700;cursor:pointer}",
+    ".dt-tabs{display:flex;gap:5px;margin:4px 0 2px;flex-wrap:wrap}",
+    ".dt-lb{display:flex;align-items:center;gap:5px;margin:14px 0 4px;font-size:12px;color:#8a8a92}.dt-lb2{margin-top:18px}",
+    ".dt-lb i{display:inline-grid;place-items:center;width:15px;height:15px;font-size:10px;font-style:normal;border:1px solid #6a6a72;border-radius:50%}",
+    ".dt-tabs button{padding:4px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#cfd3dd;font:inherit;font-size:12px;font-weight:700;cursor:pointer}",
     ".dt-tabs button.on{background:#6fb1ff;border-color:#6fb1ff;color:#0b0b0d}",
     ".dt-pane[hidden]{display:none}",
     ".lv-row[data-id]:hover,.lv-row[data-id]:focus-visible{border-color:#6f9be8;outline:none}",
@@ -192,7 +194,7 @@
   function daily(s) {
     var d = s.daily || {}, ks = Object.keys(d).sort().reverse().slice(0, 14);
     if (!ks.length) return "";
-    return "<h4>일간 순위</h4><div class=\"dt-scroll\"><table class=\"dt-tb dt-day\" style=\"table-layout:fixed;width:" + (ks.length * 50) + "px\"><colgroup>" + ks.map(function () { return '<col style="width:50px">'; }).join("") + "</colgroup><tr>" +
+    return "<div class=\"dt-scroll\"><table class=\"dt-tb dt-day\" style=\"table-layout:fixed;width:" + (ks.length * 50) + "px\"><colgroup>" + ks.map(function () { return '<col style="width:50px">'; }).join("") + "</colgroup><tr>" +
       ks.map(function (k) { return "<th>" + k.slice(5, 7) + "/" + k.slice(8, 10) + "</th>"; }).join("") + "</tr><tr>" +
       ks.map(function (k) { return d[k] == null ? '<td class="out">–</td>' : "<td>" + d[k] + "</td>"; }).join("") + "</tr></table></div>" +
       "";
@@ -272,18 +274,16 @@
       '<button class="dt-x" type="button" aria-label="닫기">×</button>' +
       "<h3>" + esc(s.title) + "</h3>" +
       '<p class="dt-sub">' + esc(s.artist) + " · " + (s.rank ? "현재 " + s.rank + "위" : "현재 차트 밖") + change(s) + "</p>" +
+      '<p class="dt-lb"><i>i</i>차트 순위 변화</p>' +
       '<div class="dt-tabs" role="tablist" aria-label="차트 선택">' +
         '<button type="button" role="tab" data-t="top">TOP100</button>' +
         '<button type="button" role="tab" data-t="hot">HOT100</button>' +
         '<button type="button" role="tab" data-t="day">일간</button></div>' +
       '<div class="dt-pane" data-p="top">' +
-        "<h4>시간별 TOP100 추이</h4>" +
-        '<div class="dt-cp"><small>비교</small><span>아래 표의 날짜를 누르면 그날과 비교해요</span></div>' +
         '<div id="dtChart">' + chart(h, NOW, agoDay(1)) + "</div>" +
-        "<h4>시간별 순위</h4>" + table(h) +
+        '<p class="dt-lb dt-lb2"><i>i</i>시간별 순위</p>' + table(h) +
         "</div>" +
       '<div class="dt-pane" data-p="hot" hidden>' +
-        "<h4>시간별 HOT100 추이</h4>" +
         '<p class="dt-sub">' + (hn != null ? "현재 HOT100 " + hn + "위" : "현재 HOT100 밖") + "</p>" +
         '<div id="dtChartHot">' + (Object.keys(hh).length ? chart(hh, NOW, agoDay(1), { name: "HOT100", freeze: false }) : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
         "</div>" +
