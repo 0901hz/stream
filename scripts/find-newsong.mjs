@@ -23,7 +23,10 @@ async function get(url, extra = {}) {
 }
 // 검색 결과 HTML 을 줄(row) 단위로 나눠서, 조건에 맞는 첫 줄의 번호를 꺼내요
 function pick(html, splitter, idRe) {
-  for (const row of html.split(splitter).slice(1)) {
+  const rows = html.split(splitter).slice(1);
+  console.log("  검색 결과 줄 수:", rows.length, "/ 페이지 길이:", html.length);
+  if (rows[0]) console.log("  첫 줄:", text(rows[0]).slice(0, 150));
+  for (const row of rows) {
     const m = row.match(idRe) || [];
     const id = m.slice(1).find(Boolean);
     if (id && good(text(row))) return id;
