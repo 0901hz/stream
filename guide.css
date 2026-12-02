@@ -505,5 +505,6 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 /* 다운 가이드: 모바일 | PC 옆 "멜론 캐시 충전" 알약. 눈에 덜 띄게 회색 톤으로, 선택 버튼과는 글씨 굵기와 화살표로만 구분해요 */
 .dn-cash, .dn-link { padding: 8px 12px; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--muted); border-color: var(--line); background: none; }
 .dn-cash { margin-left: auto; }
+.dn-cash + .dn-cash { margin-left: 0; }
 .dn-cash em, .dn-link em { font-style: normal; font-size: 15px; line-height: 1; }
 .dn-cash:hover, .dn-link:hover { color: var(--text); border-color: #4a4a52; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>멜론 다운로드 · 정국 음원정보팀</title>
+  <title>멜론 곡 다운로드 · 정국 음원정보팀</title>
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="stylesheet" href="style.css?v=30">
   <link rel="stylesheet" href="theme-v2.css?v=3">
@@ -47,7 +47,6 @@
       font-weight: 700; color: #0b0b0d; background: var(--accent2); border-radius: 50%; }
     .md-card.sel .md-ck { display: block; }
     .md-tag { position: absolute; top: 12px; right: 12px; padding: 0 6px; font-size: 10px; font-weight: 700; color: #0b0b0d; background: var(--accent2); border-radius: 99px; }
-    .md-done { position: absolute; top: 12px; right: 12px; padding: 0 6px; font-size: 10px; color: var(--text); background: rgba(0,0,0,.6); border-radius: 99px; }
     .md-empty { grid-column: 1 / -1; padding: 14px 0; font-size: 13px; color: var(--muted); text-align: center; }
   </style>
 </head>
@@ -70,7 +69,7 @@
 
   <main class="sub-page">
     <div class="mc-wrap">
-      <h1 class="mc-title">멜론 다운로드<span>⬇️</span></h1>
+      <h1 class="mc-title">멜론 곡 다운로드<span>⬇️</span></h1>
       <p class="mc-lead" id="mdLead">받을 곡을 고르고 아래 버튼을 누르면 멜론 앱의 구매 화면이 바로 열려요.</p>
 
       <ol class="mc-steps" id="mdSteps">
@@ -79,7 +78,6 @@
         <li><b>3</b>다운로드까지 끝낸 뒤 받은 파일은 지워요</li>
       </ol>
 
-      <input class="md-search" id="mdQ" type="search" placeholder="곡 검색" autocomplete="off">
       <div class="md-grid" id="mdGrid"></div>
 
       <a id="mdGo" class="mc-btn off" href="#">곡을 골라 주세요</a>
@@ -89,7 +87,7 @@
         <p style="margin:0">앱이 열리지 않나요?</p>
         <span><a href="https://play.google.com/store/apps/details?id=com.iloen.melon" target="_blank" rel="noopener">앱 설치</a> · <a href="melon-cash.html">캐시 충전</a></span>
       </div>
-      <div class="mc-pc" id="pc">멜론 다운로드는 안드로이드 멜론 앱에서만 돼요. 아이폰·PC는 <a href="guide.html#melon-down">다운 가이드</a>를 봐 주세요.</div>
+      <div class="mc-pc" id="pc">멜론 곡 다운로드는 안드로이드 멜론 앱에서만 돼요. 아이폰·PC는 <a href="guide.html#melon-down">다운 가이드</a>를 봐 주세요.</div>
 
       <a class="mc-sub" id="back" href="guide.html">← 돌아가기</a>
     </div>
@@ -111,8 +109,7 @@
       var LINK = 'melonapp://webview?url=https://m2.melon.com/buy/contents/purchase.htm%3FcontsId%3D{ID}%26byContsId%3D{ID}%26bySclasCode%3DFG1102%26prodSclasCode%3DFG1102%26byCodecTypeCode%3DAG0113%26price%3D700%26contsType%3D3C0001%26paramsName%3DcontsId%26tab%3DBUYSONG%26menuId%3D1000000386%26paymtAmt%3D{PAY}%26prodId%3D%26retUrl%3D%26buyActUrl%3D%2Fcommerce%2Fm%2Fchannel%2Fcontents%2Fmobileapp%2Fandroidchannel_downloadProc.htm%26viewType%3D%26isNineteenContentExcept%3DN%26pocId%3DAS20%26memberKey=1';
       var MULTI = typeof DOWN_MULTI === 'undefined' ? true : DOWN_MULTI;
       var IDS = typeof DOWN_IDS === 'undefined' ? {} : DOWN_IDS;
-      var KEY = 'md-done-v1';
-      var grid = document.getElementById('mdGrid'), q = document.getElementById('mdQ'), go = document.getElementById('mdGo');
+      var grid = document.getElementById('mdGrid'), go = document.getElementById('mdGo');
       var android = /Android/i.test(navigator.userAgent);
       if (!android) document.getElementById('pc').style.display = 'block';
       if (!MULTI) {
@@ -121,15 +118,15 @@
         document.getElementById('mdSteps').children[1].innerHTML = '<b>2</b>열린 구매 화면에서 결제해요';
         go.style.display = 'none';
       }
-      var done = {}, sel = [];
-      try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+      var sel = [];
       function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
       function norm(t) { return String(t || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); }
       function link(ids) { return LINK.split('{ID}').join(ids.join(',')).split('{PAY}').join(String(700 * ids.length)); }
 
       /* 곡 목록: albums-data.js 발매곡 → 참여곡 → DOWN_EXTRA */
       var songs = [], seen = {};
-      function add(s) { var k = norm(s.title); if (!k || seen[k]) return; seen[k] = 1; songs.push(s); }
+      var HIDE = (typeof DOWN_HIDE === 'undefined' ? [] : DOWN_HIDE).map(norm);
+      function add(s) { var k = norm(s.title); if (!k || seen[k] || HIDE.indexOf(k) > -1) return; seen[k] = 1; songs.push(s); }
       var AL = typeof ALBUMS === 'undefined' ? [] : ALBUMS.slice();
       /* 같은 곡이 싱글과 앨범에 둘 다 있으면 먼저 나온 것(싱글)을 써요 */
       AL.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
@@ -142,6 +139,9 @@
       });
       /* 보이는 순서: 발매곡(최신 앨범부터) → 참여곡(최신부터) */
       songs.sort(function (a, b) { return (a.feat === b.feat ? 0 : a.feat ? 1 : -1) || b.date.localeCompare(a.date); });
+      var ONLY = (typeof DOWN_ONLY === 'undefined' ? [] : DOWN_ONLY).map(norm);
+      if (ONLY.length) songs = songs.filter(function (s) { return ONLY.indexOf(norm(s.title)) > -1; })
+        .sort(function (a, b) { return ONLY.indexOf(norm(a.title)) - ONLY.indexOf(norm(b.title)); });
       (typeof DOWN_EXTRA === 'undefined' ? [] : DOWN_EXTRA).forEach(function (s) { add({ title: s.title, album: s.album || '', img: s.img || '', melon: s.melon }); });
       function today() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10).replace(/-/g, '.'); }
 
@@ -150,34 +150,31 @@
       function imgOf(s) { return s.img || (found[s.title] || {}).img || ''; }
 
       function draw() {
-        var k = norm(q.value);
-        var rows = songs.filter(function (s) { return !k || norm(s.title + s.album).indexOf(k) > -1; });
+        var rows = songs;
         grid.innerHTML = rows.length ? rows.map(function (s) {
           var id = idOf(s), ok = /^\d+$/.test(id), img = imgOf(s);
           var cv = '<span class="md-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')">' : '>' + esc(s.title.charAt(0))) + '</span>';
-          var tag = !ok ? '<span class="md-tag">' + (s.soon ? 'NEW' : '준비 중') + '</span>' : done[id] ? '<span class="md-done">✓ 받음</span>' : '';
+          var tag = !ok ? '<span class="md-tag">' + (s.soon ? 'NEW' : '준비 중') + '</span>' : '';
           var inner = '<span class="md-ck">✓</span>' + cv + tag + '<span class="md-t">' + esc(s.title) + '</span><span class="md-a">' + esc(s.album) + '</span>';
           if (!ok) return '<div class="md-card wait">' + inner + '</div>';
           if (!MULTI) return '<a class="md-card" data-one="' + esc(id) + '" href="' + esc(link([id])) + '">' + inner + '</a>';
           return '<button type="button" class="md-card' + (sel.indexOf(id) > -1 ? ' sel' : '') + '" data-id="' + esc(id) + '">' + inner + '</button>';
-        }).join('') : '<p class="md-empty">검색 결과가 없어요</p>';
+        }).join('') : '<p class="md-empty">곡 준비 중이에요</p>';
         if (MULTI) {
           go.classList.toggle('off', !sel.length);
           go.textContent = sel.length ? '선택한 ' + sel.length + '곡 다운로드' : '곡을 골라 주세요';
           go.href = sel.length ? link(sel) : '#';
         }
       }
-      function mark(ids) { ids.forEach(function (i) { done[i] = 1; }); try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
       grid.addEventListener('click', function (e) {
         var c = e.target.closest('[data-id], [data-one]');
         if (!c) return;
-        if (c.dataset.one) { mark([c.dataset.one]); setTimeout(draw, 300); return; }
+        if (c.dataset.one) return;
         var i = sel.indexOf(c.dataset.id);
         if (i > -1) sel.splice(i, 1); else sel.push(c.dataset.id);
         draw();
       });
-      go.addEventListener('click', function () { if (sel.length) { mark(sel); sel = []; setTimeout(draw, 300); } });
-      q.addEventListener('input', draw);
+      go.addEventListener('click', function () { if (sel.length) { sel = []; setTimeout(draw, 300); } });
       draw();
       fetch('data/melon-ids.json?t=' + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); })
         .then(function (d) { found = (d && d.songs) || {}; draw(); }).catch(function () {});
