@@ -181,7 +181,26 @@
           <span class="sl-shape s1"></span><span class="sl-shape s2"></span><span class="sl-shape s3"></span><span class="sl-shape s5"></span><span class="sl-shape s6"></span><span class="sl-shape s4"></span><span class="sl-shape s7"></span>
 
           <ol class="sl-list">
-            <li class="hit"><span class="tt">Love is Blind (Feat. Jung Kook of BTS) <em>TITLE</em></span></li>
+            <li class="hit"><span class="tt">Love is Blind</span><span class="tm">3:17</span></li>
+            <li><span class="tt">Seven - Clean Ver.</span><span class="tm">3:04</span></li>
+            <li><span class="tt">SWIM</span><span class="tm">2:39</span></li>
+            <li><span class="tt">Standing Next to You</span><span class="tm">3:26</span></li>
+            <li><span class="tt">3D</span><span class="tm">3:21</span></li>
+            <li class="hit"><span class="tt">Love is Blind</span><span class="tm">3:17</span></li>
+            <li><span class="tt">Seven - Clean Ver.</span><span class="tm">3:04</span></li>
+            <li><span class="tt">Yes or No</span><span class="tm">2:27</span></li>
+            <li><span class="tt">Hate You</span><span class="tm">2:34</span></li>
+            <li><span class="tt">Too Sad to Dance</span><span class="tm">2:55</span></li>
+            <li><span class="tt">Still With You</span><span class="tm">3:59</span></li>
+            <li class="hit"><span class="tt">Love is Blind</span><span class="tm">3:17</span></li>
+            <li><span class="tt">Seven - Clean Ver.</span><span class="tm">3:04</span></li>
+            <li><span class="tt">봄날</span><span class="tm">3:09</span></li>
+            <li><span class="tt">Dynamite</span><span class="tm">2:49</span></li>
+            <li><span class="tt">Please Don’t Change</span><span class="tm">2:26</span></li>
+            <li class="hit"><span class="tt">Love is Blind</span><span class="tm">3:17</span></li>
+            <li><span class="tt">Somebody</span><span class="tm">2:48</span></li>
+            <li><span class="tt">Closer to You</span><span class="tm">2:50</span></li>
+            <li><span class="tt">Shot Glass of Tears</span><span class="tm">2:47</span></li>
           </ol>
 
         </div>
@@ -219,7 +238,8 @@
       });
       var m = Math.floor(sec / 60), s = sec % 60;
       var t = document.getElementById('slTotal');
-      if (t) { if (sec) t.textContent = 'TOTAL ' + m + ':' + (s < 10 ? '0' : '') + s; else t.hidden = true; }
+      var h = Math.floor(m / 60); m = m % 60;
+      if (t) { if (sec) t.textContent = 'TOTAL ' + (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s; else t.hidden = true; }
     })();
   </script>
   <script>
