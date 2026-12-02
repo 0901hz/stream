@@ -156,7 +156,6 @@ if (albumBox) {
     drawAlbums("release");
   }
 
-  /* 곡 페이지(song-data.js)가 있는 곡이면 팝업에 "기록 ›" 링크를 붙여요 */
   function songKey(t) {
     if (typeof SONGS === "undefined") return "";
     return Object.keys(SONGS).filter(function (k) { return SONGS[k].title === t; })[0] || "";
@@ -546,7 +545,6 @@ if (concertBox) {
   window.addEventListener("resize", measure);
   window.addEventListener("load", measure);
 
-  /* 저절로 흐르는 건 공연 줄 하나만 (앨범·기록 줄은 멈춰 있고 손으로만 넘겨요) */
   const ONLY = lanes.findIndex(function (L) { return L.lane.id === "concerts"; });
   let autoRow = ONLY > -1 ? ONLY : 0, phase = "out", holdUntil = performance.now() + 1200, lastUser = -1e9, leg = null, hovering = false;
 
@@ -610,7 +608,6 @@ if (concertBox) {
     }, { passive: false });
   });
 
-  /* 저절로 흐르기 끔. 대신 양옆 화살표: 마우스를 대면 그쪽으로 천천히, 누르면 한 화면씩 */
   const AUTO = false;
   const PUSH = 260; // 화살표에 마우스 댔을 때 움직이는 속도(1초에 몇 px)
   lanes.forEach(function (L) {
@@ -633,7 +630,6 @@ if (concertBox) {
     });
   });
 
-  /* 폰: 줄마다 아래 점 표시 (어디쯤 보고 있는지). 점은 최대 8개 */
   lanes.forEach(function (L) {
     const n = Math.min(8, L.track.children.length);
     if (n < 2) return;
@@ -719,7 +715,6 @@ if (concertBox) {
   });
 })();
 
-/* 공연 카드: 포스터 파일이 없으면 빈 사진 칸을 지워요 */
 document.querySelectorAll(".t-photo[data-src]").forEach(function (el) {
   var im = new Image();
   im.onerror = function () { el.remove(); };

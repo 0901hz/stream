@@ -1,4 +1,3 @@
-/* song.js : 곡 페이지(song.html#seven). 내용은 song-data.js 의 SONGS 에서 가져와요. */
 (function () {
   var body = document.getElementById("sgBody");
   if (!body || typeof SONGS === "undefined") return;
@@ -14,24 +13,20 @@
     document.getElementById("sgSub").textContent = "발매 " + s.release + " · 차트 기록과 달성 기록을 모았어요.";
     document.title = s.title + " 곡 기록 - 정국 음원정보팀";
 
-    /* 1. 요약: 순위 칸 + 스포티파이 · 유튜브 누적(봇 데이터로 채워요) */
     var sum = s.summary.map(function (x) { return '<div class="sg-sc"><small>' + esc(x[0]) + '</small><b class="g">' + esc(x[1]) + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") +
       (s.spotify ? '<div class="sg-sc"><small>스포티파이 누적</small><b id="sgSp">…</b><span id="sgSpD">매일 자동 갱신</span></div>' : "") +
       (s.yt ? '<div class="sg-sc"><small>유튜브 MV 누적</small><b id="sgYt">…</b><span id="sgYtD">매일 자동 갱신</span></div>' : "");
 
-    /* 2. 음원 차트 최고 순위 */
     function svc(b) {
       return '<div class="sg-sv' + (b.first ? "" : " more") + '" data-svc="' + esc(b.svc) + '"><p><i style="background:' + b.c + '"></i>' + esc(b.svc) + "</p><div>" +
         b.ranks.map(function (r) { return '<span class="sg-pl' + (r[1] === 1 ? " f" : "") + '">' + esc(r[0]) + " " + r[1] + "위</span>"; }).join("") + "</div></div>";
     }
     var hasMore = s.best.some(function (b) { return !b.first; });
 
-    /* 4. 스포티파이 달성 */
     var sp = (s.spotifyMs || []).map(function (m, i) {
       return '<div class="sg-mi' + (m[3] ? " k" : "") + (i >= 10 ? " more" : "") + '" title="' + esc(m[2]) + '"><b>' + m[0] + "억</b><small>" + Math.round((day(m[2]) - day(s.release)) / 864e5) + "일</small></div>";
     }).join("");
 
-    /* 5. 유튜브 달성 (사진 카드) */
     var rel = day(s.release), prevD = rel;
     var yt = (s.youtubeMs || []).map(function (m, i) {
       var d = day(m[1]), gap = Math.round((d - prevD) / 864e5), txt = i ? "+" + gap + "일" : "공개 " + Math.round((d - rel) / 864e5) + "일";
@@ -40,7 +35,6 @@
         "<p><b>" + m[0] + "억 뷰 달성</b><small>" + esc(m[1]) + "</small><em>" + txt + "</em></p></div>";
     }).join("");
 
-    /* 6. 주요 순간: 알약 + 위쪽 요약(누르면 거르기) */
     var KINDS = ["최초", "최단", "최다", "1위", "기네스"];
     var mo = (s.moments || []).map(function (m, i) {
       var n = Math.round((day(m[0]) - rel) / 864e5), tags = m[3] || [];
@@ -67,14 +61,12 @@
     fillLive(s);
   }
 
-  /* 누적 숫자: 스포티파이(data/streams.json) · 유튜브(data/youtube.json) */
   function fillLive(s) {
     if (s.spotify) fetch("data/streams.json").then(function (r) { return r.json(); }).then(function (db) {
       var a = db["6HaGTQPmzraVmaVxvz6EUc"], song = Object.values(a.songs).filter(function (x) { return x.title.replace(/\s*[\(\[].*$/, "").trim() === s.spotify; }).sort(function (x, y) { return y.streams - x.streams; })[0];
       if (!song) return;
       document.getElementById("sgSp").textContent = kr(song.streams);
       document.getElementById("sgSpD").textContent = "어제 +" + fmt(song.daily);
-      /* 봇이 모은 나라별 최고 순위(kworb) 중, 직접 적은 칸에 없는 것만 덧붙여요 */
       var box = body.querySelector('.sg-sv[data-svc="스포티파이"] div');
       if (box && song.peaks && !box.querySelector(".auto")) {
         var have = box.textContent;
@@ -86,7 +78,6 @@
             box.insertAdjacentHTML("beforeend", '<span class="sg-pl auto' + (r === 1 ? " f" : "") + '">' + nm + " " + r + "위</span>");
           });
         });
-        /* 나라끼리 모으고(글로벌 → 한국 → 미국 → 일본 → 영국), 같은 나라는 일간 → 주간 순서로 */
         var ORD = ["글로벌", "한국", "미국", "일본", "영국"], rank = function (el) {
           var t = el.textContent, c = ORD.findIndex(function (o) { return t.indexOf(o) === 0; });
           return (c < 0 ? 9 : c) * 10 + (t.indexOf("주간") > -1 ? 1 : 0);

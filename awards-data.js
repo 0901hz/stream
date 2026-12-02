@@ -1,5 +1,5 @@
 /* awards-data.js : 수상·기록 목록 (여기만 고치면 돼요)
-   홈(index.html)과 전체보기(awards.html)가 같이 써요. 두 페이지 모두 script.js 보다 먼저 불러와야 해요. */
+   홈(index.html)과 수상·기록 페이지(records.html)가 같이 써요. 두 페이지 모두 script.js 보다 먼저 불러와야 해요. */
 /* 3) 수상·기록 — 종류(type)에 따라 모양이 달라져요
    type: "trophy"(트로피) | "magazine"(책자) | "disc"(인증 디스크) | "chart"(차트·기록)   ← 안 쓰면 trophy
    · magazine : mag(매거진 이름), rank("#87"), cover(표지 문구)

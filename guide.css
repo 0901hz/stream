@@ -17,7 +17,7 @@ main.guide-page { max-width: 1120px; padding-top: 40px; }
 .g-rank h2 a { color: inherit; border-bottom: 1.5px solid #4a4a52; transition: border-color 0.2s; }
 .g-rank h2 a:hover { border-color: var(--accent); }
 .g-rank p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
-.g-sum { margin: 0 0 8px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.8; color: var(--accent2); word-break: keep-all; }   /* 크기는 멜론 가이드 TIP 글씨와 같게 */
+.g-sum { margin: 0 0 8px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.8; color: var(--accent2); word-break: keep-all; }
 
 .gl-step { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center; margin-bottom: 26px; padding: 18px; background: var(--surface); border: 1px solid transparent; border-radius: 16px; }
 .gl-step .shot {
@@ -191,23 +191,20 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .g-faq .g-faq-a p { padding: 0; margin: 0 0 6px; }
 .g-faq .g-faq-a ol, .g-faq .g-faq-a ul { margin: 0; padding-left: 20px; line-height: 1.8; }
 .g-faq .g-faq-a b { color: var(--text); }
-.g-faq a { font-weight: 700; color: var(--text); }   /* 답 속 링크도 다른 굵은 글씨처럼 흰색 */
+.g-faq a { font-weight: 700; color: var(--text); }
 
 .g-asof { margin: 6px 0 0; font-size: 12px; color: #8a8a92; word-break: keep-all; }
 
 
-/* 준비 중인 서비스 가이드 (guide-data.js 에서 soon: true) */
 .g-soon { margin-bottom: 12px; padding: 40px 20px; text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
 .g-soon b { display: block; font-size: 17px; font-weight: 800; color: var(--text); }
 .g-soon p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 
-/* 서비스 가이드 안 전환 탭 (스밍 가이드 | 다운 가이드 | 뮤직웨이브) : 밑줄 모양 */
 .g-mode { display: flex; gap: 22px; margin: 0 0 18px; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .g-mode a { flex: none; padding: 4px 2px 10px; font-size: 15px; font-weight: 700; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .g-mode a:hover { color: var(--text); }
 .g-mode a[aria-current="page"] { color: var(--text); border-bottom-color: var(--c, var(--accent)); }
 
-/* 뮤직웨이브 가이드 */
 .wv-go { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 11px 18px; font-size: 15px; font-weight: 800; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .wv-go::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--accent)); }
 .wv-go:hover { border-color: color-mix(in srgb, var(--c, var(--accent)) 55%, var(--line)); }
@@ -221,15 +218,11 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .wv-pic { display: block; margin: 10px 0 0 auto; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: none; border: 0; cursor: pointer; }
 .wv-pic:hover { color: var(--text); }
 
-/* 스밍리스트 아래 버튼 두 개 */
 .sl-gos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
 .sl-gos .sl-go { margin: 0; }
 .sl-go.sub { color: var(--text); background: none; border: 1px solid var(--line); }
-/* 서비스 줄 바로 아래에 가이드가 붙도록 간격 줄이기 */
 #gDetail { margin-top: 22px; }
 
-/* 스밍리스트 카드: Prankstar 세로 포스터 컨셉 (포스터 가로 1092px 기준 비율을 cqw 로 옮겼어요)
-   맨 위 정보줄 / 표지 사진(꽉 차게) / 번호 + 곡 목록 + 겹친 흰 도형 / 꽉 찬 큰 제목 */
 .sl-card {
   --paper: #ececea; --ink: #0d0d0d; --soft: #858582;
   --fs: max(14px, 4.7cqw); --row: max(17px, 5.2cqw);
@@ -239,13 +232,11 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
   font-family: "Inter Tight", "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   letter-spacing: -0.02em;
 }
-/* 필름 입자 */
 .sl-card::after {
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0.35; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* 맨 위 정보줄 (작고 조용하게) */
 .sl-meta { position: relative; z-index: 1; padding: 3.4cqw 2.75cqw 3cqw; }
 .sl-meta .sl-label { margin: 0 0 0.2em; font-size: var(--fs); font-weight: 500; letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); }
 .sl-card .sl-total { padding: 0; font-size: calc(var(--fs) * 0.62); font-weight: 500; letter-spacing: 0; color: var(--soft); background: none; border: 0; border-radius: 0; font-variant-numeric: tabular-nums; }
@@ -253,35 +244,30 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .sl-card .sl-alert b { color: var(--ink); font-weight: 600; }
 .sl-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 
-/* 표지: 꽉 차게 */
 .sl-cover { position: relative; z-index: 1; }
 .sl-cv { aspect-ratio: 1; overflow: hidden; background: #c9c9c6; }
 .sl-cv img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sl-cover small { display: none; }
 
-/* 곡 목록 영역: 첫 줄은 표지 바로 아래 2.6cqw, 왼쪽 2.75cqw, 아래 11cqw 비워요 */
 .sl-body { position: relative; z-index: 1; padding: 2.6cqw 2.75cqw 11cqw; }
 
-/* 겹친 흰 도형: 포스터와 같은 위치·크기. 위쪽 5개는 위에서, 아래쪽 2개는 목록 끝에서 잡아요 */
 .sl-shape {
   position: absolute; z-index: 2; pointer-events: none;
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
 }
-.sl-shape.s1 { left: 35.5cqw; top: 6.4cqw;  width: 21.4cqw; height: 21.5cqw; border-radius: 4px; }  /* 위쪽 큰 박스 */
-.sl-shape.s2 { left: 62.7cqw; top: 10.6cqw;  width: 33.4cqw; height: 33.4cqw; border-radius: 50%; }  /* 오른쪽 원 */
-.sl-shape.s3 { left: 13cqw;   top: 16.4cqw; width: 11cqw;   height: 12.3cqw;  border-radius: 4px; }  /* 왼쪽 작은 박스 */
+.sl-shape.s1 { left: 35.5cqw; top: 6.4cqw;  width: 21.4cqw; height: 21.5cqw; border-radius: 4px; }
+.sl-shape.s2 { left: 62.7cqw; top: 10.6cqw;  width: 33.4cqw; height: 33.4cqw; border-radius: 50%; }
+.sl-shape.s3 { left: 13cqw;   top: 16.4cqw; width: 11cqw;   height: 12.3cqw;  border-radius: 4px; }
 .sl-shape.s5 { left: 5.7cqw;  top: 32cqw;   width: 6.4cqw;  height: 8.2cqw;  border-radius: 4px; }
 .sl-shape.s6 { left: 13cqw;   top: 40.2cqw; width: 6.4cqw;  height: 7.7cqw;    border-radius: 4px; }
-.sl-shape.s4 { left: 49.6cqw; bottom: 15.8cqw; width: 39.8cqw; height: 5cqw; border-radius: 4px; }  /* 아래 가로 띠 */
-.sl-shape.s7 { left: 18.5cqw; bottom: 0.5cqw;  width: 18.3cqw; height: 20cqw; border-radius: 4px; } /* 아래 세로 박스 */
+.sl-shape.s4 { left: 49.6cqw; bottom: 15.8cqw; width: 39.8cqw; height: 5cqw; border-radius: 4px; }
+.sl-shape.s7 { left: 18.5cqw; bottom: 0.5cqw;  width: 18.3cqw; height: 20cqw; border-radius: 4px; }
 
-/* 포스터 효과: 목록은 살짝 흐리게, 도형 안(복사본)은 선명하게 */
-.sl-body > .sl-list, .sl-meta { filter: blur(0.6px); }   /* 맨 위 정보줄도 목록처럼 살짝 흐리게 */
+.sl-body > .sl-list, .sl-meta { filter: blur(0.6px); }
 .sl-shape { overflow: hidden; }
 .sl-shape .sl-list.sl-sharp { position: absolute; margin: 0; filter: none; }
 
-/* 곡 목록: 번호 칸 10cqw, 줄 간격 3.75cqw (포스터와 같음) */
 .sl-card .sl-list li {
   grid-template-columns: 11.5cqw minmax(0, 1fr) auto; gap: 0;
   height: var(--row); min-height: 0; margin: 0; padding: 0;
@@ -291,23 +277,19 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .sl-card .sl-list li::before { font-size: inherit; font-weight: 500; color: var(--ink); letter-spacing: 0; }
 .sl-card .sl-list .tt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sl-card .sl-list .tm { font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--soft); }
-/* 타이틀곡: 제목 뒤에 별표(*) 하나만 */
 .sl-card .sl-list li.hit .tt { font-weight: 500; color: var(--ink); }
-/* Love is Blind 같은 강조 줄(hit): 카드 끝까지 연한 분홍 띠 */
 .sl-card .sl-list li.hit { margin: 0 -2.75cqw; padding: 0 2.75cqw; background: #e3bfc8; }
 .sl-card .sl-list li.hit .tt { font-weight: 700; }
 .sl-card .sl-list li.hit .tm { color: #5a3a44; }
 .sl-card .sl-list em { margin: 0; padding: 0; font-size: 0; color: transparent; background: none; }
 .sl-card .sl-list em::after { content: "*"; font-size: var(--fs); font-style: normal; font-weight: 500; color: var(--ink); }
 
-/* 맨 아래 꽉 찬 큰 제목 */
 .sl-big {
   position: relative; z-index: 1; margin: 6cqw 0 0; padding: 0 2.75cqw 1.8cqw;
   font-size: 17.2cqw; font-weight: 600; letter-spacing: -0.05em; line-height: 0.95;
   white-space: nowrap; overflow: hidden; word-break: normal; color: var(--ink);
 }
 
-/* 체크리스트 정리: 체크박스 → 번호, 경로는 작은 회색 글씨, 캡처는 글자 링크, 참고사항은 점 목록 */
 .sec-sub { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); word-break: keep-all; }
 .it .bx { width: auto; height: auto; font-size: 13px; font-weight: 800; color: var(--accent); border: 0; border-radius: 0; text-align: center; }
 .it .itx { gap: 1px; }
@@ -318,7 +300,6 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .g-info li { padding: 0; font-size: 13px; border: 0; border-radius: 0; }
 .g-info li::before { content: "· "; color: #626269; }
 
-/* 시작하기 로드맵 */
 .rm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .rm-h { margin: 0; font-size: clamp(18px, 3.4vw, 21px); font-weight: 800; letter-spacing: -0.02em; }
 .rm-reset { padding: 0; font: inherit; font-size: 12px; color: #808088; background: none; border: 0; cursor: pointer; }
@@ -350,7 +331,6 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .rm-done { margin: 6px 0 0; padding: 12px 16px; font-size: 14px; background: var(--surface); border-radius: 12px; }
 .rm-done b { color: var(--accent); }
 .rm-done a { color: var(--accent); }
-/* 1단계 안의 서비스 순위: 작게 */
 .rm-body .g-rank { margin: 0 0 10px; gap: 6px; }
 .rm-body .g-rank li { grid-template-columns: 28px 130px 1fr; padding: 10px 12px; background: var(--bg); }
 .rm-body .g-rank .no { font-size: 16px; }
@@ -361,7 +341,6 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .rm-body > .g-sum { margin: 0 0 4px; font-size: 14px; color: var(--accent2); }
 .rm-body > .g-asof { margin: 0 0 12px; font-size: 12px; color: #8a8a92; }
 
-/* 서비스 고르기(알약 ▾) + 가이드 종류 탭을 한 줄로 */
 #gSvc { display: flex; align-items: center; gap: 18px; flex-wrap: nowrap; margin: 0 0 18px; padding: 0; overflow: visible; border: 0; border-bottom: 1px solid var(--line); }
 #gSvc::before { display: none; }
 .svc-dd { position: relative; flex: none; margin-bottom: 8px; }
@@ -387,21 +366,17 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 #gSvc .g-mode a[aria-current="page"] { color: var(--text); background: none; border-bottom-color: var(--c, var(--accent)); }
 .svc-dd { margin-bottom: 6px; }
 @media (max-width: 600px) { #gSvc { gap: 12px; } #gSvc .g-mode { gap: 14px; } #gSvc .g-mode a { font-size: 14px; } .svc-btn { font-size: 14px; } }
-/* 알약과 탭 글씨 크기·굵기 통일: PC 15px, 휴대폰 14px, 굵기 700 */
 .svc-btn, #gSvc .g-mode a, #gTabs b { font-size: 15px; font-weight: 700; }
 @media (max-width: 600px) { .svc-btn, #gSvc .g-mode a, #gTabs b { font-size: 14px; } }
-/* 윈도우에서 스크롤바가 보이던 문제: 스크롤 칸을 하나로 줄이고 스크롤바는 숨겨요 */
 .svc-slot { overflow: visible; }
 #gSvc .g-mode { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 #gSvc .g-mode::-webkit-scrollbar { display: none; }
 #gSvc .g-mode a { margin-bottom: 0; }
-/* 알약 아래 끝과 줄 아래 선을 맞춰요 */
 #gSvc { align-items: flex-end; }
 .svc-dd { margin-bottom: 0; }
 #gSvc .g-mode a { padding: 4px 2px 9px; }
 #gSvc .g-mode a[aria-current="page"] { border-bottom-color: var(--c); }
 #gSvc .g-mode a[aria-current="page"] { border-bottom-color: var(--svc, var(--accent)); }
-/* B안: 서비스 선택을 글자처럼 + 세로 구분선, 탭과 한 줄 정렬 */
 #gSvc { align-items: center; gap: 16px; }
 .svc-dd { display: flex; align-items: center; gap: 16px; }
 .svc-dd::after { content: ""; width: 1px; height: 16px; background: #3c3c42; }
@@ -411,18 +386,15 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 #gSvc .g-mode { align-items: flex-end; }
 .svc-dd::after { transform: translateY(-3px); }
 
-/* 로드맵에서 다른 탭으로 갔을 때 뜨는 "돌아가기" 띠 */
 .rm-back { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 10px 14px; font-size: 14px; color: var(--text); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 10px; }
 .rm-back[hidden] { display: none; }
 .rm-back .ar { font-size: 18px; line-height: 1; color: var(--accent); }
 .rm-back b { color: var(--accent); }
 .rm-back:hover { border-color: var(--accent); }
 
-/* 자주 묻는 질문: 질문 글씨 작게 */
 .g-faq summary { padding: 14px 18px; font-size: 15px; font-weight: 700; }
 @media (max-width: 600px) { .g-faq summary { font-size: 14px; } }
 
-/* 체크리스트: 시작하기 로드맵과 같은 틀 (진행 막대 · 세로선 · 단계 카드). 한 단계씩 펼쳐서 캡처 + "했어요" */
 .sec.acs { padding: 0; background: none; margin-bottom: 26px; }
 .acs .sh { margin-bottom: 0; font-size: clamp(18px, 3.4vw, 21px); }
 .acs .sh i { font-weight: 800; }
@@ -460,23 +432,19 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
   .ac-shot { max-width: 260px; }
 }
 
-/* 참고사항: 제목 없이 알약 + 주의는 골드 띠 */
 .g-info > b { display: none; }
 .g-info ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .g-info li { margin: 0; padding: 5px 12px; font-size: 12.5px; color: var(--text); background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 99px; word-break: keep-all; }
 .g-info li::before { content: none; }
 .g-info .warn { margin: 10px 0 0; padding: 10px 14px; font-size: 13px; color: #f3e2b8; background: #1c1810; border-left: 3px solid #e8c170; border-radius: 6px; word-break: keep-all; }
 
-/* 시작하기: 순위 이름 옆 집계 · 반영 알약, 앱 설정하기 공통 안내 */
 .rk-tags { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-left: 4px; vertical-align: 1px; }
 .rk-tags span { padding: 2px 9px; font-size: 11.5px; font-weight: 400; letter-spacing: 0; color: color-mix(in srgb, var(--c, #888) 70%, #fff); border: 1px solid color-mix(in srgb, var(--c, #888) 75%, transparent); border-radius: 99px; white-space: nowrap; }
 .rm-notes { margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; line-height: 1.8; color: var(--muted); word-break: keep-all; }
 .rm-notes li::before { content: "· "; }
 
-/* 설정 들어가는 경로는 흰색으로 강조 */
 .sec-sub b { font-weight: 600; color: var(--text); }
 
-/* ON · OFF 스위치, O · X 표시, 음질 칩 */
 .sw { display: inline-flex; align-items: center; margin: 0 1px 0 5px; vertical-align: -0.12em; }
 .sw i { position: relative; flex: none; width: 24px; height: 14px; border-radius: 99px; background: #3a3a3f; }
 .sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #f6eedc; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
@@ -492,13 +460,11 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .oxl.o .chip { color: #d3ecdc; border-color: rgba(76, 210, 122, 0.4); }
 .oxl.x .chip { color: var(--muted); border-color: rgba(255, 123, 123, 0.35); text-decoration: line-through; text-decoration-color: rgba(255, 123, 123, 0.7); }
 
-/* 괄호 대신 알약(.pill) + 보조 문구(.it-note) */
 .ac-hd .it-tx .pill { display: inline-block; margin-left: 2px; padding: 0 9px; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--muted); white-space: nowrap; vertical-align: 1px; border: 1px solid #4a4a52; border-radius: 99px; }
 .ac-hd .it-note { display: flex; gap: 6px; margin-top: 2px; font-size: 12.5px; font-weight: 500; line-height: 1.5; color: var(--muted); }
 .ac-hd .it-note::before { content: "i"; flex: none; width: 14px; height: 14px; margin-top: 2px; font: italic 700 10px/12px serif; text-align: center; border: 1px solid currentColor; border-radius: 50%; }
 
 
-/* 다운 가이드: 맨 위 짧은 안내 (guide.js 의 dn-rules) */
 .dn-rules { margin: 0 0 20px; padding: 0; list-style: none; font-size: 13px; line-height: 1.85; color: var(--muted); }
 .dn-rules li { position: relative; padding-left: 12px; word-break: keep-all; }
 .dn-rules li::before { content: ""; position: absolute; left: 0; top: 0.95em; width: 4px; height: 4px; background: var(--accent); border-radius: 50%; }
@@ -506,7 +472,6 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .dn-dev { margin: 0 0 18px; }
 .dn-dev .oc-pill[aria-pressed="true"] { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); }
 
-/* 다운 가이드: 모바일 | PC 옆 "멜론 캐시 충전" 알약. 눈에 덜 띄게 회색 톤으로, 선택 버튼과는 글씨 굵기와 화살표로만 구분해요 */
 .dn-cash, .dn-link { padding: 8px 12px; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--muted); border-color: var(--line); background: none; }
 .dn-cash { margin-left: auto; }
 .dn-cash + .dn-cash { margin-left: 0; }

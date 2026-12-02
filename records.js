@@ -9,13 +9,13 @@
     return '<td data-l="' + lbl + '" class="r' + top + (v == null ? " nil" : "") + '">' + n(v) + "</td>";
   }
   var KINDS = [["", "전체"], ["release", "발매"], ["feature", "참여"]];
-  function isK(r, k) { return !k || (k === "feature" ? r.kind === "feature" : r.kind !== "feature"); }   /* 발매 = 싱글 · 정규 · OST */
+  function isK(r, k) { return !k || (k === "feature" ? r.kind === "feature" : r.kind !== "feature"); }
   var C = RECORDS.charted || [], M = RECORDS.missed || [], cur = "";
   function inDay(r) { return r.day != null && r.day <= 100; }
   function draw() {
-    function v(x) { return x == null ? 9999 : x; }                  // 기록이 없으면 맨 뒤로
+    function v(x) { return x == null ? 9999 : x; }
     var list = C.filter(function (r) { return isK(r, cur); })
-      .sort(function (a, b) { return (v(a.hot) - v(b.hot)) || (v(a.day) - v(b.day)); });   // TOP100 최고 순위 높은 순 (같으면 일간 순)
+      .sort(function (a, b) { return (v(a.hot) - v(b.hot)) || (v(a.day) - v(b.day)); });
     var tabs = KINDS.filter(function (k) { return !k[0] || C.some(function (r) { return isK(r, k[0]); }); }).map(function (k) {
       var cnt = C.filter(function (r) { return isK(r, k[0]); }).length;
       return '<button type="button" data-k="' + k[0] + '"' + (cur === k[0] ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" + k[1] + " <span>" + cnt + "</span></button>";

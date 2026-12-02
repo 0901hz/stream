@@ -1,13 +1,9 @@
-/* tabbar.js : 모바일(600px 이하) 하단 탭 바
-   맨 위 메뉴(header nav)의 링크를 읽어서 만들어요. 메뉴를 바꾸면 여기도 저절로 따라가요.
-   탭 5칸: 홈 · 스밍 준비 · 차트 · 유튜브 · 더보기(나머지). 탭에 들어갈 페이지는 아래 MAIN 에서 골라요. */
 (function () {
   var nav = document.querySelector("header nav");
   if (!nav || document.querySelector(".tabbar")) return;
 
   var MAIN = ["index.html", "guide.html", "streams.html", "videos.html"];
 
-  /* 아이폰 아래쪽 홈 막대와 겹치지 않게 safe area 를 켜요 */
   var vp = document.querySelector('meta[name="viewport"]');
   if (vp && !/viewport-fit/.test(vp.content)) vp.content += ", viewport-fit=cover";
 

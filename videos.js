@@ -68,7 +68,6 @@
       : (failed ? "유튜브에서 조회수를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : "");
   }
 
-  /* 하루 증가량: 봇이 매일 밤 저장한 data/youtube.json 에서 마지막 두 날짜의 차이를 계산해요 */
   var DAY = {}, DAY_LABEL = "", lastStats = null, lastLive = false;
   fetch("data/youtube.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (db) {
     Object.keys(db.videos || {}).forEach(function (id) {

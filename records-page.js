@@ -162,7 +162,6 @@
       '<p class="rl-date">' + esc(r.date || "") + (r.src ? ' <a href="' + esc(r.src) + '" target="_blank" rel="noopener">출처</a>' : "") + "</p></article>";
   }
 
-  /* 차트 › 스포티파이: 봇이 모은 곡별 차트 최고 순위 (data/streams.json 의 peaks.daily · peaks.weekly) */
   function spotifyPeaks() {
     var NM = [["KR", "한국"], ["US", "미국"], ["JP", "일본"], ["GB", "영국"]];
     var VER = /remix|instrumental|acapella|a cappella|sped up|slowed|\bmix\b|band ver|alternate|extended/i;
@@ -223,7 +222,6 @@
   window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
   render();
 
-  /* 한눈에 보기 대표 카드: 폰에서 아래 점 표시 */
   var rh = document.getElementById("recHi");
   if (rh && rh.children.length > 1) {
     var dots = document.createElement("div");

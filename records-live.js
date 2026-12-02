@@ -75,7 +75,6 @@
     return '<span class="lv-chg same" title="직전 기록 대비">–</span>';
   }
 
-  /* cmp: 비교할 날짜 "YYYY-MM-DD" (없으면 비교 선 없음) */
   function cmpName(cmp, day) {
     if (!cmp) return "";
     var n = Math.round((dateOf(day + " 00") - dateOf(cmp + " 00")) / 864e5), md = cmp.slice(5, 7) + "." + cmp.slice(8, 10);
@@ -92,7 +91,6 @@
     }
     var vals = today.concat(yest).map(function (p) { return p.r; }).filter(function (r) { return typeof r === "number"; });
     if (!vals.length) return '<p class="dt-empty">오늘' + (cn ? "과 " + cn : "") + " " + (opt.name || "TOP 100") + "에 오른 기록이 아직 없어요.</p>";
-    /* 세로축: 딱 떨어지는 숫자(1·2·5·10·20·25 단위)로 눈금을 3~6개 잡아요 */
     var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), span = Math.max(mx - mn, 4);
     var step = [1, 2, 5, 10, 20, 25].filter(function (x) { return span / x <= 4; })[0] || 25;
     var lo = Math.max(step === 1 ? 1 : 0, Math.floor((mn - 1) / step) * step), hi = Math.min(100, Math.ceil((mx + 1) / step) * step);
@@ -108,13 +106,11 @@
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r) + '" y2="' + Y(r) + '" stroke="rgba(255,255,255,.12)"/>' +
              '<text x="' + (L - 6) + '" y="' + (Y(r) + 4) + '" text-anchor="end" font-size="11" fill="#9a9aa2">' + r + "위</text>";
     });
-    /* 아래 시간 글씨: 0·6·12·18·23시. 0시와 12시에는 세로 점선 */
     [0, 6, 12, 18, 23].forEach(function (i) {
       svg += '<text x="' + X(i).toFixed(1) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="11" fill="#9a9aa2">' + i + "시</text>";
       if (i === 0 || i === 12) svg += '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + T + '" y2="' + (H - B + 4) + '" stroke="rgba(255,255,255,' + (i === 0 ? ".25" : ".14") + ')" stroke-dasharray="2 4"/>';
     });
     svg += '<text x="' + X(0).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#dcdce1">' + day.slice(5, 7) + "." + day.slice(8, 10) + "</text>";
-    /* 프리징 구간(01~07시): 두 날 공통이라 한 번만 */
     var fx1 = X(1), fx2 = X(7);
     if (opt.freeze !== false) svg += '<rect x="' + fx1.toFixed(1) + '" y="' + T + '" width="' + (fx2 - fx1).toFixed(1) + '" height="' + (H - T - B) + '" fill="rgba(255,255,255,.05)"/>' +
            '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (T + 16) + '" text-anchor="middle" font-size="11" fill="#9a9aa2">차트 프리징 01~07시</text>';
@@ -130,9 +126,7 @@
       });
       return out;
     }
-    /* 비교하는 날: 회색 얇은 선 (점 없음, 누르면 순위만 보여요). 프리징 구간은 회색 점선으로 이어요 */
     svg += lines(yest, "rgba(255,255,255,.32)", 1.8, "rgba(255,255,255,.22)");
-    /* 오늘: 파란 선과 점, 프리징 구간은 파란 점선 */
     svg += lines(today, "#6fb1ff", 2.5, "#6fb1ff");
     var on = [];
     today.forEach(function (p, i) { if (typeof p.r === "number") on.push({ i: i, r: p.r }); });
@@ -150,7 +144,6 @@
     return '<div class="dt-wrap">' + lg + svg + '</svg><p class="dt-tip" hidden></p></div>';
   }
 
-  /* 일간 순위 그래프: 최근 14일, 일간 TOP100 밖이면 선이 끊겨요 */
   function dayChart(s) {
     var d = s.daily || {}, ks = Object.keys(d).sort().slice(-14);
     var vals = ks.map(function (k) { return d[k]; }).filter(function (r) { return typeof r === "number"; });
@@ -187,7 +180,6 @@
     });
     return '<div class="dt-wrap">' + svg + '</svg><p class="dt-tip" hidden></p></div>';
   }
-  /* HOT100: 곡 하나의 시간별 기록 (봇이 db.charts.hot100.history 에 쌓아요) */
   function hotHour(id) {
     var src = ((((DB || {}).charts || {}).hot100 || {}).history || {})[id] || {}, h = {};
     Object.keys(src).forEach(function (k) { if (k.length === 13) h[k] = src[k]; });
@@ -211,7 +203,7 @@
     var days = {};
     keys.forEach(function (k) { var d = k.slice(0, 10); (days[d] = days[d] || {})[+k.slice(11, 13)] = h[k]; });
     var curDay = NOW ? NOW.slice(0, 10) : "", curH = NOW ? +NOW.slice(11, 13) : -1;
-    var order = Object.keys(days).sort().reverse().slice(0, 8);   /* 오늘부터 8일 (1주 전 같은 요일까지) */
+    var order = Object.keys(days).sort().reverse().slice(0, 8);
     var best = null, bestAt = "";
     keys.forEach(function (k) { var r = h[k]; if (typeof r === "number" && (best === null || r < best)) { best = r; bestAt = k; } });
     function fz(hh) { return hh >= 1 && hh <= 7; }
@@ -243,7 +235,6 @@
       return tr + "</tr>";
     }).join("");
 
-    /* 폰: 날짜 알약(최근 8일) + 하루를 8칸×3줄 격자로 */
     var vd = order;
     var pills = '<div class="hg-pills">' + vd.map(function (d, i) {
       return '<button type="button" class="hg-pill' + (i ? "" : " on") + '" data-i="' + i + '" data-day="' + d + '">' + md(d) + (d === curDay ? " 오늘" : "") + "</button>";
@@ -299,7 +290,6 @@
       '<div class="dt-pane" data-p="day" hidden>' +
         (daily(s) || '<p class="dt-empty">일간 TOP 100에 오른 기록이 아직 없어요.</p>') + "</div>" +
       "</div>";
-    /* 그래프 비교 날짜 바꾸기: 표 날짜 · 폰 날짜 알약을 누르면 그날 선이 회색으로 보여요 (처음엔 어제). 오늘을 누르면 어제와 비교해요 */
     function agoDay(n) { return n ? keyOf(new Date(dateOf(NOW.slice(0, 10) + " 00").getTime() - n * 864e5)).slice(0, 10) : ""; }
     function setCmp(d) {
       var today = NOW.slice(0, 10);
@@ -352,7 +342,7 @@
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
   }
-  window.mxOpen = open;   /* melon-all.js 의 곡 카드에서 불러요: mxOpen(곡번호, "top" | "hot" | "day") */
+  window.mxOpen = open;
   box.addEventListener("click", function (e) { var r = e.target.closest(".lv-row[data-id]"); if (r) open(r.dataset.id); });
   box.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -363,7 +353,6 @@
     NOW = String(db.checked || "").slice(0, 13); DB = db;
     var ids = Object.keys(db.songs);
     ids.forEach(function (k) { SONGS[k] = db.songs[k]; SONGS[k].id = k; });
-    /* HOT100·주간·월간·연간에만 오른 곡도 상세를 열 수 있게 빈 기록으로 만들어 둬요 (목록에는 안 나와요) */
     Object.keys(db.charts || {}).forEach(function (ck) {
       var ps = (db.charts[ck] || {}).periods || {};
       Object.keys(ps).forEach(function (pk) {

@@ -8,7 +8,6 @@ var views = {
 var tabs = document.querySelectorAll("#gTabs a, #gSvc a");
 var svcRow = document.getElementById("gSvc");
 
-/* 서비스 줄을 "멜론 ▾" 알약 하나로 접고, 그 옆에 스밍 가이드 | 다운 가이드 | 뮤직웨이브 탭을 한 줄로 놓아요 */
 var svcBtn = null, svcMenu = null, svcSlot = null;
 if (svcRow) {
   var links = [].slice.call(svcRow.querySelectorAll("a"));
@@ -47,9 +46,6 @@ function renderTimeline(s) {
   }).join("") + "</div>";
 }
 
-/* 체크리스트: 칸(처음에 · 매번)마다 아코디언. 한 번에 한 단계만 펼쳐지고, 펼친 단계에 캡처와 "했어요" 버튼이 나와요.
-   "했어요" 기록은 이 브라우저에만 저장돼요 (서비스 · 칸 · 단계 번호로 기억해요). */
-/* 글 속 ON · OFF 는 글자 뒤에 스위치 버튼을 붙여요, O · X 는 체크 · 엑스 동그라미로 바꿔요 (글자만 적어 두면 자동) */
 function fmt(t) {
   return t.replace(/(^|[^A-Za-z0-9])(ON|OFF)(?![A-Za-z0-9])/g, function (_, a, m) {
     return a + '<span class="sw ' + (m === "ON" ? "on" : "off") + '" role="img" aria-label="' + (m === "ON" ? "켜짐" : "꺼짐") + '"><i></i></span>';
@@ -64,7 +60,6 @@ function oxHtml(ox) {
   }
   return row("o", "✓", ox.o) + row("x", "✕", ox.x);
 }
-/* 다운 가이드 기기 기본값: 안드로이드는 모바일, 아이폰 · PC 는 PC (아이폰은 모바일 다운로드가 안 돼요) */
 var dnMine = /android/i.test(navigator.userAgent || "") ? "mobile" : "pc", dnDev = dnMine;
 var AC_KEY = "guideSteps";
 function acLoad() { try { return JSON.parse(localStorage.getItem(AC_KEY) || "{}") || {}; } catch (e) { return {}; } }
@@ -79,13 +74,12 @@ function renderChecklist(s, sid) {
   return s.groups.map(function (g, gi) {
     var sub = "", list = [];
     g.items.forEach(function (it, i) {
-      /* 첫 줄이 "설정은 모두 설정 화면에서" 같은 설명이면 제목 아래 안내문으로 보여줘요 */
       if (i === 0 && it.shot == null && /설정 화면에서/.test(it.text)) { sub = '<p class="sec-sub">' + it.text + (it.path ? " · <b>" + it.path + "</b>" : "") + "</p>"; return; }
       list.push(it);
     });
     var keys = list.map(function (_, n) { return sid + "-" + gi + "-" + n; });
     var cnt = keys.filter(function (k) { return done[k]; }).length;
-    var open = keys.findIndex(function (k) { return !done[k]; });   /* 아직 안 한 첫 단계 번호만 표시하고, 처음엔 모두 닫아 둬요 (시작하기와 같게) */
+    var open = keys.findIndex(function (k) { return !done[k]; });
     var items = list.map(function (it, n) {
       var k = keys[n], img = it.shot != null && (s.shots || [])[it.shot];
       return '<div class="ac' + (n === open ? " nx" : "") + (done[k] ? " dn" : "") + '" data-k="' + k + '"><span class="bx">' + (done[k] ? "✓" : n + 1) + "</span>" +
@@ -95,7 +89,6 @@ function renderChecklist(s, sid) {
         '<div class="ac-side">' + (img ? "<p>앱 화면이 캡처와 같은지 확인하고 바꿔 주세요. 돋보기를 누르면 크게 볼 수 있어요.</p>" : "") +
         '<button type="button" class="ac-ok">' + (done[k] ? "다시 하기" : "했어요") + "</button></div></div></div></div>";
     }).join("");
-    /* 시작하기 로드맵과 같은 틀: 제목 + 처음부터 / 진행 막대 / 완료 수 / 세로선 위 단계 카드 */
     return '<div class="sec acs"><div class="sh">' + g.title + '<button type="button" class="ac-reset">처음부터</button></div>' +
       '<div class="ac-bar"><span style="width:' + (list.length ? cnt / list.length * 100 : 0) + '%"></span></div>' +
       '<p class="ac-cnt">' + list.length + "단계 중 " + cnt + '단계 완료</p>' + sub + '<div class="acl">' + items + "</div></div>";
@@ -105,7 +98,6 @@ function renderChecklist(s, sid) {
 function render() {
   var id = location.hash.replace("#", "");
   if (id === "guide") id = "melon";
-  // 서비스 주소 뒤에 -down / -wave 가 붙으면 다운 가이드 / 뮤직웨이브 가이드예요 (예: #melon-wave)
   var mm = id.match(/^([a-z]+)-(down|wave)$/), mode = "stream";
   if (mm && SITES[mm[1]]) { id = mm[1]; mode = mm[2]; }
   var s = SITES[id];
@@ -137,8 +129,7 @@ function render() {
     if (s.layout === "timeline") rows = renderTimeline(s);
     else if (s.layout === "checklist") rows = renderChecklist(s, id);
     views.detail.style.setProperty("--c", s.c);
-    views.detail.style.setProperty("--sw", s.sw || s.c);   /* ON 스위치 색: 앱 캡처 색(sw) 없으면 서비스 색 */
-    // 화면 안 전환 버튼: 스밍 가이드 | 다운 가이드 | 뮤직웨이브(멜론만)
+    views.detail.style.setProperty("--sw", s.sw || s.c);
     var modes = [["stream", "스밍 가이드", ""], ["down", "다운 가이드", "-down"]];
     if (id === "melon" && typeof MUSICWAVE !== "undefined") modes.push(["wave", "뮤직웨이브", "-wave"]);
     var modeBar = s.soon ? "" : '<div class="g-mode" role="group" aria-label="가이드 종류">' + modes.map(function (m) {
@@ -151,7 +142,6 @@ function render() {
     } else if (mode === "down") {
       var D = s.down;
       if (D) {
-        // 다운 가이드: 맨 위 짧은 안내 + 모바일 | PC 전환 + 스밍 가이드와 같은 체크리스트 (체크 기록은 서비스-down-기기 로 따로 저장돼요)
         var rl = (D.rules || []).length ? '<ul class="dn-rules">' +
           D.rules.map(function (t) { return "<li>" + fmt(t) + "</li>"; }).join("") + "</ul>" : "";
         var dv = D.mobile && D.pc ? dnDev : "mobile", part = D[dv] || D;
@@ -182,7 +172,7 @@ function render() {
     }
     if (svcBtn) {
       svcBtn.innerHTML = '<i style="background:' + s.c + '"></i>' + s.name + "<em>▾</em>";
-      svcRow.style.setProperty("--svc", s.c);   /* 탭 밑줄을 서비스 색으로 */
+      svcRow.style.setProperty("--svc", s.c);
       svcSlot.innerHTML = "";
       var mb = views.detail.querySelector(".g-mode"); if (mb) svcSlot.appendChild(mb);
     }
@@ -205,7 +195,6 @@ function render() {
   var KEY = "oc-done-v1";
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function ok(u) { return u && !/^\s*javascript:/i.test(u) && !/\{(멜론|지니|벅스)\}/.test(u); }
-  /* 신곡 번호 채우기: data/newsong.json 의 번호를 {멜론} {지니} {벅스} 자리에 넣어요. 못 찾은 앱은 "링크 준비 중" */
   var RAW = ONECLICK.map(function (a) { return a.groups.map(function (g) { return g.links.slice(); }); });
   function fill(ns) {
     var map = { "멜론": ns.melon, "지니": ns.genie, "벅스": ns.bugs };
@@ -288,7 +277,6 @@ if (copyBtn) copyBtn.addEventListener("click", function () {
   } catch (e) {}
 });
 
-/* 아코디언: 단계 제목을 누르면 그 단계만 펼쳐요. "했어요"를 누르면 ✓ 표시 후 다음 안 한 단계를 펼쳐요 */
 function acDraw(sec, d) {
   var all = [].slice.call(sec.querySelectorAll(".ac")), n = 0, nx = -1;
   all.forEach(function (x, i) {
@@ -314,7 +302,6 @@ views.detail.addEventListener("click", function (e) {
   var ac = (hd || ok).closest(".ac");
   if (hd) { var was = ac.classList.contains("op"); all.forEach(function (x) { x.classList.remove("op"); }); if (!was) ac.classList.add("op"); return; }
   var k = ac.dataset.k;
-  /* 단계를 다 끝낸 뒤 "다시 하기"를 누르면 그 칸 전체를 처음(1단계)부터 다시 해요 */
   var allDone = all.every(function (x) { return d[x.dataset.k]; });
   if (allDone) all.forEach(function (x) { delete d[x.dataset.k]; });
   else if (d[k]) delete d[k]; else d[k] = 1;
@@ -331,7 +318,7 @@ views.detail.addEventListener("click", function (e) {
 });
 
 var lb = document.createElement("div");
-lb.className = "lb long"; lb.hidden = true;   // 세로로 긴 캡처는 화면에 맞추지 않고 위아래로 스크롤해서 봐요
+lb.className = "lb long"; lb.hidden = true;
 lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "캡처 크게 보기");
 lb.innerHTML = '<button type="button" class="lb-x" aria-label="닫기">&times;</button><img class="lb-img" alt="">';
 document.body.appendChild(lb);
@@ -358,7 +345,7 @@ views.detail.addEventListener("keydown", function (e) {
   if (z) { e.preventDefault(); openLb(z.dataset.zoom, z); }
 });
 lb.addEventListener("click", function (e) {
-  if (e.clientX > lb.clientWidth) return;   // 스크롤바를 누른 경우는 닫지 않아요
+  if (e.clientX > lb.clientWidth) return;
   if (e.target !== lbImg) closeLb();
 });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });

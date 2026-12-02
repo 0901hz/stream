@@ -1,4 +1,3 @@
-/* song.css : 곡 페이지(song.html) 전용 */
 .sg-empty { padding: 40px 0; text-align: center; color: var(--muted); }
 .sg-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .sg-sc { padding: 14px 16px; background: var(--surface); border-radius: 12px; }
@@ -71,7 +70,6 @@
   .sg-sec { margin-top: 28px; }
 }
 
-/* 주요 순간: 위쪽 요약(거르기) + 알약 */
 .sg-mf { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .sg-mf button { padding: 5px 12px; font: inherit; font-size: 12.5px; color: #a8a8b0; background: none; border: 1px solid #3a3a42; border-radius: 99px; cursor: pointer; }
 .sg-mf button b { margin-left: 2px; font-weight: 800; color: var(--gold, #e8c170); }

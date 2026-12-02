@@ -39,7 +39,7 @@
     .md-grid::-webkit-scrollbar { display: none; }
     .md-grid.drag { scroll-snap-type: none; cursor: grabbing; user-select: none; }
     .md-grid > * { flex: 0 0 118px; min-width: 0; scroll-snap-align: start; }
-    .md-dots { display: flex; justify-content: center; gap: 5px; margin: -2px 0 12px; }   /* 홈 앨범 줄 점(lane-dots)과 같은 모양 */
+    .md-dots { display: flex; justify-content: center; gap: 5px; margin: -2px 0 12px; }
     .md-dots i { width: 5px; height: 5px; background: #3a3a42; border-radius: 50%; transition: width 0.2s, background 0.2s; }
     .md-dots i.on { width: 14px; background: var(--accent2); border-radius: 3px; }
     .md-fmt { display: flex; gap: 6px; margin: 0 0 4px; }
@@ -160,7 +160,6 @@
         this.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         draw();
       });
-      /* PC: 마우스로 끌어서 넘기기 (끈 뒤에는 곡이 눌리지 않게) */
       var dn = false, moved = false, sx = 0, sl = 0;
       grid.addEventListener('mousedown', function (e) { dn = true; moved = false; sx = e.pageX; sl = grid.scrollLeft; e.preventDefault(); });
       window.addEventListener('mousemove', function (e) {
@@ -171,12 +170,10 @@
       window.addEventListener('mouseup', function () { if (!dn) return; dn = false; grid.classList.remove('drag'); });
       grid.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 
-      /* 곡 목록: albums-data.js 발매곡 → 참여곡 → DOWN_EXTRA */
       var songs = [], seen = {};
       var HIDE = (typeof DOWN_HIDE === 'undefined' ? [] : DOWN_HIDE).map(norm);
       function add(s) { var k = norm(s.title); if (!k || seen[k] || HIDE.indexOf(k) > -1) return; seen[k] = 1; songs.push(s); }
       var AL = typeof ALBUMS === 'undefined' ? [] : ALBUMS.slice();
-      /* 같은 곡이 싱글과 앨범에 둘 다 있으면 먼저 나온 것(싱글)을 써요 */
       AL.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
       AL.forEach(function (a) {
         (a.tracks || []).forEach(function (t) {
@@ -185,7 +182,6 @@
                 date: String(a.date || ''), feat: a.kind === 'feature' });
         });
       });
-      /* 보이는 순서: 발매곡(최신 앨범부터) → 참여곡(최신부터) */
       songs.sort(function (a, b) { return (a.feat === b.feat ? 0 : a.feat ? 1 : -1) || b.date.localeCompare(a.date); });
       var ONLY = (typeof DOWN_ONLY === 'undefined' ? [] : DOWN_ONLY).map(norm);
       if (ONLY.length) songs = songs.filter(function (s) { return ONLY.indexOf(norm(s.title)) > -1; })
@@ -193,11 +189,10 @@
       (typeof DOWN_EXTRA === 'undefined' ? [] : DOWN_EXTRA).forEach(function (s) { add({ title: s.title, album: s.album || '', img: s.img || '', melon: s.melon }); });
       function today() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10).replace(/-/g, '.'); }
 
-      var found = {};   /* data/melon-ids.json : { songs: { "제목": { id, img } } } */
+      var found = {};
       function idOf(s) { return String(IDS[s.title] || s.melon || (found[s.title] || {}).id || ''); }
       function imgOf(s) { return s.img || (found[s.title] || {}).img || ''; }
 
-      /* 아래 점: 곡 수만큼 찍고, 지금 보이는 첫 카드 위치를 표시해요 (전부 보이면 숨겨요) */
       var dots = document.getElementById('mdDots');
       function dotsDraw() {
         var n = grid.children.length, step = grid.children[1] ? grid.children[1].offsetLeft - grid.children[0].offsetLeft : 1;
