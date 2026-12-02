@@ -158,7 +158,7 @@
         grid.innerHTML = rows.length ? rows.map(function (s) {
           var id = idOf(s), ok = /^\d+$/.test(id), img = imgOf(s);
           var cv = '<span class="md-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')">' : '>' + esc(s.title.charAt(0))) + '</span>';
-          var tag = !ok ? '<span class="md-tag">' + (s.soon ? 'NEW' : '준비 중') + '</span>' : '';
+          var tag = !ok ? '<span class="md-tag">' + '준비 중' + '</span>' : '';
           var inner = '<span class="md-ck">✓</span>' + cv + tag + '<span class="md-t">' + esc(s.title) + '</span><span class="md-a">' + esc(s.album) + '</span>';
           if (!ok) return '<div class="md-card wait">' + inner + '</div>';
           if (!MULTI) return '<a class="md-card" data-one="' + esc(id) + '" href="' + esc(link([id])) + '">' + inner + '</a>';
