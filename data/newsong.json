@@ -1,7 +1,10 @@
 {
   "title": "Love is Blind",
-  "melon": "",
-  "genie": "",
+  "melon": "36617841",
+  "genie": "102664199",
   "bugs": "",
-  "found": {}
+  "found": {
+    "melon": "2026-12-02 15:53",
+    "genie": "2026-12-02 15:53"
+  }
 }
