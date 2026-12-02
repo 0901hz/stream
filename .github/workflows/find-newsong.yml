@@ -1,0 +1,24 @@
+name: find-newsong
+on:
+  schedule:
+    - cron: "*/10 9-11 3 12 *"   # 예비: 12/3 18:00~20:59(한국 시간) 10분마다. 주 실행은 cron-job.org
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-push
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/find-newsong.mjs
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/newsong.json
+          git commit -m "find newsong" || exit 0
+          git pull --rebase
+          git push
