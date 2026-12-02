@@ -36,8 +36,6 @@ for (const [id, name] of Object.entries(ARTISTS)) {
 
   if (!Object.keys(songs).length) { console.error("곡 0개", id); continue; }
 
-  /* 나라별 스포티파이 차트 최고 순위: 곡 페이지(kworb.net/spotify/track/곡ID.html)의 주간 표 · 일간 표에서 "Peak" 줄을 읽어요.
-     차트에 오른 적 있는 곡(아티스트 페이지에 있는 곡)만, 1초 간격으로 읽어요. 실패해도 누적 스트리밍은 그대로 저장해요 */
   const PEAK = ["Global", "KR", "US", "JP", "GB"];
   const VER = /remix|instrumental|acapella|a cappella|sped up|slowed|\bmix\b|band ver|alternate|extended/i;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,7 +66,7 @@ for (const [id, name] of Object.entries(ARTISTS)) {
           else if (!isNaN(day(first)) && dates.length < 2) dates.push(day(first));
         });
         if (!peakRow) return;
-        const kind = dates.length === 2 && Math.abs(dates[1] - dates[0]) >= 6 * 864e5 ? "weekly" : "daily";   // 날짜 간격이 7일이면 주간
+        const kind = dates.length === 2 && Math.abs(dates[1] - dates[0]) >= 6 * 864e5 ? "weekly" : "daily";
         const pk = {};
         for (const code of PEAK) {
           const i = head.indexOf(code);

@@ -6,11 +6,11 @@ const KEY = process.env.YT_KEY;
 if (!KEY) { console.error("YT_KEY 비밀값이 없어요. 저장소 Settings › Secrets 에 넣어 주세요."); process.exit(1); }
 
 const FILE = "data/youtube.json";
-const KEEP_DAYS = 60;   // 날짜별 기록은 최근 60일만 남겨요
+const KEEP_DAYS = 60;
 
 const src = fs.readFileSync("video-data.js", "utf8");
 const ids = [...new Set([...src.matchAll(/\bid:\s*"([^"]+)"/g)].map((m) => m[1]).filter(Boolean))];
-const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);   // 한국 날짜
+const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 const db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { videos: {} };
 
 for (let i = 0; i < ids.length; i += 50) {

@@ -33,7 +33,7 @@ const db = prev ?? { since: kst, checked: kst, checkedAt: now.toISOString(), son
 const before = JSON.stringify(db.songs);
 db.charts ??= {};
 const beforeCharts = JSON.stringify(db.charts);
-for (const k of Object.keys(db.charts)) { if (k === "top") delete db.charts[k]; else delete db.charts[k].all; }   // 예전에 저장한 전체 100곡 순위는 지워요 (정국 곡·참여곡만 저장)
+for (const k of Object.keys(db.charts)) { if (k === "top") delete db.charts[k]; else delete db.charts[k].all; }
 
 for (const s of Object.values(db.songs)) s.rank = null;
 
@@ -56,8 +56,6 @@ for (const s of Object.values(db.songs)) {
   for (const k of ks.slice(0, Math.max(0, ks.length - HISTORY_HOURS))) delete s.history[k];
 }
 
-/* 일간 차트: 하루 한 번, 오후 1시가 지나면 멜론 일간 TOP100 페이지를 읽어서 정국 곡 순위를 저장해요.
-   멜론 일간 차트는 전날 기준이라 날짜는 "어제"로 적어요. 실패해도 실시간 저장에는 영향이 없어요. */
 async function getDaily() {
   const res = await fetch("https://www.melon.com/chart/day/index.htm", {
     headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Accept-Language": "ko-KR,ko;q=0.9" },
@@ -101,9 +99,6 @@ if (kstHour >= 13 && db.dailyDate !== yday) {
 }
 
 
-/* HOT100 · 주간 · 월간 · 연간: 멜론 차트 페이지를 읽어서 정국 곡 + 참여곡 순위만 db.charts 에 저장해요.
-   HOT100 은 실행할 때마다, 주간·월간·연간은 하루 한 번(오후 1시 이후)만 읽어요.
-   하나가 실패해도 실시간·일간 저장에는 영향이 없어요. (일간은 위에서 따로 처리해요) */
 const UA = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Accept-Language": "ko-KR,ko;q=0.9" };
 const strip = (t) => (t || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 const CHARTS = {
@@ -162,7 +157,6 @@ for (const [kind, cfg] of Object.entries(CHARTS)) {
       c.at = kst;
     }
     if (cfg.daily) c.fetched = kst.slice(0, 10);
-    /* HOT100 은 곡 상세 그래프용으로 시간별 순위를 곡마다 쌓아요. 한 번도 오른 적 없는 곡은 기록을 만들지 않고, 오른 적 있는 곡이 빠지면 null 로 적어요 */
     if (kind === "hot100") {
       const hist = (c.history ??= {});
       for (const id of new Set([...Object.keys(hist), ...Object.keys(items)])) {

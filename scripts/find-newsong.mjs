@@ -19,7 +19,6 @@ async function get(url, extra = {}) {
   if (!r.ok) throw new Error(url + " → " + r.status);
   return r.text();
 }
-// 검색 결과 HTML 을 줄(row) 단위로 나눠서, 조건에 맞는 첫 줄의 번호를 꺼내요
 function pick(html, splitter, idRe) {
   const rows = html.split(splitter).slice(1);
   console.log("  검색 결과 줄 수:", rows.length, "/ 페이지 길이:", html.length);
@@ -34,12 +33,11 @@ function pick(html, splitter, idRe) {
 
 const FIND = {
   async melon() {
-    try {   // 1) 자동완성 JSON
+    try {
       const j = JSON.parse(await get(`https://www.melon.com/search/keyword/index.json?query=${q}`, { Referer: "https://www.melon.com/" }));
       const hit = (j.SONGCONTENTS || []).find((s) => good(`${s.SONGNAME} ${s.ARTISTNAME}`));
       if (hit) return String(hit.SONGID);
     } catch (e) { console.log("멜론 JSON 실패:", e.message); }
-    // 2) 곡 검색 페이지
     const h = await get(`https://www.melon.com/search/song/index.htm?q=${q}&section=song`, { Referer: "https://www.melon.com/" });
     return pick(h, /<tr[\s>]/i, /goSongDetail\(\s*'(\d+)'|data-song-no="(\d+)"|value="(\d{5,})"/i);
   },
@@ -49,13 +47,12 @@ const FIND = {
   },
   async bugs() {
     const H = { Referer: "https://music.bugs.co.kr/", "Accept-Language": "ko-KR,ko;q=0.9", Accept: "text/html,application/xhtml+xml" };
-    try {   // 1) PC 검색 페이지
+    try {
       const h = await get(`https://music.bugs.co.kr/search/track?q=${q}`, H);
       const id = pick(h, /<tr[^>]*rowType="track"/i, /trackId="(\d+)"/i);
       if (id) return id;
     } catch (e) { console.log("  벅스 PC 실패:", e.message); }
     await new Promise((r) => setTimeout(r, 5000));
-    // 2) 모바일 검색 페이지 (PC 가 막혔을 때)
     const h = await get(`https://m.bugs.co.kr/search/track?q=${q}`, H);
     return pick(h, /<li[\s>]/i, /trackId="(\d+)"|data-trackid="(\d+)"|\/track\/(\d+)/i);
   }
@@ -77,8 +74,6 @@ for (const app of ["melon", "genie", "bugs"]) {
 
 if (changed) fs.writeFileSync(FILE, JSON.stringify(db, null, 2) + "\n");
 
-/* ===== 다운 페이지용: 발매곡·참여곡 멜론 번호와 커버 찾기 → data/melon-ids.json =====
-   albums-data.js 수록곡과 download-data.js 의 곡을 멜론에서 찾아요. 한 번 찾은 곡은 다시 찾지 않아요. */
 try { await findAll(); } catch (e) { console.log("다운 목록 오류:", e.message); }
 
 async function findAll() {
@@ -118,7 +113,7 @@ async function findAll() {
     const ok = (name, artist) => {
       const n = norm(name);
       if (!n.startsWith(norm(base)) || /explicit/i.test(name) !== explicit || SKIP.test(name) || /remix|ver\.|version/i.test(name.replace(/explicit ver\./i, ""))) return false;
-      return ARTIST.test(name + " " + artist);   // 원클릭 신곡 찾기와 같은 조건: 제목이나 가수에 정국 이름이 있어야 해요
+      return ARTIST.test(name + " " + artist);
     };
     const j = JSON.parse(await get(`https://www.melon.com/search/keyword/index.json?query=${encodeURIComponent(base)}`, { Referer: "https://www.melon.com/" }));
     const hits = (j.SONGCONTENTS || []).filter((x) => ok(x.SONGNAME, x.ARTISTNAME));
