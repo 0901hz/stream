@@ -39,6 +39,9 @@
     .md-grid::-webkit-scrollbar { display: none; }
     .md-grid.drag { scroll-snap-type: none; cursor: grabbing; user-select: none; }
     .md-grid > * { flex: 0 0 118px; min-width: 0; scroll-snap-align: start; }
+    .md-dots { display: flex; justify-content: center; gap: 5px; margin: -2px 0 12px; }   /* 홈 앨범 줄 점(lane-dots)과 같은 모양 */
+    .md-dots i { width: 5px; height: 5px; background: #3a3a42; border-radius: 50%; transition: width 0.2s, background 0.2s; }
+    .md-dots i.on { width: 14px; background: var(--accent2); border-radius: 3px; }
     .md-fmt { display: flex; gap: 6px; margin: 0 0 4px; }
     .md-fmt button { flex: 1; padding: 8px 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--text); background: none;
       border: 1px solid var(--line); border-radius: 99px; cursor: pointer; }
@@ -101,6 +104,7 @@
         <button type="button" data-f="flac" aria-pressed="false">FLAC 다운</button>
       </div>
       <div class="md-grid" id="mdGrid"></div>
+      <div class="md-dots" id="mdDots" aria-hidden="true"></div>
 
       <a id="mdGo" class="mc-btn off" href="#">곡을 골라 주세요</a>
       <p class="mc-note">개별곡 다운과 FLAC 다운은 각각 아이디당 1회씩 반영돼요</p>
@@ -193,7 +197,20 @@
       function idOf(s) { return String(IDS[s.title] || s.melon || (found[s.title] || {}).id || ''); }
       function imgOf(s) { return s.img || (found[s.title] || {}).img || ''; }
 
-      function draw() {
+      /* 아래 점: 곡 수만큼 찍고, 지금 보이는 첫 카드 위치를 표시해요 (전부 보이면 숨겨요) */
+      var dots = document.getElementById('mdDots');
+      function dotsDraw() {
+        var n = grid.children.length, step = grid.children[1] ? grid.children[1].offsetLeft - grid.children[0].offsetLeft : 1;
+        var all = grid.scrollWidth <= grid.clientWidth + 2;
+        dots.style.display = all || n < 2 ? 'none' : '';
+        if (dots.children.length !== n) dots.innerHTML = new Array(n + 1).join('<i></i>');
+        var max = grid.scrollWidth - grid.clientWidth, i = grid.scrollLeft >= max - 2 ? n - 1 : Math.round(grid.scrollLeft / step);
+        Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('on', j === i); });
+      }
+      grid.addEventListener('scroll', dotsDraw);
+      window.addEventListener('resize', dotsDraw);
+      function draw() { drawCards(); dotsDraw(); }
+      function drawCards() {
         var rows = songs;
         grid.innerHTML = rows.length ? rows.map(function (s) {
           var id = idOf(s), ok = /^\d+$/.test(id), img = imgOf(s);
