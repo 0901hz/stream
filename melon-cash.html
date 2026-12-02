@@ -29,6 +29,9 @@
     .mc-pc { display: none; margin-top: 10px; padding: 10px 14px; font-size: 12px; color: var(--muted);
       background: var(--surface); border-radius: 10px; }
     .mc-sub { display: block; margin-top: 12px; font-size: 12px; color: var(--muted); text-decoration: none; }
+    .mc-dev { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+    .mc-dev span { padding: 3px 10px; font-size: 12px; border: 1px solid var(--line); border-radius: 99px; color: #77777f; }
+    .mc-dev span.ok { color: #8fd3a5; border-color: #3d5a46; }
   </style>
 </head>
 <body>
@@ -51,6 +54,7 @@
   <main class="sub-page">
     <div class="mc-wrap">
       <h1 class="mc-title">멜론 캐시 충전<span>💰</span></h1>
+      <div class="mc-dev" aria-label="되는 기기"><span class="ok">✓ 안드로이드</span><span class="ok">✓ 아이폰</span><span>✕ PC</span></div>
       <p class="mc-lead">곡을 다운로드하기 전에 캐시를 먼저 채워 두면 편해요.</p>
 
       <ol class="mc-steps">

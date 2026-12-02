@@ -48,6 +48,9 @@
     .md-card.sel .md-ck { display: block; }
     .md-tag { position: absolute; top: 12px; right: 12px; padding: 0 6px; font-size: 10px; font-weight: 700; color: #0b0b0d; background: var(--accent2); border-radius: 99px; }
     .md-empty { grid-column: 1 / -1; padding: 14px 0; font-size: 13px; color: var(--muted); text-align: center; }
+    .mc-dev { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+    .mc-dev span { padding: 3px 10px; font-size: 12px; border: 1px solid var(--line); border-radius: 99px; color: #77777f; }
+    .mc-dev span.ok { color: #8fd3a5; border-color: #3d5a46; }
   </style>
 </head>
 <body>
@@ -70,6 +73,7 @@
   <main class="sub-page">
     <div class="mc-wrap">
       <h1 class="mc-title">멜론 곡 다운로드<span>⬇️</span></h1>
+      <div class="mc-dev" aria-label="되는 기기"><span class="ok">✓ 안드로이드</span><span>✕ 아이폰</span><span>✕ PC</span></div>
       <p class="mc-lead" id="mdLead">받을 곡을 고르고 아래 버튼을 누르면 멜론 앱의 구매 화면이 바로 열려요.</p>
 
       <ol class="mc-steps" id="mdSteps">
