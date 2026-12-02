@@ -50,8 +50,16 @@ const FIND = {
     return pick(h, /<tr[^>]*class="list"/i, /songid="(\d+)"/i);
   },
   async bugs() {
-    const h = await get(`https://music.bugs.co.kr/search/track?q=${q}`);
-    return pick(h, /<tr[^>]*rowType="track"/i, /trackId="(\d+)"/i);
+    const H = { Referer: "https://music.bugs.co.kr/", "Accept-Language": "ko-KR,ko;q=0.9", Accept: "text/html,application/xhtml+xml" };
+    try {   // 1) PC 검색 페이지
+      const h = await get(`https://music.bugs.co.kr/search/track?q=${q}`, H);
+      const id = pick(h, /<tr[^>]*rowType="track"/i, /trackId="(\d+)"/i);
+      if (id) return id;
+    } catch (e) { console.log("  벅스 PC 실패:", e.message); }
+    await new Promise((r) => setTimeout(r, 5000));
+    // 2) 모바일 검색 페이지 (PC 가 막혔을 때)
+    const h = await get(`https://m.bugs.co.kr/search/track?q=${q}`, H);
+    return pick(h, /<li[\s>]/i, /trackId="(\d+)"|data-trackid="(\d+)"|\/track\/(\d+)/i);
   }
 };
 
