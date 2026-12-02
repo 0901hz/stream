@@ -18,17 +18,17 @@
     if (r && r.hot && (p == null || r.hot < p)) return { rank: r.hot, at: "" };
     return s.peak ? { rank: p, at: s.peak.at } : { rank: "-", at: "" };
   }
-  function change(s, now) {
+  function chg(s, now) {
     var h = s.history || {}, keys = Object.keys(h).filter(function (k) { return k.length === 13 && k < now; }).sort();
     if (!keys.length) return "";
     var p = h[keys[keys.length - 1]];
-    if (p === null) return '<span class="now-new">NEW</span> · ';
+    if (p === null) return '<span class="now-new">NEW</span>';
     var d = p - s.rank;
-    return d > 0 ? '<span class="now-up">▲' + d + "</span> · " : d < 0 ? '<span class="now-down">▼' + (-d) + "</span> · " : '<span class="now-same">–</span> · ';
+    return d > 0 ? '<span class="now-up">▲' + d + "</span>" : d < 0 ? '<span class="now-down">▼' + (-d) + "</span>" : '<span class="now-same">–</span>';
   }
   function melonCell(html) {
     var a = document.createElement("a");
-    a.className = "now-box"; a.href = "streams.html#melon"; a.innerHTML = html;
+    a.className = "now-box now-m"; a.href = "streams.html#melon"; a.innerHTML = html;
     cells[0].replaceWith(a);
   }
   fetch("data/melon.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (db) {
@@ -36,18 +36,19 @@
     var songs = Object.keys(db.songs || {}).map(function (k) { return db.songs[k]; });
     var on = songs.filter(function (s) { return s.rank; }).sort(function (a, b) { return a.rank - b.rank; });
     var lb = '<p class="now-lb"><i class="' + (on.length ? "live" : "") + '"></i>멜론 실시간<em>' + esc(String(db.checked || "").slice(11, 13)) + ":00 기준</em></p>";
+    lb += '<p class="now-chart">TOP100</p>';
+    function item(rank, c, title, sub) {
+      return '<div class="now-item"><div class="now-rk"><b>' + rank + '</b>' + (c != null ? '<span class="now-c">' + (c || "&nbsp;") + "</span>" : "") + "</div>" +
+        '<div class="now-t"><b>' + title + "</b><span>" + sub + "</span></div></div>";
+    }
     if (on.length) {
-      var s = on[0];
-      var more = on.slice(1);
-      melonCell(lb +
-        '<div class="now-row"><span class="now-big">' + s.rank + "<small>위</small></span>" +
-        '<div class="now-t"><b>' + esc(s.title) + "</b><span>" + change(s, now) + "최고 " + topRank(s).rank + "위</span></div></div>" +
-        (more.length ? '<p class="now-sub2">그 외 ' + more.length + "곡 진입 ›</p>" : ""));
+      var show = on.slice(0, 2), more = on.length - show.length;
+      melonCell(lb + '<div class="now-list">' + show.map(function (s) {
+        var c = chg(s, now);
+        return item(s.rank, c, esc(s.title), "최고 " + topRank(s).rank + "위");
+      }).join("") + "</div>" + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
     } else {
-      var best = songs.filter(function (s) { return s.peak; }).sort(function (a, b) { return a.peak.rank - b.peak.rank; })[0];
-      melonCell(lb +
-        '<div class="now-row"><span class="now-big now-out">차트 밖</span>' +
-        '<div class="now-t">' + (best ? "<b>" + esc(best.title) + "</b><span>기록 시작 후 최고 " + best.peak.rank + "위 · 같이 다시 올려 봐요</span>" : "<span>지금 TOP 100 안에 있는 곡이 없어요</span>") + "</div></div>");
+      melonCell(lb + '<div class="now-list">' + item("-", null, "지금 TOP100에 없어요", "같이 스밍해서 다시 올려 봐요!") + "</div>");
     }
   }).catch(function () {
     melonCell('<p class="now-lb">멜론 실시간</p><p class="now-wait">실시간 순위는 자동 수집이 시작되면 보여요.</p>');
