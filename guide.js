@@ -204,7 +204,17 @@ function render() {
   if (!box || typeof ONECLICK === "undefined" || !ONECLICK.length) return;
   var KEY = "oc-done-v1";
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function ok(u) { return u && !/^\s*javascript:/i.test(u); }
+  function ok(u) { return u && !/^\s*javascript:/i.test(u) && !/\{(멜론|지니|벅스)\}/.test(u); }
+  /* 신곡 번호 채우기: data/newsong.json 의 번호를 {멜론} {지니} {벅스} 자리에 넣어요. 못 찾은 앱은 "링크 준비 중" */
+  var RAW = ONECLICK.map(function (a) { return a.groups.map(function (g) { return g.links.slice(); }); });
+  function fill(ns) {
+    var map = { "멜론": ns.melon, "지니": ns.genie, "벅스": ns.bugs };
+    ONECLICK.forEach(function (a, i) { a.groups.forEach(function (g, j) {
+      g.links = RAW[i][j].map(function (u) {
+        return u.replace(/\{(멜론|지니|벅스)\}/g, function (m, k) { return /^\d+$/.test(String(map[k] || "")) ? String(map[k]) : m; });
+      });
+    }); });
+  }
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   var done = load();
@@ -257,6 +267,10 @@ function render() {
     else { ONECLICK[app].groups[grp].links.forEach(function (u) { delete done[u]; }); save(done); draw(); }
   });
   draw();
+  if (JSON.stringify(RAW).indexOf("{") > -1) {
+    fetch("data/newsong.json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (ns) { fill(ns || {}); draw(); }).catch(function () {});
+  }
 })();
 
 window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
