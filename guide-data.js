@@ -116,7 +116,7 @@ var SITES = {
              groups: [
                { tag: "처음에", title: "처음에, 한 번 설정해 두면 돼요", items: [
                  { path: "홈 › 우측 상단 점 세 개 › 설정", text: "모두 설정 화면에서 해요" },
-                 { path: "설정 › 재생", text: "곡 추가 위치 맨 위에 · 끊김 없는 재생 OFF · 재생목록 중복 곡 허용 ON", shot: 1 },
+                 { path: "설정 › 재생", text: "곡 추가 위치 맨 아래에 · 끊김 없는 재생 OFF · 재생목록 중복 곡 허용 ON", shot: 1 },
                  { path: "설정 › 음질 및 음향 효과 › 스트리밍 음질", text: "AAC 128kbps 선택", tag: ["5G/LTE", "Wi-Fi"], shot: 2 },
                  { path: "설정 › 데이터 요금 절약", text: "스트리밍 재생 시 캐싱 OFF 후 캐싱한 음원 삭제", shot: 3 },
                  { path: "설정 › 벅스 연구소", text: "오디오 포커스 OFF", tag: "안드로이드", shot: 4 } ] },
