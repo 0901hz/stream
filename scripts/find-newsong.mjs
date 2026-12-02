@@ -115,11 +115,10 @@ async function findAll() {
   async function searchSong(title, who) {
     const base = title.replace(/\s*[\(\[].*$/, "").trim();
     const explicit = /explicit/i.test(title);
-    const nameRe = who ? new RegExp(who.split(/[·,&]/)[0].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
     const ok = (name, artist) => {
       const n = norm(name);
       if (!n.startsWith(norm(base)) || /explicit/i.test(name) !== explicit || SKIP.test(name) || /remix|ver\.|version/i.test(name.replace(/explicit ver\./i, ""))) return false;
-      return ARTIST.test(name + " " + artist) || (nameRe && nameRe.test(artist));
+      return ARTIST.test(name + " " + artist);   // 원클릭 신곡 찾기와 같은 조건: 제목이나 가수에 정국 이름이 있어야 해요
     };
     const j = JSON.parse(await get(`https://www.melon.com/search/keyword/index.json?query=${encodeURIComponent(base)}`, { Referer: "https://www.melon.com/" }));
     const hits = (j.SONGCONTENTS || []).filter((x) => ok(x.SONGNAME, x.ARTISTNAME));
