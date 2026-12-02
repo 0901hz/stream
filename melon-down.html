@@ -34,7 +34,15 @@
     .md-search { display: block; width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 10px 12px; font: inherit; font-size: 14px;
       color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 9px; outline: none; }
     .md-search:focus { border-color: var(--accent2); }
-    .md-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+    .md-grid { display: flex; gap: 10px; margin: 0 -4px 12px; padding: 8px 4px 6px; overflow-x: auto; scroll-snap-type: x mandatory;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; cursor: grab; }
+    .md-grid::-webkit-scrollbar { display: none; }
+    .md-grid.drag { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+    .md-grid > * { flex: 0 0 118px; min-width: 0; scroll-snap-align: start; }
+    .md-fmt { display: flex; gap: 6px; margin: 0 0 4px; }
+    .md-fmt button { flex: 1; padding: 8px 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--text); background: none;
+      border: 1px solid var(--line); border-radius: 99px; cursor: pointer; }
+    .md-fmt button[aria-pressed="true"] { color: #0b0b0d; background: var(--accent2); border-color: var(--accent2); }
     .md-card { position: relative; display: block; padding: 8px; font: inherit; color: var(--text); text-align: center; text-decoration: none;
       background: var(--surface); border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
     .md-card.sel { border-color: var(--accent2); }
@@ -47,7 +55,7 @@
       font-weight: 700; color: #0b0b0d; background: var(--accent2); border-radius: 50%; }
     .md-card.sel .md-ck { display: block; }
     .md-tag { position: absolute; top: 12px; right: 12px; padding: 0 6px; font-size: 10px; font-weight: 700; color: #0b0b0d; background: var(--accent2); border-radius: 99px; }
-    .md-empty { grid-column: 1 / -1; padding: 14px 0; font-size: 13px; color: var(--muted); text-align: center; }
+    .md-empty { flex: 1 1 100%; padding: 14px 0; font-size: 13px; color: var(--muted); text-align: center; }
     .mc-dev { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
     .mc-dev span { padding: 3px 10px; font-size: 12px; border: 1px solid var(--line); border-radius: 99px; color: #77777f; }
     .mc-dev span.ok { color: #8fd3a5; border-color: #3d5a46; }
@@ -88,16 +96,20 @@
         <li><b>3</b>다운로드까지 끝낸 뒤 받은 파일은 지워요</li>
       </ol>
 
+      <div class="md-fmt" id="mdFmt" role="group" aria-label="받는 방식">
+        <button type="button" data-f="mp3" aria-pressed="true">개별곡 다운</button>
+        <button type="button" data-f="flac" aria-pressed="false">FLAC 다운</button>
+      </div>
       <div class="md-grid" id="mdGrid"></div>
 
       <a id="mdGo" class="mc-btn off" href="#">곡을 골라 주세요</a>
-      <p class="mc-note">다운로드는 아이디당 1회만 반영돼요</p>
+      <p class="mc-note">개별곡 다운과 FLAC 다운은 각각 아이디당 1회씩 반영돼요</p>
 
       <div class="mc-help">
         <p style="margin:0">앱이 열리지 않나요?</p>
         <span><a href="https://play.google.com/store/apps/details?id=com.iloen.melon" target="_blank" rel="noopener">앱 설치</a> · <a href="melon-cash.html">캐시 충전</a></span>
       </div>
-      <div class="mc-pc" id="pc">멜론 곡 다운로드는 안드로이드 멜론 앱에서만 돼요. 아이폰·PC는 <a href="guide.html#melon-down">다운 가이드</a>를 봐 주세요.</div>
+      <div class="mc-pc" id="pc">멜론 곡 다운로드는 안드로이드에서만 돼요. 아이폰·PC는 <a href="guide.html#melon-down">다운 가이드</a>를 봐 주세요.</div>
 
       <a class="mc-sub" id="back" href="guide.html">← 돌아가기</a>
     </div>
@@ -124,14 +136,36 @@
       if (!android) document.getElementById('pc').style.display = 'block';
       if (!MULTI) {
         document.getElementById('mdLead').textContent = '곡을 누르면 멜론 앱의 구매 화면이 바로 열려요.';
-        document.getElementById('mdSteps').children[0].innerHTML = '<b>1</b>받을 곡을 눌러요';
-        document.getElementById('mdSteps').children[1].innerHTML = '<b>2</b>열린 구매 화면에서 결제해요';
+        document.getElementById('mdSteps').children[0].innerHTML = '<b>1</b>개별곡 다운 또는 FLAC 다운을 골라요';
+        document.getElementById('mdSteps').children[1].innerHTML = '<b>2</b>받을 곡을 누르고 결제해요';
         go.style.display = 'none';
       }
       var sel = [];
       function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
       function norm(t) { return String(t || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); }
-      function link(ids) { return LINK.split('{ID}').join(ids.join(',')).split('{PAY}').join(String(700 * ids.length)); }
+      /* FLAC 구매 링크 (곡 번호 {ID} 두 곳) */
+      var FLAC = 'melonapp://webview?url=https%3A%2F%2Fm2.melon.com%2Fbuy%2Fcontents%2Fpurchase.htm%3FcontsId%3D{ID}%26byContsId%3D{ID}%26bySclasCode%3DFG1106%26prodSclasCode%3DFG1106%26byCodecTypeCode%3DAG0113%26price%3D1000%26contsType%3D3C0001%26paramsName%3DcontsId%26tab%3DBUYFLACSONG%26menuId%3D1000002721%26paymtAmt%3D1000%26prodId%3D%26retUrl%3D%26buyActUrl%3D%2Fcommerce%2Fm%2Fchannel%2Fcontents%2Fmobileapp%2Fandroidchannel_downloadProc.htm%26viewType%3D%26isNineteenContentExcept%3DN%26pocId%3DAS20%26memberKey%3D1';
+      var fmt = 'mp3';
+      function link(ids) {
+        if (fmt === 'flac') return FLAC.split('{ID}').join(ids[0]);
+        return LINK.split('{ID}').join(ids.join(',')).split('{PAY}').join(String(700 * ids.length));
+      }
+      document.getElementById('mdFmt').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-f]'); if (!b) return;
+        fmt = b.dataset.f;
+        this.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        draw();
+      });
+      /* PC: 마우스로 끌어서 넘기기 (끈 뒤에는 곡이 눌리지 않게) */
+      var dn = false, moved = false, sx = 0, sl = 0;
+      grid.addEventListener('mousedown', function (e) { dn = true; moved = false; sx = e.pageX; sl = grid.scrollLeft; e.preventDefault(); });
+      window.addEventListener('mousemove', function (e) {
+        if (!dn) return;
+        if (Math.abs(e.pageX - sx) > 5) { moved = true; grid.classList.add('drag'); }
+        grid.scrollLeft = sl - (e.pageX - sx);
+      });
+      window.addEventListener('mouseup', function () { if (!dn) return; dn = false; grid.classList.remove('drag'); });
+      grid.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 
       /* 곡 목록: albums-data.js 발매곡 → 참여곡 → DOWN_EXTRA */
       var songs = [], seen = {};
