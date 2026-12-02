@@ -3,10 +3,8 @@
 // 이미 찾은 앱은 다시 찾지 않아요. 번호가 틀렸으면 data/newsong.json 에서 직접 고치면 그대로 둬요.
 import fs from "fs";
 
-//const KEYWORD = "Love is Blind";                       // 검색어 (제목이 바뀌면 여기만 고치세요)
-//const TITLE = /love\s*is\s*blind/i;                    // 제목에 들어가야 하는 글자
-const KEYWORD = "Seven";
-const TITLE = /seven/i;
+const KEYWORD = "Love is Blind";                       // 검색어 (제목이 바뀌면 여기만 고치세요)
+const TITLE = /love\s*is\s*blind/i;                    // 제목에 들어가야 하는 글자
 const ARTIST = /정국|jung\s?kook/i;                    // 제목이나 가수에 들어가야 하는 이름
 const SKIP = /inst\b|instrumental|sped\s*up|slowed|acapella/i;   // 이런 버전은 건너뛰어요
 
