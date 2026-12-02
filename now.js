@@ -35,17 +35,16 @@
     var now = String(db.checked || "").slice(0, 13);
     var songs = Object.keys(db.songs || {}).map(function (k) { return db.songs[k]; });
     var on = songs.filter(function (s) { return s.rank; }).sort(function (a, b) { return a.rank - b.rank; });
-    var lb = '<p class="now-lb"><i class="' + (on.length ? "live" : "") + '"></i>멜론 실시간<em>' + esc(String(db.checked || "").slice(11, 13)) + ":00 기준</em></p>";
-    lb += '<p class="now-chart">TOP100</p>';
+    var lb = '<p class="now-lb"><i class="' + (on.length ? "live" : "") + '"></i>멜론 실시간<span class="now-hot now-tag">TOP100</span><em>' + esc(String(db.checked || "").slice(11, 13)) + ":00 기준</em></p>";
     function item(rank, c, title, sub) {
-      return '<div class="now-item"><div class="now-rk"><b>' + rank + '</b>' + (c != null ? '<span class="now-c">' + (c || "&nbsp;") + "</span>" : "") + "</div>" +
+      return '<div class="now-item"><div class="now-rk"><b>' + rank + (rank === "-" ? "" : "<small>위</small>") + '</b>' + (c != null ? '<span class="now-c">' + (c || "&nbsp;") + "</span>" : "") + "</div>" +
         '<div class="now-t"><b>' + title + "</b><span>" + sub + "</span></div></div>";
     }
     if (on.length) {
       var show = on.slice(0, 2), more = on.length - show.length;
       melonCell(lb + '<div class="now-list">' + show.map(function (s) {
         var c = chg(s, now);
-        return item(s.rank, c, esc(s.title), "최고 " + topRank(s).rank + "위");
+        return item(s.rank, null, esc(s.title), (c ? c + " · " : "") + "최고 " + topRank(s).rank + "위");
       }).join("") + "</div>" + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
     } else {
       melonCell(lb + '<div class="now-list">' + item("-", null, "지금 TOP100에 없어요", "같이 스밍해서 다시 올려 봐요!") + "</div>");
