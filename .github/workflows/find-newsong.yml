@@ -18,7 +18,7 @@ jobs:
       - run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/newsong.json
+          git add data/newsong.json data/melon-ids.json 2>/dev/null || git add data/newsong.json
           git commit -m "find newsong" || exit 0
           git pull --rebase
           git push
