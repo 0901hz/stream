@@ -194,13 +194,13 @@ function render() {
   if (!box || typeof ONECLICK === "undefined" || !ONECLICK.length) return;
   var KEY = "oc-done-v1";
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function ok(u) { return u && !/^\s*javascript:/i.test(u) && !/\{(멜론|지니|벅스)\}/.test(u); }
+  function ok(u) { return u && !/^\s*javascript:/i.test(u) && !/\{(멜론|지니|벅스|플로|바이브)\}/.test(u); }
   var RAW = ONECLICK.map(function (a) { return a.groups.map(function (g) { return g.links.slice(); }); });
   function fill(ns) {
-    var map = { "멜론": ns.melon, "지니": ns.genie, "벅스": ns.bugs };
+    var map = { "멜론": ns.melon, "지니": ns.genie, "벅스": ns.bugs, "플로": ns.flo, "바이브": ns.vibe };
     ONECLICK.forEach(function (a, i) { a.groups.forEach(function (g, j) {
       g.links = RAW[i][j].map(function (u) {
-        return u.replace(/\{(멜론|지니|벅스)\}/g, function (m, k) { return /^\d+$/.test(String(map[k] || "")) ? String(map[k]) : m; });
+        return u.replace(/\{(멜론|지니|벅스|플로|바이브)\}/g, function (m, k) { return /^\d+$/.test(String(map[k] || "")) ? String(map[k]) : m; });
       });
     }); });
   }
