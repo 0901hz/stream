@@ -144,7 +144,7 @@ var SITES = {
                ],
             
                mobile: {
-                 label: "모바일 웹 (PC 모드)",
+                 label: "앱",
                  groups: [
                    { tag: "다운", title: "다운로드, 이 순서로 해요", items: [
                      { path: "브라우저 › 벅스 접속 › 왼쪽 위 메뉴", text: "PC 버전 보기 누르기", note: "앱은 다운로드 이용권이 있을 때만 받을 수 있어요. 안드로이드와 iOS 모두 모바일 웹 다운을 추천해요", shot: 0 },
