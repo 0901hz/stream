@@ -39,6 +39,7 @@
     var d = p - r;
     return d > 0 ? '<span class="now-up">▲' + d + "</span>" : d < 0 ? '<span class="now-down">▼' + (-d) + "</span>" : '<span class="now-same">–</span>';
   }
+  function best(h) { var v = Object.keys(h || {}).map(function (k) { return h[k]; }).filter(function (x) { return typeof x === "number"; }); return v.length ? Math.min.apply(null, v) : 0; }
   function lastBefore(h, now) {
     var ks = Object.keys(h || {}).filter(function (k) { return k.length === 13 && k < now; }).sort();
     return ks.length ? h[ks[ks.length - 1]] : undefined;
@@ -53,15 +54,15 @@
     }
     Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
-      if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now) };
+      if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: !!(s.peak && s.rank <= s.peak.rank) };
     });
     var hc = db.charts && db.charts.hot100, hp = hc && hc.periods ? hc.periods[Object.keys(hc.periods).sort().pop()] || {} : {};
     Object.keys(hp).forEach(function (id) {
       var r = hp[id], h = hc.history && hc.history[id];
-      add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "" };
+      add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: best(h) >= r.rank };
     });
     [["genie", gn], ["bugs", bg]].forEach(function (x) {
-      ((x[1] && x[1].songs) || []).forEach(function (r) { add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "" }; });
+      ((x[1] && x[1].songs) || []).forEach(function (r) { add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: best((x[1].history || {})[r.title]) >= r.rank }; });
     });
     var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
       .sort(function (x, y) { return x.best - y.best; });
@@ -76,7 +77,7 @@
       return '<div class="nc-song"><b class="nc-t">' + esc(m.title) + '</b><span class="nc-a">' + esc(m.artist || "") + '</span><div class="nc-grid">' +
         NAME.map(function (n) {
           var c = m.c[n[0]];
-          return '<div class="nc' + (c ? " on" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b>" + (c.chg || "") : '<b class="no">-</b>') + "</div>";
+          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">PEAK</em>' : "") + "</span>" : '<b class="no">-</b>') + "</div>";
         }).join("") + "</div></div>";
     }).join("") + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
   }).catch(function () {
