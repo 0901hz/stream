@@ -182,7 +182,3 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .ci-box h4 { margin: 14px 0 3px; font-size: 13.5px; font-weight: 700; }
 .ci-box p { margin: 0; font-size: 13px; line-height: 1.65; color: #b0b0b8; word-break: keep-all; }
 @media (max-width: 600px) { .gh-r { justify-content: space-between; width: 100%; } }
-@media (min-width: 601px) { .ma-card { width: fit-content; max-width: 100%; } .ma-grid { grid-template-columns: repeat(7, 78px); } .ma-c { padding: 7px 6px; } .ma-c small { font-size: 10.5px; } .ma-c b { font-size: 15px; } .ma-c .mc-chg { font-size: 12.5px; } }
-.ma-c small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; }
-.ma-c .mc-chg { display: block; margin: 1px 0 0; }
-@media (max-width: 600px) { .ma-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ma-c small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; letter-spacing: -0.02em; } }
