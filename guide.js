@@ -185,6 +185,7 @@ function render() {
     else { title = "시작하기"; sub = "어디서 시작할지 모르겠다면 여기부터 확인해요."; }
   }
   titleEl.textContent = title; subEl.textContent = sub;
+  var cpb = document.getElementById("gCopy"); if (cpb) cpb.hidden = key !== "oneclick";
   document.title = title + " - 정국 음원정보팀";
   show(key);
 }
@@ -266,16 +267,6 @@ function render() {
 window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
 render();
 
-var copyBtn = document.getElementById("gCopy");
-if (copyBtn) copyBtn.addEventListener("click", function () {
-  var lbl = this.querySelector("span");
-  try {
-    navigator.clipboard.writeText(location.href).then(function () {
-      lbl.textContent = "복사됨";
-      setTimeout(function () { lbl.textContent = "링크 복사"; }, 1500);
-    }, function () {});
-  } catch (e) {}
-});
 
 function acDraw(sec, d) {
   var all = [].slice.call(sec.querySelectorAll(".ac")), n = 0, nx = -1;
@@ -355,3 +346,20 @@ views.detail.addEventListener("click", function (e) {
   dnDev = b.dataset.dndev; render();
 });
 window.addEventListener("hashchange", closeLb);
+
+(function () {
+  var b = document.getElementById("gCopy"), t = document.getElementById("gToast");
+  if (!b) return;
+  function show(m) { t.textContent = m; t.classList.add("on"); clearTimeout(show.k); show.k = setTimeout(function () { t.classList.remove("on"); }, 1600); }
+  function fallback(u) {
+    var a = document.createElement("textarea"); a.value = u; a.setAttribute("readonly", ""); a.style.position = "absolute"; a.style.left = "-9999px";
+    document.body.appendChild(a); a.select();
+    try { document.execCommand("copy"); show("링크를 복사했어요"); } catch (e) { show("복사하지 못했어요"); }
+    document.body.removeChild(a);
+  }
+  b.addEventListener("click", function () {
+    var u = location.href.split("#")[0] + "#oneclick";
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { show("링크를 복사했어요"); }, function () { fallback(u); });
+    else fallback(u);
+  });
+})();
