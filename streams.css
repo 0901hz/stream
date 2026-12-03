@@ -182,3 +182,5 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .ci-box h4 { margin: 14px 0 3px; font-size: 13.5px; font-weight: 700; }
 .ci-box p { margin: 0; font-size: 13px; line-height: 1.65; color: #b0b0b8; word-break: keep-all; }
 @media (max-width: 600px) { .gh-r { justify-content: space-between; width: 100%; } }
+.ma-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (max-width: 600px) { .ma-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }

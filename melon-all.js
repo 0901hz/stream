@@ -5,7 +5,21 @@
   if (!box) return;
 
   var KEYS = ["top", "hot100", "day", "week", "month"];
-  var TITLE = { top: "TOP100", hot100: "HOT100", day: "일간", week: "주간", month: "월간", year: "연간" };
+  var TITLE = { top: "TOP100", hot100: "HOT100", day: "일간", week: "주간", month: "월간", year: "연간", genie: "지니", bugs: "벅스" };
+  var GB = { genie: null, bugs: null };
+  function base(t) { return String(t || "").replace(/\s*[\(\[-].*$/, "").toLowerCase().replace(/[^0-9a-z가-힣]/g, ""); }
+  function gbOf(k, title) {
+    var d = GB[k], b = base(title);
+    if (!d || !d.songs) return null;
+    for (var i = 0; i < d.songs.length; i++) if (base(d.songs[i].title) === b) return d.songs[i];
+    return null;
+  }
+  function gbChg(s) {
+    if (!s || !("prev" in s)) return "";
+    if (s.prev === null) return '<span class="mc-chg new">NEW</span>';
+    var d = s.prev - s.rank;
+    return d > 0 ? '<span class="mc-chg up">▲' + d + "</span>" : d < 0 ? '<span class="mc-chg down">▼' + (-d) + "</span>" : '<span class="mc-chg same">–</span>';
+  }
   var db = null, view = "song";
 
   function ar(a) { a = String(a == null ? "" : a).replace(/\s+/g, " ").trim(); var d = a.match(/^(.{2,}?)\s*\1$/); return d ? d[1].trim() : a; }
@@ -61,7 +75,8 @@
     if (!list.length) return '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
     return list.map(function (s) {
       return '<div class="ma-card" data-id="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.title) + ' 순위 그래프 보기"><h3>' + esc(s.title) + '</h3><p>' + esc(s.artist) + '</p><div class="ma-grid">' +
-        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r ? chgOf(k, s.id, cs[k], r.rank) : ""); }).join("") + '</div></div>';
+        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r ? chgOf(k, s.id, cs[k], r.rank) : ""); }).join("") +
+        ["genie", "bugs"].map(function (k) { var g = gbOf(k, s.title); return cell(k, g, gbChg(g)); }).join("") + '</div></div>';
     }).join("");
   }
 
@@ -133,6 +148,10 @@
     view = b.dataset.v; render();
   });
 
+  ["genie", "bugs"].forEach(function (k) {
+    fetch("data/" + k + ".json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) { GB[k] = d; if (db) render(); }).catch(function () {});
+  });
   fetch("data/melon.json?t=" + Date.now())
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (d) { db = d; render(); })
