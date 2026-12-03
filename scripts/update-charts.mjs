@@ -44,8 +44,16 @@ async function genie() {
 async function bugs() {
   const h = await get("https://music.bugs.co.kr/chart/track/realtime/total", "https://music.bugs.co.kr/chart");
   const rows = [];
-  h.split(/<tr\s+rowType="track"/i).slice(1).forEach((s) => {
-    const rk = s.match(/<div class="ranking">\s*<strong>(\d+)<\/strong>/i);
+  let parts = h.split(/<tr\s+rowType="track"/i).slice(1);
+  if (!parts.length) parts = h.split(/<tr\b(?=[^>]*trackid=)/i).slice(1);   // 모양이 바뀌었을 때 대비
+  if (!parts.length) {
+    const i = h.search(/trackid|ranking|class="title"/i);
+    console.log("  벅스 페이지 길이:", h.length, "/ <tr 개수:", (h.match(/<tr\b/gi) || []).length);
+    console.log("  벅스 앞부분:", h.slice(0, 200).replace(/\s+/g, " "));
+    if (i >= 0) console.log("  벅스 곡 근처:", h.slice(Math.max(0, i - 300), i + 300).replace(/\s+/g, " "));
+  }
+  parts.forEach((s) => {
+    const rk = s.match(/class="ranking"[^>]*>\s*<strong>(\d+)<\/strong>/i);
     const t = s.match(/<p class="title"[^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/i);
     const a = s.match(/<p class="artist"[^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/i);
     const al = s.match(/<a[^>]*class="album"[^>]*>([\s\S]*?)<\/a>/i);
