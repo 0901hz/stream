@@ -183,7 +183,7 @@ var SITES = {
                      { path: "내 파일 › 다운로드", text: "받은 파일 삭제", note: "앱으로 받았다면 설정 › 저장 및 다운로드 › 저장 음원 삭제", warn: "지우지 않으면 스트리밍이 반영되지 않아요", shot: 2 },
                      { path: "스밍 화면", text: "음질이 AAC인지 확인" } ] }
                  ],
-                 shots: ["", "", ""]
+                 shots: shots: ["image/bdm1.png", "", ""]
                },
                pc: {
                  groups: [
