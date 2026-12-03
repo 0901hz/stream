@@ -31,5 +31,5 @@ jobs:
           git add data/genie.json 2>/dev/null || true
           git add data/bugs.json 2>/dev/null || true
           git commit -m "update melon" || exit 0
-          git pull --rebase
+          git pull --rebase -X theirs
           git push
