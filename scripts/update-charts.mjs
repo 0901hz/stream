@@ -24,10 +24,11 @@ async function get(url, ref) {
 }
 const img = (s) => { const m = s.match(/<img[^>]+src="([^"]+)"/i); return m ? (m[1].startsWith("//") ? "https:" + m[1] : m[1]) : ""; };
 
-async function genie() {
+async function genie(hr) {
   const rows = [];
   for (let pg = 1; pg <= 4; pg++) {
-    const h = await get(`https://www.genie.co.kr/chart/top200?ditc=D&rtm=Y&pg=${pg}`, "https://www.genie.co.kr/chart/top200");
+    const q = hr ? `ymd=${hr.slice(0, 10).replace(/-/g, "")}&hh=${hr.slice(11, 13)}&rtm=N` : "rtm=Y";
+    const h = await get(`https://www.genie.co.kr/chart/top200?ditc=D&${q}&pg=${pg}`, "https://www.genie.co.kr/chart/top200");
     h.split(/<tr class="list"/i).slice(1).forEach((s) => {
       const rk = s.match(/<td class="number">\s*(\d+)/i);
       const t = s.match(/class="title ellipsis"[^>]*>([\s\S]*?)<\/a>/i);
@@ -41,8 +42,9 @@ async function genie() {
   return rows;
 }
 
-async function bugs() {
-  const h = await get("https://music.bugs.co.kr/chart/track/realtime/total", "https://music.bugs.co.kr/chart");
+async function bugs(hr) {
+  const q = hr ? `?chartdate=${hr.slice(0, 10).replace(/-/g, "")}&charthour=${hr.slice(11, 13)}` : "";
+  const h = await get("https://music.bugs.co.kr/chart/track/realtime/total" + q, "https://music.bugs.co.kr/chart");
   const rows = [];
   let parts = h.split(/<tr\s+rowType="track"/i).slice(1);
   if (!parts.length) parts = h.split(/<tr\b(?=[^>]*trackid=)/i).slice(1);   // 모양이 바뀌었을 때 대비
@@ -63,26 +65,52 @@ async function bugs() {
   return rows;
 }
 
+// 지난 시간 채우기: Actions 실행 때 "지난 시간" 칸에 19 또는 18,19 처럼 적으면 오늘 그 시간 순위를 가져와요
+const NOW = kst().slice(0, 13);
+const BACK = (process.env.BACKFILL || "").split(",").map((x) => x.trim()).filter(Boolean)
+  .map((x) => (/^\d{1,2}$/.test(x) ? NOW.slice(0, 11) + x.padStart(2, "0") : x)).filter((x) => /^\d{4}-\d\d-\d\d \d\d$/.test(x) && x < NOW);
+const KEEP = 14 * 24;
+function prevHour(hk) { const d = new Date(hk.replace(" ", "T") + ":00:00Z"); d.setUTCHours(d.getUTCHours() - 1); return d.toISOString().slice(0, 13).replace("T", " "); }
+
 for (const [name, fn] of [["genie", genie], ["bugs", bugs]]) {
   const FILE = `data/${name}.json`;
+  const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { songs: [] };
+  const out = { checked: old.checked || "", songs: old.songs || [], hours: old.hours || [], history: old.history || {} };
+  if (old.checked && !out.hours.includes(old.checked.slice(0, 13))) out.hours.push(old.checked.slice(0, 13));
+  (old.songs || []).forEach((s) => { if (old.checked) (out.history[s.title] ||= {})[old.checked.slice(0, 13)] = s.rank; });
+  const keep = (hk, rows) => { if (!out.hours.includes(hk)) out.hours.push(hk); rows.forEach((r) => { (out.history[r.title] ||= {})[hk] = r.rank; }); };
   try {
-    const rows = await fn();
+    for (const hk of BACK) {
+      try {
+        const rows = await fn(hk);
+        console.log(name, hk + "시 줄 수:", rows.length);
+        if (rows.length >= 50) { const jk = rows.filter(isJK); keep(hk, jk); jk.forEach((s) => console.log("  ", hk, s.rank, s.title)); }
+      } catch (e) { console.log(name, hk + "시 실패:", e.message); }
+      await wait(1500);
+    }
+    let rows = [];
+    try { rows = await fn(); } catch (e) { console.log(name, "지금 차트 실패:", e.message); }
     console.log(name, "차트 줄 수:", rows.length);
-    if (rows.length < 50) { console.log(name, "줄 수가 너무 적어서 저장 안 해요"); continue; }
-    const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { songs: [] };
-    const prev = {};
-    (old.songs || []).forEach((s) => { prev[s.title] = s.rank; });
-    const at = kst();
-    const same = (old.songs || []).reduce((m, s) => (m[s.title] = s.prev, m), {});
-    const songs = rows.filter(isJK).map((r) => {
-      const p = !old.checked ? undefined : old.checked !== at ? (prev[r.title] ?? null) : same[r.title];
-      return p === undefined ? r : { ...r, prev: p };    // prev: 1시간 전 순위 (null = 새로 진입)
+    if (rows.length >= 50) {
+      out.checked = kst();
+      out.songs = rows.filter(isJK);
+      keep(NOW, out.songs);
+    } else console.log(name, "지금 차트는 이전 기록 유지");
+    const cur = (out.checked || "").slice(0, 13), ph = cur && prevHour(cur);
+    out.songs = out.songs.map((r) => {
+      const { prev, ...x } = r;
+      if (!ph || !out.hours.includes(ph)) return x;            // 1시간 전 기록이 없으면 변동 표시 안 해요
+      const p = (out.history[r.title] || {})[ph];
+      return { ...x, prev: p == null ? null : p };             // prev: 1시간 전 순위 (null = 새로 진입)
     });
-    songs.forEach((s) => console.log("  ", s.rank, s.title, "-", s.artist));
-    const out = { checked: at, songs };
-    if (JSON.stringify(out.songs) === JSON.stringify(old.songs) && old.checked === at) { console.log(name, "바뀐 것 없음"); continue; }
-    fs.writeFileSync(FILE, JSON.stringify(out, null, 2) + "\n");
-    console.log(name, "저장:", songs.length, "곡");
+    out.hours = out.hours.sort().slice(-KEEP);
+    const first = out.hours[0] || "";
+    Object.keys(out.history).forEach((k) => { Object.keys(out.history[k]).forEach((h) => { if (h < first) delete out.history[k][h]; }); if (!Object.keys(out.history[k]).length) delete out.history[k]; });
+    out.songs.forEach((s) => console.log("  ", s.rank, s.title, "-", s.artist, "prev:", s.prev));
+    const txtOut = JSON.stringify(out, null, 2) + "\n";
+    if (fs.existsSync(FILE) && fs.readFileSync(FILE, "utf8") === txtOut) { console.log(name, "바뀐 것 없음"); continue; }
+    fs.writeFileSync(FILE, txtOut);
+    console.log(name, "저장:", out.songs.length, "곡");
   } catch (e) {
     console.log(name, "실패:", e.message, "(이전 기록 유지)");
   }
