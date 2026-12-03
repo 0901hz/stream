@@ -10,10 +10,7 @@ var DOWN_MULTI = false;
 
 /* DOWN_ONLY  다운 페이지에 보일 곡과 순서 (수록곡 이름과 똑같이). 비워 두면 [] 발매곡·참여곡이 전부 보여요 */
 var DOWN_ONLY = [
-  "Love is Blind (Feat. 정국)",
-  "Seven (feat. Latto)",
-  "3D (feat. Jack Harlow)",
-  "Standing Next to You"
+  "Love is Blind (Feat. 정국)"
 ];
 
 var DOWN_IDS = {
