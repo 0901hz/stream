@@ -196,6 +196,7 @@ function render() {
     else { title = "시작하기"; sub = "어디서 시작할지 모르겠다면 여기부터 확인해요."; }
   }
   titleEl.textContent = title; subEl.textContent = sub;
+  var cpb = document.getElementById("gCopy"); if (cpb) cpb.hidden = key !== "oneclick";
   document.title = title + " - 정국 음원정보팀";
   show(key);
 }
@@ -205,14 +206,14 @@ function render() {
   if (!box || typeof ONECLICK === "undefined" || !ONECLICK.length) return;
   var KEY = "oc-done-v1";
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function ok(u) { return u && !/^\s*javascript:/i.test(u) && !/\{(멜론|지니|벅스)\}/.test(u); }
+  function ok(u) { return u && !/^\s*javascript:/i.test(u) && !/\{(멜론|지니|벅스|플로|바이브)\}/.test(u); }
   /* 신곡 번호 채우기: data/newsong.json 의 번호를 {멜론} {지니} {벅스} 자리에 넣어요. 못 찾은 앱은 "링크 준비 중" */
   var RAW = ONECLICK.map(function (a) { return a.groups.map(function (g) { return g.links.slice(); }); });
   function fill(ns) {
-    var map = { "멜론": ns.melon, "지니": ns.genie, "벅스": ns.bugs };
+    var map = { "멜론": ns.melon, "지니": ns.genie, "벅스": ns.bugs, "플로": ns.flo, "바이브": ns.vibe };
     ONECLICK.forEach(function (a, i) { a.groups.forEach(function (g, j) {
       g.links = RAW[i][j].map(function (u) {
-        return u.replace(/\{(멜론|지니|벅스)\}/g, function (m, k) { return /^\d+$/.test(String(map[k] || "")) ? String(map[k]) : m; });
+        return u.replace(/\{(멜론|지니|벅스|플로|바이브)\}/g, function (m, k) { return /^\d+$/.test(String(map[k] || "")) ? String(map[k]) : m; });
       });
     }); });
   }
@@ -277,17 +278,6 @@ function render() {
 
 window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
 render();
-
-var copyBtn = document.getElementById("gCopy");
-if (copyBtn) copyBtn.addEventListener("click", function () {
-  var lbl = this.querySelector("span");
-  try {
-    navigator.clipboard.writeText(location.href).then(function () {
-      lbl.textContent = "복사됨";
-      setTimeout(function () { lbl.textContent = "링크 복사"; }, 1500);
-    }, function () {});
-  } catch (e) {}
-});
 
 /* 아코디언: 단계 제목을 누르면 그 단계만 펼쳐요. "했어요"를 누르면 ✓ 표시 후 다음 안 한 단계를 펼쳐요 */
 function acDraw(sec, d) {
@@ -369,3 +359,20 @@ views.detail.addEventListener("click", function (e) {
   dnDev = b.dataset.dndev; render();
 });
 window.addEventListener("hashchange", closeLb);
+
+(function () {
+  var b = document.getElementById("gCopy"), t = document.getElementById("gToast");
+  if (!b) return;
+  function show(m) { t.textContent = m; t.classList.add("on"); clearTimeout(show.k); show.k = setTimeout(function () { t.classList.remove("on"); }, 1600); }
+  function fallback(u) {
+    var a = document.createElement("textarea"); a.value = u; a.setAttribute("readonly", ""); a.style.position = "absolute"; a.style.left = "-9999px";
+    document.body.appendChild(a); a.select();
+    try { document.execCommand("copy"); show("링크를 복사했어요"); } catch (e) { show("복사하지 못했어요"); }
+    document.body.removeChild(a);
+  }
+  b.addEventListener("click", function () {
+    var u = location.href.split("#")[0] + "#oneclick";
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { show("링크를 복사했어요"); }, function () { fallback(u); });
+    else fallback(u);
+  });
+})();
