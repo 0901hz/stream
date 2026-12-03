@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "*/10 9-11 3 12 *"   # 예비: 12/3 18:00~20:59(한국 시간) 10분마다. 주 실행은 cron-job.org
   workflow_dispatch:
+    inputs:
+      test_title:
+        description: "테스트할 곡 제목 (적으면 찾기만 하고 저장 안 해요. 비우면 평소처럼 실행)"
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -15,7 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node scripts/find-newsong.mjs
-      - run: |
+        env:
+          TEST_TITLE: ${{ github.event.inputs.test_title }}
+      - if: ${{ !github.event.inputs.test_title }}
+        run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/newsong.json data/melon-ids.json 2>/dev/null || git add data/newsong.json
