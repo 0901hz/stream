@@ -1,1 +1,22 @@
-{ "songs": {} }
+{
+  "songs": {
+    "Seven (feat. Latto) (Explicit Ver.)": {
+      "id": "36617921"
+    },
+    "Dreamers": {
+      "id": "35849863"
+    },
+    "Love is Blind (Feat. 정국)": {
+      "img": "https://cdnimg.melon.co.kr/cm2/album/images/152/33/079/15233079_20261202161743_500.jpg"
+    },
+    "i wonder... (with Jung Kook)": {
+      "id": "37370778"
+    },
+    "TOO MUCH (with Jung Kook & Central Cee)": {
+      "id": "36889897"
+    },
+    "Left and Right (feat. Jung Kook)": {
+      "id": "35331586"
+    }
+  }
+}
