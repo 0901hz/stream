@@ -17,6 +17,7 @@ var DOWN_ONLY = [
 ];
 
 var DOWN_IDS = {
+  "Love is Blind (Feat. 정국)": "604165914",
   "Seven (feat. Latto)": "36617841",
   "Standing Next to You": "36936167",
   "3D (feat. Jack Harlow)": "36830723",
