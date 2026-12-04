@@ -1,7 +1,7 @@
 {
  "since": "2026-11-25 14:39",
- "checked": "2026-12-04 17:04",
- "checkedAt": "2026-12-04T08:04:22.802Z",
+ "checked": "2026-12-04 17:10",
+ "checkedAt": "2026-12-04T08:10:52.123Z",
  "songs": {
   "36617841": {
    "title": "Seven (feat. Latto) - Clean Ver.",
@@ -15,7 +15,7 @@
    "img": "https://cdnimg.melon.co.kr/cm2/album/images/112/86/070/11286070_20230713181059_500.jpg",
    "likeCnt": 235754,
    "rank": 63,
-   "lastSeen": "2026-12-04 17:04",
+   "lastSeen": "2026-12-04 17:10",
    "history": {
     "2026-11-25 16": 76,
     "2026-11-25 18": 77,
@@ -238,7 +238,7 @@
   },
   "604165914": {
    "title": "Love is Blind (Feat. Jung Kook of BTS)",
-   "artist": "코드 쿤스트 (CODE KUNST)",
+   "artist": "코드 쿤스트 (CODE KUNST), 정국",
    "album": "Prankstar",
    "firstSeen": "2026-12-03 19:01",
    "peak": {
@@ -246,9 +246,9 @@
     "at": "2026-12-03 19:01"
    },
    "img": "https://cdnimg.melon.co.kr/cm2/album/images/152/33/079/15233079_20261202161743_500.jpg",
-   "likeCnt": 27358,
+   "likeCnt": 27370,
    "rank": 39,
-   "lastSeen": "2026-12-04 17:04",
+   "lastSeen": "2026-12-04 17:10",
    "history": {
     "2026-12-03 19": 20,
     "2026-12-03 20": 29,
@@ -287,12 +287,12 @@
      "604165914": {
       "rank": 9,
       "title": "Love is Blind (Feat. Jung Kook of BTS)",
-      "artist": "코드&nbsp;쿤스트&nbsp;(CODE&nbsp;KUNST)코드&nbsp;쿤스트&nbsp;(CODE&nbsp;KUNST)",
+      "artist": "코드&nbsp;쿤스트&nbsp;(CODE&nbsp;KUNST), 정국코드&nbsp;쿤스트&nbsp;(CODE&nbsp;KUNST), 정국",
       "img": "https://cdnimg.melon.co.kr/cm2/album/images/152/33/079/15233079_20261202161743_500.jpg/melon/resize/120/quality/80/optimize"
      }
     }
    },
-   "at": "2026-12-04 17:00",
+   "at": "2026-12-04 17:10",
    "history": {
     "604165914": {
      "2026-12-03 19": 4,
