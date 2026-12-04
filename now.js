@@ -58,15 +58,16 @@
     function minus1(h) { var d = new Date(h.replace(" ", "T") + ":00:00Z"); d.setUTCHours(d.getUTCHours() - 1); return d.toISOString().slice(0, 13).replace("T", " "); }
     var topH = "";
     Object.keys(db.songs || {}).forEach(function (id) { Object.keys(db.songs[id].history || {}).forEach(function (k) { if (k.length === 13 && k > topH) topH = k; }); });
-    var hc = db.charts && db.charts.hot100, hotH = hr(hc && hc.at), gH = hr(gn && gn.checked), bH = hr(bg && bg.checked);
+    var hc = db.charts && db.charts.hot100, hotH = "", gH = hr(gn && gn.checked), bH = hr(bg && bg.checked);
+    Object.keys((hc && hc.history) || {}).forEach(function (id) { Object.keys(hc.history[id] || {}).forEach(function (k) { if (k.length === 13 && k > hotH) hotH = k; }); });
     var ref = [topH, gH, bH].sort().pop() || now;
-    var bad = { top: topH < ref, hot: !hotH || hotH < minus1(ref), genie: !gH || gH < ref, bugs: !bH || bH < ref };   // 그 시간을 못 가져온 차트
+    var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref };   // 그 시간을 못 가져온 차트
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
       if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now)) };
     });
     var hp = hc && hc.periods ? hc.periods[Object.keys(hc.periods).sort().pop()] || {} : {};
-    if (hotH && hotH >= minus1(ref)) Object.keys(hp).forEach(function (id) {   // HOT100은 멜론이 한 시간 늦게 올려서 1시간 전까지는 보여줘요
+    if (!bad.hot) Object.keys(hp).forEach(function (id) {
       var r = hp[id], h = hc.history && hc.history[id];
       add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: h ? pk(r.rank, best(h, now)) : "" };
     });
