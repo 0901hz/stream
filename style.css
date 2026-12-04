@@ -1427,5 +1427,6 @@ nav a.on { font-weight: 700; color: #fff; }
 .nc > span { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; }
 .nc-m { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #1fa24f; }
 .nc > span { display: flex; align-items: center; gap: 5px; min-height: 16px; }
-.nc-pk { display: inline-block; vertical-align: 2px; margin-left: 3px; white-space: nowrap; padding: 0 4px; font-style: normal; font-size: 9px; font-weight: 800; line-height: 15px; letter-spacing: -0.02em; color: #2a1f08; background: #e8c170; border-radius: 99px; }
+.nc-pk { white-space: nowrap; padding: 1px 5px 0; font-style: normal; font-size: 8.5px; font-weight: 900; line-height: 13px; letter-spacing: 0.04em; color: #2a1f08; background: #e8c170; border-radius: 99px; }
 .nc b { white-space: nowrap; }
+.nc b.err { font-size: 11px; letter-spacing: 0.04em; line-height: 19px; }

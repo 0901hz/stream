@@ -60,6 +60,7 @@
     Object.keys(db.songs || {}).forEach(function (id) { Object.keys(db.songs[id].history || {}).forEach(function (k) { if (k.length === 13 && k > topH) topH = k; }); });
     var hc = db.charts && db.charts.hot100, hotH = hr(hc && hc.at), gH = hr(gn && gn.checked), bH = hr(bg && bg.checked);
     var ref = [topH, gH, bH].sort().pop() || now;
+    var bad = { top: topH < ref, hot: !hotH || hotH < minus1(ref), genie: !gH || gH < ref, bugs: !bH || bH < ref };   // 그 시간을 못 가져온 차트
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
       if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now)) };
@@ -86,7 +87,7 @@
       return '<div class="nc-song"><b class="nc-t">' + esc(m.title) + '</b><span class="nc-a">' + esc(m.artist || "") + '</span><div class="nc-grid">' +
         NAME.map(function (n) {
           var c = m.c[n[0]];
-          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : '<b class="no">-</b>') + "</div>";
+          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : bad[n[0]] ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + "</div>";
         }).join("") + "</div></div>";
     }).join("") + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
   }).catch(function () {
