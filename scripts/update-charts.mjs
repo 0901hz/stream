@@ -13,7 +13,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const kst = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 13).replace("T", " ") + ":00"; };
 
 async function get(url, ref) {
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     const r = await fetch(url, { headers: { "User-Agent": UA, Referer: ref, "Accept-Language": "ko-KR,ko;q=0.9" } });
     if (r.ok) return r.text();
     console.log("  ", r.status, url);
@@ -89,6 +89,7 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs]]) {
       await wait(1500);
     }
     let rows = [];
+    if (out.hours.includes(NOW) && !BACK.length) { console.log(name, "이번 시간은 이미 저장했어요 (요청 안 함)"); continue; }   // 한 시간에 한 번만 요청해서 차단을 줄여요
     try { rows = await fn(); } catch (e) { console.log(name, "지금 차트 실패:", e.message); }
     console.log(name, "차트 줄 수:", rows.length);
     if (rows.length >= 50) {
