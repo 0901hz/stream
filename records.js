@@ -34,6 +34,33 @@
       '<table class="rec-tb"><thead><tr><th>곡</th><th>TOP100 최고</th><th>일간 최고</th><th>주간 최고</th><th>월간 최고</th><th>진입 이용자수</th></tr></thead><tbody>' + rows + "</tbody></table>" +
       (M.length && !cur ? '<h3 class="rec-h">차트 미진입</h3><ul class="rec-miss">' + miss + "</ul>" : "");
   }
+  // 멜론 봇 기록(data/melon.json)으로 표에 없는 신곡을 자동으로 넣고, 더 높은 순위가 나오면 바꿔요
+  function base(s) { return String(s || "").replace(/\s*[\(\[-].*$/, "").toLowerCase().replace(/[^0-9a-z가-힣]/g, ""); }
+  function low(arr) { var v = arr.filter(function (x) { return typeof x === "number"; }); return v.length ? Math.min.apply(null, v) : null; }
+  function vals(o) { return Object.keys(o || {}).map(function (k) { return o[k]; }); }
+  function bestIn(c, id) { return low(vals((c && c.periods) || {}).map(function (p) { return p && p[id] && p[id].rank; })); }
+  function better(a, b) { return a == null ? b : b == null ? a : Math.min(a, b); }
+  fetch("data/melon.json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (db) {
+    var ch = db.charts || {};
+    Object.keys(db.songs || {}).forEach(function (id) {
+      var s = db.songs[id], hk = Object.keys(s.history || {}).filter(function (k) { return k.length === 13; }).sort();
+      var live = {
+        hot: low(vals(s.history).concat([s.rank, s.peak && s.peak.rank])),
+        day: low(vals(s.daily)),
+        week: bestIn(ch.week, id),
+        month: bestIn(ch.month, id)
+      };
+      if (live.hot == null) return;
+      var b = base(s.title), row = C.filter(function (r) { return base(r.title) === b; })[0];
+      if (row) { ["hot", "day", "week", "month"].forEach(function (k) { row[k] = better(row[k], live[k]); }); return; }
+      var main = String(s.artist || "").split(/,|&|\s+x\s+/i)[0].replace(/\s*\(.*\)$/, "").trim();
+      var jk = /^(정국|jung\s?kook|jungkook)$/i.test(main) && !/\((feat|with)[^)]*(정국|jung\s?kook)/i.test(s.title || "");   
+      C.push({ kind: jk ? "single" : "feature", title: String(s.title).replace(/\s*\((feat|with)[^)]*\)/i, "").replace(/\s*-\s*(clean|explicit)\s*ver\.?/i, "").trim(),
+        sub: (jk ? "정국" : main) + " · " + (jk ? "싱글" : "참여곡"),
+        date: hk.length ? hk[0].slice(0, 10).replace(/-/g, ".") : "", hot: live.hot, day: live.day, week: live.week, month: live.month, users: null });
+    });
+    draw();
+  }).catch(function () {});
   box.addEventListener("click", function (e) {
     var b = e.target.closest("[data-k]");
     if (b) { cur = b.dataset.k; draw(); }
