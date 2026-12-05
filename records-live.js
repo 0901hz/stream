@@ -131,14 +131,17 @@
     if (lo < 1) lo = 1;
     var ticks = []; for (var tk = Math.ceil(lo / step) * step; tk <= hi; tk += step) if (tk >= 1) ticks.push(tk);
     if (ticks[0] !== lo) ticks.unshift(lo);
-    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 200 : 230, L = 14, R = 14, T = 18, B = 26;
-    lo = Math.max(1, mn - 1); hi = Math.max(mx + 1, lo + 4);
-    function X(i) { return L + i / 23 * (W - L - R); }
+    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 240, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
+    function X(i) { return L + P + i / 23 * (W - L - R - P); }
     function Y(r) { return T + (r - lo) / (hi - lo) * (H - T - B); }
     function fz(i) { return opt.freeze !== false && hr(i) >= 1 && hr(i) <= 7; }
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="시간별 순위 추이">';
+    ticks.forEach(function (r) {
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" stroke="rgba(255,255,255,.1)"/>' +
+             '<text x="' + (L - 8) + '" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="end" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
+    });
     for (var gi = 0; gi < 24; gi++) {
-      svg += '<line x1="' + X(gi).toFixed(1) + '" x2="' + X(gi).toFixed(1) + '" y1="' + (T - 8) + '" y2="' + (H - B + 2) + '" stroke="rgba(255,255,255,' + (gi % 6 ? ".05" : ".1") + ')"/>';
+      if (gi % 6 === 0) svg += '<line x1="' + X(gi).toFixed(1) + '" x2="' + X(gi).toFixed(1) + '" y1="' + (T - 8) + '" y2="' + (H - B + 2) + '" stroke="rgba(255,255,255,' + ".08" + ')"/>';
       if (gi % 3 === 0) svg += '<text x="' + X(gi).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10) + '" fill="#8a8a92">' + hr(gi) + "시</text>";
     }
     if (opt.freeze !== false) {
