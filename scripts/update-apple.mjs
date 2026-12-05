@@ -4,15 +4,18 @@ import fs from "node:fs";
 
 const FILE = "data/apple.json";
 const PX = (process.env.BUGS_PROXY || "").replace(/\/$/, "");
-const INDEX = "https://music.apple.com/kr/new/top-charts/daily-global-top-charts";
 const GENRES = { "us-pop": "https://music.apple.com/us/new/top-charts/songs/?genreId=14" };   // 미국 팝 장르 Top 200
-const CODE = { "대한민국": "kr", "한국": "kr", "미국": "us", "일본": "jp", "uk": "gb", "영국": "gb", "글로벌": "global" };
 const MAIN = ["kr", "us", "jp", "gb"];
+const CC = ("kr us jp gb ca au nz ie de fr it es nl be at ch se no dk fi pl pt gr cz hu ro bg hr si sk lt lv ee lu mt cy is " +
+  "br mx ar cl co pe ec uy py bo cr pa gt hn sv ni do jm tt ve " +
+  "tw hk mo sg my th ph id vn in pk lk np bd mn kh la mm bn mv kz uz kg tj tm cn " +
+  "ae sa qa kw bh om jo lb il eg ma tn dz tr ru ua by am az ge md " +
+  "za ng ke gh ug tz zw zm mz bw na mu sn ci cm").split(" ");
 const JK = /jung\s?kook|정국/i;
 
 const kst = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 let db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { songs: {} };
-if (db.source !== "apple-playlist") db = { songs: {} };   // 예전(kworb) 기록은 기준이 달라서 새로 시작
+if (db.source !== "apple-playlist-2") db = { songs: {} };   // 예전(kworb) 기록은 기준이 달라서 새로 시작
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const key = (t) => t.replace(/\s*[\(\[].*$/, "").trim().toLowerCase();
 const isCC = (c) => !c.includes("-") && c !== "global";   // 1위·진입 나라 수에는 글로벌·장르 차트를 빼요
@@ -50,20 +53,32 @@ function tracks(html) {
   return out;
 }
 
-// 1) 나라별 Top 100 플레이리스트 주소 모으기
-const idx = await page(INDEX);
-const lists = {};
-if (idx) {
-  const re = /https:\/\/music\.apple\.com\/[a-z]{2}\/playlist\/([^"'\s<>]+)\/(pl\.[0-9a-f]{32})/g;
-  let x;
-  while ((x = re.exec(idx))) {
-    let name = decodeURIComponent(x[1]).toLowerCase().replace(/^(오늘의-)?top-100-?/, "").replace(/-/g, " ").trim();
-    const code = CODE[name] || name;
-    if (!lists[code]) lists[code] = `https://music.apple.com/kr/playlist/${x[1]}/${x[2]}`;
+// 1) 나라별 Top 100 플레이리스트 주소 찾기
+//    나라별 Top Charts 페이지에는 "Top 100: 글로벌" 다음에 그 나라 Top 100이 나와요. 주소는 잘 안 바뀌어서 30일마다 다시 찾아요.
+const PL = /https:\/\/music\.apple\.com\/[a-z]{2}\/playlist\/([^"'\s<>]*top-100[^"'\s<>]*)\/(pl\.[0-9a-f]{32})/g;
+const GLOBAL = "pl.d25f5d1181894928af76c85c967f8f31";
+const old = db.plDate && (Date.parse(kst) - Date.parse(db.plDate)) / 864e5 < 30;
+if (!old || Object.keys(db.pl || {}).length < 40) {
+  const found = {};
+  for (let i = 0; i < CC.length; i += 4) {
+    const part = CC.slice(i, i + 4);
+    const res = await Promise.all(part.map((cc) => page(`https://music.apple.com/${cc}/new/top-charts`)));
+    res.forEach((html, j) => {
+      if (!html) return;
+      let x; PL.lastIndex = 0;
+      while ((x = PL.exec(html))) if (x[2] !== GLOBAL && !/global/i.test(x[1])) { found[part[j]] = `https://music.apple.com/${part[j]}/playlist/${x[1]}/${x[2]}`; break; }
+    });
+    await sleep(300);
   }
+  // 자기 나라 Top 100이 없는 나라는 다른 나라 차트가 잡힐 수 있어서, 여러 나라에 겹치는 주소는 빼요
+  const KNOWN = { "pl.606afcbb70264d2eb2b51d8dbcfa6a12": "us", "pl.c2273b7e89b44121b3093f67228918e7": "gb" }, cnt = {};
+  Object.values(found).forEach((u) => { const id = u.slice(-35); cnt[id] = (cnt[id] || 0) + 1; });
+  for (const [cc, u] of Object.entries(found)) { const id = u.slice(-35); if ((KNOWN[id] && KNOWN[id] !== cc) || (!KNOWN[id] && cnt[id] > 1)) delete found[cc]; }
+  if (Object.keys(found).length >= 40) { db.pl = found; db.plDate = kst; }
+  console.log(`apple 나라별 플레이리스트 ${Object.keys(found).length}개 찾음 (새로 찾기)`);
 }
-console.log(`apple 플레이리스트 ${Object.keys(lists).length}개 찾음`, Object.keys(lists).slice(0, 8).join(", "));
-if (!Object.keys(lists).length) { console.log("apple 목록을 못 읽어서 그만해요" + (idx ? ` (페이지 ${idx.length}자)` : "")); process.exit(0); }
+const lists = { global: `https://music.apple.com/kr/playlist/top-100-global/${GLOBAL}`, ...(db.pl || {}) };
+if (Object.keys(lists).length < 10) { console.log("apple 플레이리스트를 못 찾아서 그만해요"); process.exit(0); }
 Object.assign(lists, GENRES);
 
 // 2) 플레이리스트마다 1~100위 읽기
@@ -102,7 +117,7 @@ for (const [k, t] of Object.entries(today)) {
 }
 for (const [k, s] of Object.entries(db.songs)) if (!today[k] && s.today && s.today.date !== kst) s.today = null;
 db.date = kst;
-db.source = "apple-playlist";
+db.source = "apple-playlist-2";
 fs.mkdirSync("data", { recursive: true });
 fs.writeFileSync(FILE, JSON.stringify(db));
 for (const t of Object.values(today)) console.log(" ", t.title, JSON.stringify(t.ranks));
