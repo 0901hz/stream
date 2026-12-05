@@ -154,6 +154,7 @@
     if (lo < 1) lo = 1;
     var ticks = []; for (var tk = Math.ceil(lo / step) * step; tk <= hi; tk += step) if (tk >= 1) ticks.push(tk);
     if (ticks[0] !== lo) ticks.unshift(lo);
+    lo = 1; hi = 100; ticks = [1, 20, 40, 60, 80, 100];   // 세로축은 항상 1~100위로 고정
     var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 240, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
     function X(i) { return L + P + i / 23 * (W - L - R - P); }
     function Y(r) { return T + (r - lo) / (hi - lo) * (H - T - B); }
