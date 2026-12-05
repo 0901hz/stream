@@ -92,7 +92,7 @@ let ok = 0;
 for (const [code, url] of Object.entries(lists)) {
   const html = await page(url);
   const list = html ? tracks(html).slice(0, code in GENRES ? 200 : 100) : [];
-  if (MAIN.includes(code) || code === "global" || !list.length) console.log(`apple ${code}: ${list.length}곡` + (list.length ? ` · 1위 ${list[0].artistName} - ${list[0].name}` : html ? ` (페이지 ${html.length}자, 곡 못 찾음)` : ""));
+  if (MAIN.includes(code) || code === "global" || code in GENRES || !list.length) console.log(`apple ${code}: ${list.length}곡` + (list.length ? ` · 1위 ${list[0].artistName} - ${list[0].name}` : html ? ` (페이지 ${html.length}자, 곡 못 찾음)` : ""));
   if (list.length) ok++;
   list.forEach((x, i) => {
     if (!JK.test(`${x.artistName} ${x.name}`)) return;
