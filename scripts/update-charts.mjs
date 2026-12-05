@@ -13,8 +13,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const kst = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 13).replace("T", " ") + ":00"; };
 
 async function get(url, ref) {
+  const px = process.env.BUGS_PROXY;   // 벅스가 깃허브 서버를 막아서 Cloudflare Worker를 거쳐 가져와요
+  const go = px && url.includes("bugs.co.kr") ? px.replace(/\/$/, "") + "/?u=" + encodeURIComponent(url) : url;
   for (let i = 0; i < 2; i++) {
-    const r = await fetch(url, { headers: { "User-Agent": UA, Referer: ref, "Accept-Language": "ko-KR,ko;q=0.9" } });
+    const r = await fetch(go, { headers: { "User-Agent": UA, Referer: ref, "Accept-Language": "ko-KR,ko;q=0.9" } });
     if (r.ok) return r.text();
     console.log("  ", r.status, url);
     if (r.status !== 429 && r.status < 500) throw new Error(String(r.status));
