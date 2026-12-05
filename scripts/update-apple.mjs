@@ -6,11 +6,7 @@ const FILE = "data/apple.json";
 const PX = (process.env.BUGS_PROXY || "").replace(/\/$/, "");
 const GENRES = { "us-pop": "https://music.apple.com/us/new/top-charts/songs/?genreId=14" };   // 미국 팝 장르 Top 200
 const MAIN = ["kr", "us", "jp", "gb"];
-const CC = ("kr us jp gb ca au nz ie de fr it es nl be at ch se no dk fi pl pt gr cz hu ro bg hr si sk lt lv ee lu mt cy is " +
-  "br mx ar cl co pe ec uy py bo cr pa gt hn sv ni do jm tt ve " +
-  "tw hk mo sg my th ph id vn in pk lk np bd mn kh la mm bn mv kz uz kg tj tm cn " +
-  "ae sa qa kw bh om jo lb il eg ma tn dz tr ru ua by am az ge md " +
-  "za ng ke gh ug tz zw zm mz bw na mu sn ci cm").split(" ");
+const CC = "kr us jp gb ag ai al ao ar am at au az bb bh by be bz bj bm bt bo ba bw br vg bn bg bf kh cm ca cv ky td cl cn co cd cg cr ci hr cy cz dk dm do ec eg sv ee sz fj fi fr ga gm ge de gh gr gd gt gw gy hn hk hu is in id iq ie il it jm jo kz ke xk kw kg la lv lb lr ly lt lu mo mg mw my mv ml mt mr mu mx fm md mn me ms ma mz mm na np nl nz ni ne ng mk no om pa pg py pe ph pl pt qa ro ru rw kn lc vc sa sn rs sc sl sg sk si sb za es lk sr se ch tw tj tz th to tt tn tr tm tc ug ua ae uy uz vu ve vn ye zm zw".split(" ");   // 애플 뮤직 서비스 나라
 const JK = /jung\s?kook|정국/i;
 
 const kst = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
@@ -59,7 +55,7 @@ function tracks(html) {
 const PL = /https:\/\/music\.apple\.com\/[a-z]{2}\/playlist\/([^"'\s<>]*top-100[^"'\s<>]*)\/(pl\.[0-9a-f]{32})/g;
 const GLOBAL = "pl.d25f5d1181894928af76c85c967f8f31";
 const old = db.plDate && (Date.parse(kst) - Date.parse(db.plDate)) / 864e5 < 30;
-if (!old || Object.keys(db.pl || {}).length < 40) {
+if (!old || Object.keys(db.pl || {}).length < 40 || db.plCC !== CC.length) {
   const found = {};
   for (let i = 0; i < CC.length; i += 4) {
     const part = CC.slice(i, i + 4);
@@ -75,7 +71,7 @@ if (!old || Object.keys(db.pl || {}).length < 40) {
   const KNOWN = { "pl.606afcbb70264d2eb2b51d8dbcfa6a12": "us", "pl.c2273b7e89b44121b3093f67228918e7": "gb" }, cnt = {};
   Object.values(found).forEach((u) => { const id = u.slice(-35); cnt[id] = (cnt[id] || 0) + 1; });
   for (const [cc, u] of Object.entries(found)) { const id = u.slice(-35); if ((KNOWN[id] && KNOWN[id] !== cc) || (!KNOWN[id] && cnt[id] > 1)) delete found[cc]; }
-  if (Object.keys(found).length >= 40) { db.pl = found; db.plDate = kst; }
+  if (Object.keys(found).length >= 40) { db.pl = found; db.plDate = kst; db.plCC = CC.length; }
   console.log(`apple 나라별 플레이리스트 ${Object.keys(found).length}개 찾음 (새로 찾기)`);
 }
 // 주요 나라는 주소를 직접 적어 둬요 (찾기가 실패해도 빠지지 않게)
@@ -96,7 +92,7 @@ let ok = 0;
 for (const [code, url] of Object.entries(lists)) {
   const html = await page(url);
   const list = html ? tracks(html).slice(0, code in GENRES ? 200 : 100) : [];
-  if (MAIN.includes(code) || code === "global" || !list.length) console.log(`apple ${code}: ${list.length}곡` + (list.length ? ` · 1위 ${list[0].artistName} - ${list[0].name}` : html ? ` (페이지 ${html.length}자, 곡 못 찾음)` : ""));
+  if (MAIN.includes(code) || code === "global" || code in GENRES || !list.length) console.log(`apple ${code}: ${list.length}곡` + (list.length ? ` · 1위 ${list[0].artistName} - ${list[0].name}` : html ? ` (페이지 ${html.length}자, 곡 못 찾음)` : ""));
   if (list.length) ok++;
   list.forEach((x, i) => {
     if (!JK.test(`${x.artistName} ${x.name}`)) return;
