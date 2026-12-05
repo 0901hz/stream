@@ -21,8 +21,9 @@
     ".dt-stats{display:flex;gap:6px;margin:0 0 18px}.dt-st{flex:1;min-width:0;padding:7px 10px 6px;background:#1c1c20;border:1px solid rgba(255,255,255,.07);border-radius:10px}",
     ".dt-st small{display:block;font-size:11px;color:#8a8a92}.dt-st b{display:inline-block;margin-top:1px;font-size:17px;font-weight:800;line-height:1.2;color:#f2f2f5;white-space:nowrap}.dt-st b i{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:#9a9aa2}",
     ".dt-st.main b{color:#6fb1ff}.dt-st em{display:inline-block;font-style:normal;font-size:11px;margin-left:4px;vertical-align:2px}.dt-st em .lv-chg{margin:0;font-size:11px}",
-    ".dt-ordrow{display:flex;justify-content:flex-end;margin:-30px 0 8px}.dt-ord{padding:3px 10px;font:inherit;font-size:11.5px;color:#a8a8b0;background:none;border:1px solid #3a3a42;border-radius:99px;cursor:pointer}.dt-ord:hover{color:#fff;border-color:#5a5a62}",
+    ".dt-ordrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-30px 0 8px}.dt-ordrow small{font-size:11.5px;color:#7a7a82}.dt-ord{padding:3px 10px;font:inherit;font-size:11.5px;color:#a8a8b0;background:none;border:1px solid #3a3a42;border-radius:99px;cursor:pointer}.dt-ord:hover{color:#fff;border-color:#5a5a62}",
     "@media (max-width:600px){.dt-ordrow{display:none}}",
+    ".dt-days{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 8px}.dt-dp{padding:4px 11px;font:inherit;font-size:12px;color:#a8a8b0;background:none;border:1px solid #3a3a42;border-radius:99px;cursor:pointer}.dt-dp.on{color:#141416;font-weight:700;background:#6fb1ff;border-color:#6fb1ff}",
     ".dt-sec2{margin-top:30px}.dt-sec{margin:0 0 8px;font-size:14px;font-weight:800;color:#e8ecf5}",
     "@media (max-width:600px){.dt-hero img{width:64px;height:64px}.dt-hero h3{font-size:17px}.dt-stats{flex-wrap:wrap}.dt-st{flex:1 1 30%;padding:6px 8px}.dt-st b{font-size:16px}}",
     ".dt-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#9a9aa2;font-size:28px;line-height:1;cursor:pointer}",
@@ -67,6 +68,12 @@
     var fk = Object.keys(h).sort()[0];
     if (!fk || !s.firstSeen || !DB || !DB.since || s.firstSeen.slice(0, 13) <= String(DB.since).slice(0, 13)) return 0;
     return +fk.slice(11, 13);
+  }
+  function dayPills(m, w) {
+    var ds = {}; Object.keys(m).forEach(function (k) { ds[k.slice(0, 10)] = 1; });
+    var list = Object.keys(ds).sort().reverse().slice(0, 8);
+    if (list.length < 2) return "";
+    return '<div class="dt-days" data-w="' + w + '">' + list.map(function (d) { return '<button type="button" class="dt-dp" data-d="' + d + '">' + lab(d) + "</button>"; }).join("") + "</div>";
   }
   function flip(b, asc) {
     var t = b.parentNode.nextElementSibling.querySelector("tbody") || b.parentNode.nextElementSibling.querySelector("table");
@@ -117,8 +124,14 @@
     return '<span class="lv-chg same" title="직전 기록 대비">–</span>';
   }
 
+  function lab(d) {
+    if (!d) return "";
+    var t = NV.slice(0, 10), y = keyOf(new Date(dateOf(t + " 00").getTime() - 864e5)).slice(0, 10), md = d.slice(5, 7) + "." + d.slice(8, 10);
+    return d === t ? "오늘 " + md : d === y ? "어제 " + md : md;
+  }
   function cmpName(cmp, day) {
     if (!cmp) return "";
+    if (NV) return lab(cmp);
     var n = Math.round((dateOf(day + " 00") - dateOf(cmp + " 00")) / 864e5), md = cmp.slice(5, 7) + "." + cmp.slice(8, 10);
     if (SH) return md;
     return n === 1 ? "어제 " + md : n === 7 ? "1주 전 " + md : md;
@@ -134,7 +147,7 @@
     }
     var all = today.concat(yest);
     var vals = all.map(function (p) { return p.r; }).filter(function (r) { return typeof r === "number"; });
-    if (!vals.length) return '<p class="dt-empty">오늘' + (cn ? "과 " + cn : "") + " " + (opt.name || "TOP 100") + "에 오른 기록이 아직 없어요.</p>";
+    if (!vals.length) return '<p class="dt-empty">' + lab(day) + (cn ? ", " + cn : "") + " " + (opt.name || "TOP 100") + "에 오른 기록이 아직 없어요.</p>";
     var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), span = Math.max(mx - mn, 4);
     var step = [1, 2, 5, 10, 20, 25].filter(function (x) { return span / x <= 4; })[0] || 25;
     var lo = Math.max(step === 1 ? 1 : 0, Math.floor((mn - 1) / step) * step), hi = Math.min(100, Math.ceil((mx + 1) / step) * step);
@@ -200,9 +213,9 @@
         svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3" fill="' + (f ? "#2a2a30" : last ? bc(p.r) : "#1a1a1e") + '" stroke="' + bc(p.r) + '" stroke-width="' + (last ? 1 : 1.4) + '"' + (f ? ' stroke-dasharray="3 2"' : "") + '/>' +
                '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '" fill="' + (f ? "#b8b8c0" : last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + s + "</text>";
       } else svg += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="2.5" fill="' + (f ? "#55555d" : "#6fb1ff") + '"/>';
-      svg += '<circle class="dt-hit" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="10" fill="transparent" data-t="오늘 ' + hr(p.i) + "시 · " + p.r + "위" + (typeof yr === "number" ? " (" + cn + " " + yr + "위)" : "") + '"/>';
+      svg += '<circle class="dt-hit" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="10" fill="transparent" data-t="' + lab(day) + " " + hr(p.i) + "시 · " + p.r + "위" + (typeof yr === "number" ? " (" + cn + " " + yr + "위)" : "") + '"/>';
     });
-    var lg = '<p class="dt-lg"><span><i></i>' + (SH ? "" : "오늘 ") + day.slice(5, 7) + "." + day.slice(8, 10) + "</span>" + (cn ? '<span><i class="y"></i>' + cn + "</span>" : "") + "</p>";
+    var lg = '<p class="dt-lg"><span><i></i>' + lab(day) + "</span>" + (cn ? '<span><i class="y"></i>' + cn + "</span>" : "") + "</p>";
     if (!on.length) return lg + svg + "</svg>";
     return '<div class="dt-wrap">' + lg + svg + '</svg><p class="dt-tip" hidden></p></div>';
   }
@@ -314,7 +327,7 @@
       return '<div class="hg"' + (i ? " hidden" : "") + ">" + cells + "</div>";
     }).join("");
     return legend +
-      '<div class="dt-ordrow"><button type="button" class="dt-ord">최신순 ↓</button></div>' +
+      '<div class="dt-ordrow"><small>날짜를 누르면 그래프에 보여요 · 2개까지 비교</small><button type="button" class="dt-ord">최신순 ↓</button></div>' +
       '<div class="dt-scroll dt-h"><table class="dt-tb">' + head + "</tr>" + rows + "</table></div>" +
       '<div class="dt-vert">' + pills + grids + '<p class="hg-note">▲▼ 어제 같은 시간 대비</p></div>';
   }
@@ -343,23 +356,30 @@
         '<button type="button" role="tab" data-t="hot">HOT100</button>' +
         '<button type="button" role="tab" data-t="day">일간</button></div>' +
       '<div class="dt-pane" data-p="top">' +
-        '<div id="dtChart">' + chart(h, NV, agoDay(1)) + "</div>" +
+        '<div id="dtChart"></div>' +
         '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(h) +
         "</div>" +
       '<div class="dt-pane" data-p="hot" hidden>' +
-        '<div id="dtChartHot">' + (Object.keys(hh).length ? chart(hh, NV, agoDay(1), { name: "HOT100", freeze: "hot" }) : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
+        '<div id="dtChartHot">' + (Object.keys(hh).length ? "" : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
         (Object.keys(hh).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(hh, "hot") : "") +
         "</div>" +
       '<div class="dt-pane" data-p="day" hidden>' +
         (daily(s) || '<p class="dt-empty">일간 TOP 100에 오른 기록이 아직 없어요.</p>') + "</div>" +
       "</div>";
     function agoDay(n) { return n ? keyOf(new Date(dateOf(NV.slice(0, 10) + " 00").getTime() - n * 864e5)).slice(0, 10) : ""; }
+    var SEL = { top: [NV.slice(0, 10)], hot: [NV.slice(0, 10)] };   // 그래프에 그릴 날짜 (최대 2개)
+    function draw(w) {
+      var m = w === "hot" ? hh : h, box = ov.querySelector(w === "hot" ? "#dtChartHot" : "#dtChart");
+      if (!box || !Object.keys(m).length) return;
+      var sel = SEL[w].slice().sort().reverse(), p = sel[0], c = sel[1] || "";
+      box.innerHTML = chart(m, p === NV.slice(0, 10) ? NV : p + " 23", c, w === "hot" ? { name: "HOT100", freeze: "hot" } : {});
+      [].forEach.call(ov.querySelectorAll('[data-w="' + w + '"] .dt-dp'), function (b) { b.classList.toggle("on", SEL[w].indexOf(b.dataset.d) >= 0); });
+      [].forEach.call(ov.querySelectorAll('[data-p="' + w + '"] .dt-h tr[data-day]'), function (tr) { tr.classList.toggle("sel", SEL[w].indexOf(tr.dataset.day) >= 0); });
+    }
     function setCmp(d, hot) {
-      var today = NV.slice(0, 10);
-      if (d === today) d = agoDay(1);
-      if (hot) { ov.querySelector("#dtChartHot").innerHTML = chart(hh, NV, d, { name: "HOT100", freeze: "hot" }); return; }
-      ov.querySelector("#dtChart").innerHTML = chart(h, NV, d);
-      [].forEach.call(ov.querySelectorAll('[data-p="top"] .dt-h tr[data-day]'), function (tr) { tr.classList.toggle("sel", !!d && tr.dataset.day === d); });
+      var w = hot ? "hot" : "top", t = NV.slice(0, 10);
+      SEL[w] = !d || d === t ? [t] : [t, d];
+      draw(w);
     }
     function showTab(k) {
       [].forEach.call(ov.querySelectorAll(".dt-tabs button"), function (b) { b.classList.toggle("on", b.dataset.t === k); b.setAttribute("aria-selected", b.dataset.t === k ? "true" : "false"); });
@@ -374,8 +394,18 @@
       if (tb) { showTab(tb.dataset.t); return; }
       var ob = e.target.closest && e.target.closest(".dt-ord");
       if (ob) { var asc = !/오래된/.test(ob.textContent); [].forEach.call(ov.querySelectorAll(".dt-ord"), function (b) { flip(b, asc); }); try { localStorage.setItem("dtOrd", asc ? "asc" : "desc"); } catch (er) {} return; }
+      var dp = e.target.closest && e.target.closest(".dt-dp");
+      if (dp) {
+        var dw = dp.parentNode.dataset.w, arr = SEL[dw], di = arr.indexOf(dp.dataset.d);
+        if (di >= 0) { if (arr.length > 1) arr.splice(di, 1); } else { arr.push(dp.dataset.d); if (arr.length > 2) arr.shift(); }
+        draw(dw); return;
+      }
       var pk = e.target.closest && e.target.closest(".dt-pick");
-      if (pk) { setCmp(pk.parentNode.dataset.day, !!pk.closest('[data-p="hot"]')); return; }
+      if (pk) {
+        var pw = pk.closest('[data-p="hot"]') ? "hot" : "top", pa = SEL[pw], pd = pk.parentNode.dataset.day, pi = pa.indexOf(pd);
+        if (pi >= 0) { if (pa.length > 1) pa.splice(pi, 1); } else { pa.push(pd); if (pa.length > 2) pa.shift(); }
+        draw(pw); return;
+      }
       var hp = e.target.closest && e.target.closest(".hg-pill");
       if (hp) {
         var vt = hp.closest(".dt-vert");
@@ -403,7 +433,7 @@
     ov.addEventListener("mouseover", tip); ov.addEventListener("click", tip);
     ov.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest(".dt-hit")) { var t = ov.querySelector(".dt-tip"); if (t && e.pointerType !== "touch") t.hidden = true; } });
     document.body.appendChild(ov);
-    setCmp(agoDay(1));
+    draw("top"); draw("hot");
     try { if (localStorage.getItem("dtOrd") === "asc") [].forEach.call(ov.querySelectorAll(".dt-ord"), function (b) { flip(b, true); }); } catch (er) {}
     showTab(tab);
     document.body.style.overflow = "hidden";

@@ -238,3 +238,6 @@ body .lv-chg.same { color: var(--dim); }
 @media (max-width: 600px) {
   .dt-box .hc.fz.fz { outline: 1px dashed #3a3a42; outline-offset: -1px; }
 }
+.dt-box .dt-h .dt-tb tr > th.dt-pick { cursor: pointer; }
+.dt-box .dt-h .dt-tb tr.sel > th.dt-pick { color: #6fb1ff !important; }
+.dt-box .dt-h .dt-tb tr.sel > th.dt-pick::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 5px 1px 0; vertical-align: middle; background: #6fb1ff; border-radius: 50%; }
