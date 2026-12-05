@@ -16,10 +16,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const key = (t) => t.replace(/\s*[\(\[].*$/, "").trim().toLowerCase();
 
 let HOSTS = ["rss.applemarketingtools.com", "rss.marketingtools.apple.com"];
-async function get(cc) {
+async function get(cc, wait = 8000) {
   for (const host of HOSTS) {
     try {
-      const r = await fetch(`https://${host}/api/v2/${cc}/music/most-played/100/songs.json`, { signal: AbortSignal.timeout(8000) });   // 8초 넘으면 건너뛰기
+      const r = await fetch(`https://${host}/api/v2/${cc}/music/most-played/100/songs.json`, { signal: AbortSignal.timeout(wait) });   // 응답이 없으면 건너뛰기
       if (r.ok) { HOSTS = [host]; return (await r.json()).feed?.results ?? []; }   // 되는 주소만 계속 써요
     } catch (e) { if (cc === CC[0]) console.log(`apple ${host} 실패: ${e.name} ${e.message}`); }
   }
@@ -27,23 +27,31 @@ async function get(cc) {
 }
 
 const T0 = Date.now();
-const today = {};   // 곡 → { 나라: 순위 }
+const today = {};
 let ok = 0;
-for (const cc of CC) {
-  const list = await get(cc);
-  if (!list && ok === 0 && CC.indexOf(cc) >= 4) { console.log("apple 처음 5개 나라가 다 실패해서 그만해요"); process.exit(0); }
-  if (CC.indexOf(cc) % 20 === 0 || CC.indexOf(cc) < 3) console.log(`apple ${cc} ${list ? list.length + "곡" : "실패"} (${Math.round((Date.now() - T0) / 1000)}초)`);
-  if (list) {
-    ok++;
-    list.forEach((x, i) => {
-      if (!JK.test(`${x.artistName} ${x.name}`)) return;
-      const k = key(x.name);
-      today[k] = today[k] || { title: x.name, ranks: {} };
-      today[k].ranks[cc] = i + 1;
-    });
+const add = (cc, list) => {
+  ok++;
+  list.forEach((x, i) => {
+    if (!JK.test(`${x.artistName} ${x.name}`)) return;
+    const k = key(x.name);
+    today[k] = today[k] || { title: x.name, ranks: {} };
+    today[k].ranks[cc] = i + 1;
+  });
+};
+// 6개 나라씩 동시에 읽어요. 실패한 나라는 2번 더 (기다리는 시간을 늘려서)
+let todo = CC.slice();
+for (const wait of [12000, 20000, 30000]) {
+  const fail = [];
+  for (let i = 0; i < todo.length; i += 6) {
+    const part = todo.slice(i, i + 6);
+    const res = await Promise.all(part.map((cc) => get(cc, wait)));
+    res.forEach((list, j) => (list ? add(part[j], list) : fail.push(part[j])));
   }
-  await sleep(300);
+  console.log(`apple ${wait / 1000}초 대기로 ${todo.length - fail.length}/${todo.length}개국 읽음 (${Math.round((Date.now() - T0) / 1000)}초)` + (fail.length ? ` · 실패: ${fail.join(" ")}` : ""));
+  todo = fail;
+  if (!todo.length || ok === 0) break;
 }
+
 // 애플 뮤직 미국 팝 장르 Top 200 (일간). 공개 목록 주소가 없어서 웹페이지 안의 데이터를 읽어요.
 const GENRES = { "us-pop": "https://music.apple.com/us/new/top-charts/songs/?genreId=14" };
 for (const [g, url] of Object.entries(GENRES)) {
@@ -60,6 +68,7 @@ for (const [g, url] of Object.entries(GENRES)) {
       for (const v of Object.values(o)) walk(v);
     };
     if (m) walk(JSON.parse(m[1]));
+    else console.log(`apple ${g}: 페이지 ${html.length}자, 데이터 못 찾음`);
     songs.forEach((x, i) => {
       if (!JK.test(`${x.artistName} ${x.title}`)) return;
       const k = key(x.title);
