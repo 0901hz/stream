@@ -44,7 +44,8 @@ function tracks(html) {
     if (!o || typeof o !== "object") return;
     const a = typeof o.title === "string" && artistOf(o);
     if (a && (o.duration || o.trackNumber || o.artistName || (o.contentDescriptor && /song/i.test(o.contentDescriptor.kind || "")))) {
-      const t = `${a}|${o.title}`;
+      const cd = o.contentDescriptor || {}, ids = cd.identifiers || {};
+      const t = `${a}|${o.title}|${o.id || cd.identifier || ids.storeAdamID || ids.catalogId || ""}`;   // 같은 곡 다른 버전은 따로 세요
       if (!seen.has(t)) { seen.add(t); out.push({ name: o.title, artistName: a }); }
     }
     for (const v of Object.values(o)) walk(v);
@@ -77,6 +78,14 @@ if (!old || Object.keys(db.pl || {}).length < 40) {
   if (Object.keys(found).length >= 40) { db.pl = found; db.plDate = kst; }
   console.log(`apple 나라별 플레이리스트 ${Object.keys(found).length}개 찾음 (새로 찾기)`);
 }
+// 주요 나라는 주소를 직접 적어 둬요 (찾기가 실패해도 빠지지 않게)
+db.pl = Object.assign({
+  kr: "https://music.apple.com/kr/playlist/top-100-korea/pl.d3d10c32fbc540b38e266367dc8cb00c",
+  us: "https://music.apple.com/us/playlist/top-100-usa/pl.606afcbb70264d2eb2b51d8dbcfa6a12",
+  jp: "https://music.apple.com/jp/playlist/top-100-japan/pl.043a2c9876114d95a4659988497567be",
+  gb: "https://music.apple.com/gb/playlist/top-100-uk/pl.c2273b7e89b44121b3093f67228918e7",
+  de: "https://music.apple.com/de/playlist/top-100-deutschland/pl.c10a2c113db14685a0b09fa5834d8e8b",
+}, db.pl || {});
 const lists = { global: `https://music.apple.com/kr/playlist/top-100-global/${GLOBAL}`, ...(db.pl || {}) };
 if (Object.keys(lists).length < 10) { console.log("apple 플레이리스트를 못 찾아서 그만해요"); process.exit(0); }
 Object.assign(lists, GENRES);
