@@ -197,8 +197,8 @@
       var last = j === on.length - 1, yr = yest[p.i].r, f = fz(p.i);
       if (keep[j]) {
         var s = String(p.r), fs = last ? 11.5 : mob ? 9 : 10, cw = s.length * fs * 0.62 + (mob ? 6 : 8), ch = fs + 6;
-        svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3" fill="' + (f ? "#2a2a30" : last ? bc(p.r) : "#1a1a1e") + '" stroke="' + (f ? "#3a3a42" : bc(p.r)) + '" stroke-width="' + (last ? 1 : 1.4) + '"/>' +
-               '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '" fill="' + (f ? "#8a8a92" : last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + s + "</text>";
+        svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3" fill="' + (f ? "#2a2a30" : last ? bc(p.r) : "#1a1a1e") + '" stroke="' + bc(p.r) + '" stroke-width="' + (last ? 1 : 1.4) + '"' + (f ? ' stroke-dasharray="3 2"' : "") + '/>' +
+               '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '" fill="' + (f ? "#b8b8c0" : last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + s + "</text>";
       } else svg += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="2.5" fill="' + (f ? "#55555d" : "#6fb1ff") + '"/>';
       svg += '<circle class="dt-hit" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="10" fill="transparent" data-t="오늘 ' + hr(p.i) + "시 · " + p.r + "위" + (typeof yr === "number" ? " (" + cn + " " + yr + "위)" : "") + '"/>';
     });
@@ -347,8 +347,8 @@
         '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(h) +
         "</div>" +
       '<div class="dt-pane" data-p="hot" hidden>' +
-        '<div id="dtChartHot">' + (Object.keys(hh).length ? chart(hh, NV, agoDay(1), { name: "HOT100", freeze: false }) : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
-        (Object.keys(hh).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(hh, true) : "") +
+        '<div id="dtChartHot">' + (Object.keys(hh).length ? chart(hh, NV, agoDay(1), { name: "HOT100" }) : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
+        (Object.keys(hh).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(hh) : "") +
         "</div>" +
       '<div class="dt-pane" data-p="day" hidden>' +
         (daily(s) || '<p class="dt-empty">일간 TOP 100에 오른 기록이 아직 없어요.</p>') + "</div>" +
@@ -357,7 +357,7 @@
     function setCmp(d, hot) {
       var today = NV.slice(0, 10);
       if (d === today) d = agoDay(1);
-      if (hot) { ov.querySelector("#dtChartHot").innerHTML = chart(hh, NV, d, { name: "HOT100", freeze: false }); return; }
+      if (hot) { ov.querySelector("#dtChartHot").innerHTML = chart(hh, NV, d, { name: "HOT100" }); return; }
       ov.querySelector("#dtChart").innerHTML = chart(h, NV, d);
       [].forEach.call(ov.querySelectorAll('[data-p="top"] .dt-h tr[data-day]'), function (tr) { tr.classList.toggle("sel", !!d && tr.dataset.day === d); });
     }

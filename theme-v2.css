@@ -225,3 +225,13 @@ body .lv-chg.same { color: var(--dim); }
 .hc.k5 b { color: #fff; } .hc.k5 small, .hc.k5 u { color: #dfe8f8; }
 .dt-box .dt-tb td.fz.fz, .hc.fz.fz { background: #1d1d22; color: var(--dim); }
 .hc.fz.fz b, .hc.fz.fz small { color: var(--dim); }
+
+.dt-box .dt-tb td.fz.r1, .dt-box .hc.fz.r1 { outline: 1.5px dashed #f5e84a; outline-offset: -1.5px; }
+.dt-box .dt-tb td.fz.r2, .dt-box .hc.fz.r2 { outline: 1.5px dashed #f2b840; outline-offset: -1.5px; }
+.dt-box .dt-tb td.fz.r3, .dt-box .hc.fz.r3 { outline: 1.5px dashed #e9cfa0; outline-offset: -1.5px; }
+.dt-box .dt-tb td.fz.k1, .dt-box .hc.fz.k1 { outline: 1.5px dashed #e99a9a; outline-offset: -1.5px; }
+.dt-box .dt-tb td.fz.k2, .dt-box .hc.fz.k2 { outline: 1.5px dashed #e3b07f; outline-offset: -1.5px; }
+.dt-box .dt-tb td.fz.k3, .dt-box .hc.fz.k3 { outline: 1.5px dashed #a6c97a; outline-offset: -1.5px; }
+.dt-box .dt-tb td.fz.k4, .dt-box .hc.fz.k4 { outline: 1.5px dashed #a9bde6; outline-offset: -1.5px; }
+.dt-box .dt-tb td.fz.k5, .dt-box .hc.fz.k5 { outline: 1.5px dashed #5f86c9; outline-offset: -1.5px; }
+.dt-box .dt-tb td.fz.fz, .dt-box .hc.fz.fz b { color: #b8b8c0; }
