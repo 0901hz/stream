@@ -91,9 +91,8 @@
       today.push({ k: kt, r: hh <= nowH ? h[kt] : null });
       yest.push({ k: ky, r: ky ? h[ky] : undefined });
     }
-    var all = today.concat(yest), fzk = function (i) { return opt.freeze !== false && i % 24 >= 1 && i % 24 <= 7; };
-    var vals = all.filter(function (p, i) { return !fzk(i) && typeof p.r === "number"; }).map(function (p) { return p.r; });
-    if (!vals.length) vals = all.map(function (p) { return p.r; }).filter(function (r) { return typeof r === "number"; });
+    var all = today.concat(yest);
+    var vals = all.map(function (p) { return p.r; }).filter(function (r) { return typeof r === "number"; });
     if (!vals.length) return '<p class="dt-empty">오늘' + (cn ? "과 " + cn : "") + " " + (opt.name || "TOP 100") + "에 오른 기록이 아직 없어요.</p>";
     var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), span = Math.max(mx - mn, 4);
     var step = [1, 2, 5, 10, 20, 25].filter(function (x) { return span / x <= 4; })[0] || 25;
@@ -141,7 +140,7 @@
       var last = j === on.length - 1, yr = yest[p.i].r;
       svg += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="' + (last ? 5 : 3) + '" fill="' + "#6fb1ff" + '" stroke="#0b0b0d" stroke-width="1.5"/>';
       var pv = j ? on[j - 1].r : null;
-      if (p.i === 0 || last || (!fz(p.i) && (!mob || p.r !== pv))) svg += '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) - (last ? 10 : 8)).toFixed(1) + '" text-anchor="middle" font-size="' + (last ? 12 : 10) + '" font-weight="' + (last ? 800 : 600) + '" fill="' + (last ? "#fff" : "#a9cdf5") + '">' + p.r + "</text>";
+      if (p.i <= 1 || last || (!fz(p.i) && (!mob || p.r !== pv))) svg += '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) - (last ? 10 : 8)).toFixed(1) + '" text-anchor="middle" font-size="' + (last ? 12 : 10) + '" font-weight="' + (last ? 800 : 600) + '" fill="' + (last ? "#fff" : "#a9cdf5") + '">' + p.r + "</text>";
       svg += '<circle class="dt-hit" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="10" fill="transparent" data-t="오늘 ' + p.i + "시 · " + p.r + "위" + (typeof yr === "number" ? " (" + cn + " " + yr + "위)" : "") + '"/>';
     });
     var lg = '<p class="dt-lg"><span><i></i>오늘 ' + day.slice(5, 7) + "." + day.slice(8, 10) + "</span>" + (cn ? '<span><i class="y"></i>' + cn + "</span>" : "") + "</p>";
