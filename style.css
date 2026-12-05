@@ -1433,7 +1433,7 @@ nav a.on { font-weight: 700; color: #fff; }
 .now-cd .now-sec { display: block; color: inherit; text-decoration: none; }
 .now-cd .now-sec + .now-sec { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .now-cd .now-sec:hover .now-t b { text-decoration: underline; }
-.now-lb.sp { color: #1ed760; }
+.now-lb.sp { color: var(--accent2); }
 .now-bar.sp i { background: #1ed760; }
 .now-cd .now-big.now-goal { min-width: 44px; font-size: 19px; }
 .now-cd .now-t b { font-size: 13.5px; }
