@@ -144,7 +144,7 @@
     var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 240, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
     function X(i) { return L + P + i / 23 * (W - L - R - P); }
     function Y(r) { return T + (r - lo) / (hi - lo) * (H - T - B); }
-    function fz(i) { return opt.freeze !== false && hr(i) >= 1 && hr(i) <= 7; }
+    function fz(i) { var x = hr(i); return opt.freeze === "hot" ? x >= 2 && x <= 6 : opt.freeze !== false && x >= 1 && x <= 7; }   // HOT100은 2~6시만 회색
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="시간별 순위 추이">';
     ticks.forEach(function (r) {
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" stroke="rgba(255,255,255,.1)"/>' +
@@ -154,7 +154,7 @@
       if (gi % 6 === 0) svg += '<line x1="' + X(gi).toFixed(1) + '" x2="' + X(gi).toFixed(1) + '" y1="' + (T - 8) + '" y2="' + (H - B + 2) + '" stroke="rgba(255,255,255,' + ".08" + ')"/>';
       if (gi % 3 === 0) svg += '<text x="' + X(gi).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10) + '" fill="#8a8a92">' + hr(gi) + "시</text>";
     }
-    if (opt.freeze !== false) {
+    if (opt.freeze !== false && opt.freeze !== "hot") {
       var fs0 = -1;
       for (var fi = 0; fi <= 24; fi++) {
         if (fi < 24 && fz(fi)) { if (fs0 < 0) fs0 = fi; continue; }
@@ -270,7 +270,7 @@
     var order = Object.keys(days).sort().reverse().slice(0, 8);
     var best = null, bestAt = "";
     keys.forEach(function (k) { var r = h[k]; if (typeof r === "number" && (best === null || r < best)) { best = r; bestAt = k; } });
-    function fz(hh) { return !nf && hr(hh) >= 1 && hr(hh) <= 7; }
+    function fz(hh) { var x = hr(hh); return nf === "hot" ? x >= 2 && x <= 6 : !nf && x >= 1 && x <= 7; }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function cls(r, d, hh, skipFz) {
       var c = [];
@@ -347,8 +347,8 @@
         '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(h) +
         "</div>" +
       '<div class="dt-pane" data-p="hot" hidden>' +
-        '<div id="dtChartHot">' + (Object.keys(hh).length ? chart(hh, NV, agoDay(1), { name: "HOT100" }) : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
-        (Object.keys(hh).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(hh) : "") +
+        '<div id="dtChartHot">' + (Object.keys(hh).length ? chart(hh, NV, agoDay(1), { name: "HOT100", freeze: "hot" }) : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
+        (Object.keys(hh).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(hh, "hot") : "") +
         "</div>" +
       '<div class="dt-pane" data-p="day" hidden>' +
         (daily(s) || '<p class="dt-empty">일간 TOP 100에 오른 기록이 아직 없어요.</p>') + "</div>" +
@@ -357,7 +357,7 @@
     function setCmp(d, hot) {
       var today = NV.slice(0, 10);
       if (d === today) d = agoDay(1);
-      if (hot) { ov.querySelector("#dtChartHot").innerHTML = chart(hh, NV, d, { name: "HOT100" }); return; }
+      if (hot) { ov.querySelector("#dtChartHot").innerHTML = chart(hh, NV, d, { name: "HOT100", freeze: "hot" }); return; }
       ov.querySelector("#dtChart").innerHTML = chart(h, NV, d);
       [].forEach.call(ov.querySelectorAll('[data-p="top"] .dt-h tr[data-day]'), function (tr) { tr.classList.toggle("sel", !!d && tr.dataset.day === d); });
     }
