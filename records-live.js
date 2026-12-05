@@ -75,6 +75,7 @@
     rs.forEach(function (r) { r.parentNode.appendChild(r); });
     b.textContent = asc ? "오래된순 ↑" : "최신순 ↓";
   }
+  function bc(r) { return r === 1 ? "#f5e84a" : r <= 3 ? "#f2b840" : r <= 10 ? "#e9cfa0" : r <= 20 ? "#e99a9a" : r <= 30 ? "#e3b07f" : r <= 40 ? "#a6c97a" : r <= 50 ? "#a9bde6" : "#5f86c9"; }
   function hr(i) { return (i + SH) % 24; }
   function hero(s, h, hn) {
     var fk = Object.keys(h).sort()[0] || "", dk = Object.keys(s.daily || {}).sort(), dr = dk.length ? s.daily[dk[dk.length - 1]] : null, pk = topRank(s).rank;
@@ -196,8 +197,8 @@
       var last = j === on.length - 1, yr = yest[p.i].r, f = fz(p.i);
       if (keep[j]) {
         var s = String(p.r), fs = last ? 11.5 : mob ? 9 : 10, cw = s.length * fs * 0.62 + (mob ? 6 : 8), ch = fs + 6;
-        svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3" fill="' + (last ? "#6fb1ff" : f ? "#2a2a30" : "#1d2a3a") + '" stroke="' + (last ? "#6fb1ff" : f ? "#3a3a42" : "#355a85") + '"/>' +
-               '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '" fill="' + (last ? "#0b0b0d" : f ? "#8a8a92" : "#e8ecf5") + '">' + s + "</text>";
+        svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3" fill="' + (f ? "#2a2a30" : last ? bc(p.r) : "#1a1a1e") + '" stroke="' + (f ? "#3a3a42" : bc(p.r)) + '" stroke-width="' + (last ? 1 : 1.4) + '"/>' +
+               '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '" fill="' + (f ? "#8a8a92" : last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + s + "</text>";
       } else svg += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="2.5" fill="' + (f ? "#55555d" : "#6fb1ff") + '"/>';
       svg += '<circle class="dt-hit" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="10" fill="transparent" data-t="오늘 ' + hr(p.i) + "시 · " + p.r + "위" + (typeof yr === "number" ? " (" + cn + " " + yr + "위)" : "") + '"/>';
     });
