@@ -21,6 +21,8 @@
     ".dt-stats{display:flex;gap:6px;margin:0 0 18px}.dt-st{flex:1;min-width:0;padding:7px 10px 6px;background:#1c1c20;border:1px solid rgba(255,255,255,.07);border-radius:10px}",
     ".dt-st small{display:block;font-size:11px;color:#8a8a92}.dt-st b{display:inline-block;margin-top:1px;font-size:17px;font-weight:800;line-height:1.2;color:#f2f2f5;white-space:nowrap}.dt-st b i{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:#9a9aa2}",
     ".dt-st.main b{color:#6fb1ff}.dt-st em{display:inline-block;font-style:normal;font-size:11px;margin-left:4px;vertical-align:2px}.dt-st em .lv-chg{margin:0;font-size:11px}",
+    ".dt-ordrow{display:flex;justify-content:flex-end;margin:-30px 0 8px}.dt-ord{padding:3px 10px;font:inherit;font-size:11.5px;color:#a8a8b0;background:none;border:1px solid #3a3a42;border-radius:99px;cursor:pointer}.dt-ord:hover{color:#fff;border-color:#5a5a62}",
+    "@media (max-width:600px){.dt-ordrow{display:none}}",
     ".dt-sec2{margin-top:30px}.dt-sec{margin:0 0 8px;font-size:14px;font-weight:800;color:#e8ecf5}",
     "@media (max-width:600px){.dt-hero img{width:64px;height:64px}.dt-hero h3{font-size:17px}.dt-stats{flex-wrap:wrap}.dt-st{flex:1 1 30%;padding:6px 8px}.dt-st b{font-size:16px}}",
     ".dt-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#9a9aa2;font-size:28px;line-height:1;cursor:pointer}",
@@ -65,6 +67,13 @@
     var fk = Object.keys(h).sort()[0];
     if (!fk || !s.firstSeen || !DB || !DB.since || s.firstSeen.slice(0, 13) <= String(DB.since).slice(0, 13)) return 0;
     return +fk.slice(11, 13);
+  }
+  function flip(b, asc) {
+    var t = b.parentNode.nextElementSibling.querySelector("tbody") || b.parentNode.nextElementSibling.querySelector("table");
+    var rs = [].slice.call(t.querySelectorAll("tr[data-day]"));
+    rs.sort(function (x, y) { return asc ? (x.dataset.day < y.dataset.day ? -1 : 1) : (x.dataset.day < y.dataset.day ? 1 : -1); });
+    rs.forEach(function (r) { r.parentNode.appendChild(r); });
+    b.textContent = asc ? "오래된순 ↑" : "최신순 ↓";
   }
   function hr(i) { return (i + SH) % 24; }
   function hero(s, h, hn) {
@@ -304,6 +313,7 @@
       return '<div class="hg"' + (i ? " hidden" : "") + ">" + cells + "</div>";
     }).join("");
     return legend +
+      '<div class="dt-ordrow"><button type="button" class="dt-ord">최신순 ↓</button></div>' +
       '<div class="dt-scroll dt-h"><table class="dt-tb">' + head + "</tr>" + rows + "</table></div>" +
       '<div class="dt-vert">' + pills + grids + '<p class="hg-note">▲▼ 어제 같은 시간 대비</p></div>';
   }
@@ -361,6 +371,8 @@
     ov.addEventListener("click", function (e) {
       var tb = e.target.closest && e.target.closest(".dt-tabs button");
       if (tb) { showTab(tb.dataset.t); return; }
+      var ob = e.target.closest && e.target.closest(".dt-ord");
+      if (ob) { var asc = !/오래된/.test(ob.textContent); [].forEach.call(ov.querySelectorAll(".dt-ord"), function (b) { flip(b, asc); }); try { localStorage.setItem("dtOrd", asc ? "asc" : "desc"); } catch (er) {} return; }
       var pk = e.target.closest && e.target.closest(".dt-pick");
       if (pk) { setCmp(pk.parentNode.dataset.day, !!pk.closest('[data-p="hot"]')); return; }
       var hp = e.target.closest && e.target.closest(".hg-pill");
@@ -391,6 +403,7 @@
     ov.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest(".dt-hit")) { var t = ov.querySelector(".dt-tip"); if (t && e.pointerType !== "touch") t.hidden = true; } });
     document.body.appendChild(ov);
     setCmp(agoDay(1));
+    try { if (localStorage.getItem("dtOrd") === "asc") [].forEach.call(ov.querySelectorAll(".dt-ord"), function (b) { flip(b, true); }); } catch (er) {}
     showTab(tab);
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
