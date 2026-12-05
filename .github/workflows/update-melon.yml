@@ -24,6 +24,7 @@ jobs:
       - run: node scripts/update-charts.mjs || true   # 지니·벅스 (실패해도 멜론 저장은 계속)
         env:
           BACKFILL: ${{ github.event.inputs.backfill }}
+          BUGS_PROXY: ${{ secrets.BUGS_PROXY }}
       - run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
