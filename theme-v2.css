@@ -235,3 +235,6 @@ body .lv-chg.same { color: var(--dim); }
 .dt-box .dt-tb td.fz.k4, .dt-box .hc.fz.k4 { outline: 1.5px dashed #a9bde6; outline-offset: -1.5px; }
 .dt-box .dt-tb td.fz.k5, .dt-box .hc.fz.k5 { outline: 1.5px dashed #5f86c9; outline-offset: -1.5px; }
 .dt-box .dt-tb td.fz.fz, .dt-box .hc.fz.fz b { color: #b8b8c0; }
+@media (max-width: 600px) {
+  .dt-box .hc.fz.fz { outline: 1px dashed #3a3a42; outline-offset: -1px; }
+}

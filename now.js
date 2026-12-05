@@ -106,24 +106,43 @@
     return s.trim();
   }
   function goalOf(v, n) { return v.goal && v.goal > n ? v.goal : (Math.floor(n / STEP) + 1) * STEP; }
+  var SP = null;   // 스포티파이: 다음 1억까지 가장 빨리 닿을 곡
+  fetch("data/streams.json").then(function (r) { return r.json(); }).then(function (db) {
+    var a = db["6HaGTQPmzraVmaVxvz6EUc"]; if (!a) return;
+    var VER = /remix|instrumental|acapella|a cappella|sped up|slowed|\bmix\b|band ver|alternate|extended/i, seen = {};
+    var rows = Object.values(a.songs).filter(function (x) { return x.daily > 0 && !VER.test(x.title); }).map(function (x) {
+      var g = (Math.floor(x.streams / STEP) + 1) * STEP; return { t: x.title.replace(/\s*[\(\[].*$/, ""), n: x.streams, goal: g, d: Math.ceil((g - x.streams) / x.daily) };
+    }).filter(function (x) { var k = x.t.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }).sort(function (x, y) { return x.d - y.d; });
+    if (rows.length) { SP = rows[0]; mvCell(LAST.stats, LAST.live, LAST.failed); }
+  }).catch(function () {});
+  function spHtml() {
+    if (!SP) return "";
+    var left = SP.goal - SP.n, prev = SP.goal - STEP, pct = Math.max(0, Math.min(100, (SP.n - prev) / STEP * 100));
+    return '<a class="now-sec" href="streams.html"><p class="now-lb sp">스트리밍 카운트다운' + (SP.d <= 7 ? '<span class="now-hot soon">목표 임박</span>' : "") + "<em>스포티파이</em></p>" +
+      '<div class="now-row"><span class="now-big now-goal">' + fmt(SP.goal) + "</span>" +
+      '<div class="now-t"><b>' + esc(SP.t) + "</b><span>까지 <strong>" + fmt(left) + " 회</strong> 남음 · 약 " + SP.d + "일</span></div></div>" +
+      '<div class="now-bar sp"><i style="width:' + pct.toFixed(1) + '%"></i></div></a>';
+  }
+  var LAST = { stats: null, live: false, failed: false };
   function mvCell(stats, live, failed) {
+    LAST = { stats: stats, live: live, failed: failed };
     var rows = list.map(function (v) {
       var n = stats && stats[v.id] != null ? stats[v.id] : 0;
       return { v: v, n: n, goal: goalOf(v, n) };
     }).filter(function (r) { return r.n > 0; });
-    var el = document.createElement("a");
-    el.className = "now-box"; el.href = "videos.html";
+    var el = document.createElement("div");
+    el.className = "now-box now-cd";
     if (!rows.length) {
-      el.innerHTML = '<p class="now-lb">MV 카운트다운</p><p class="now-wait">' + (failed ? "조회수를 불러오지 못했어요." : "불러오는 중...") + "</p>";
+      el.innerHTML = '<a class="now-sec" href="videos.html"><p class="now-lb">MV 카운트다운</p><p class="now-wait">' + (failed ? "조회수를 불러오지 못했어요." : "불러오는 중...") + "</p></a>" + spHtml();
     } else {
       rows.sort(function (a, b) { return (a.goal - a.n) - (b.goal - b.n); });
       var r = rows[0], left = r.goal - r.n, prev = Math.max(0, r.goal - STEP);
       var pct = Math.max(0, Math.min(100, (r.n - prev) / (r.goal - prev) * 100));
       var badge = left <= SOON ? '<span class="now-hot soon">목표 임박</span>' : "";
-      el.innerHTML = '<p class="now-lb mv">MV 카운트다운' + badge + "<em>유튜브</em></p>" +
+      el.innerHTML = '<a class="now-sec" href="videos.html"><p class="now-lb mv">MV 카운트다운' + badge + "<em>유튜브</em></p>" +
         '<div class="now-row"><span class="now-big now-goal">' + fmt(r.goal) + "</span>" +
         '<div class="now-t"><b>' + esc(r.v.title) + "</b><span>까지 <strong>" + fmt(left) + " 회</strong> 남음</span></div></div>" +
-        '<div class="now-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
+        '<div class="now-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div></a>' + spHtml();
     }
     var cur = box.querySelectorAll(".now-box")[1];
     if (cur) cur.replaceWith(el);
