@@ -17,6 +17,8 @@ jobs:
       - run: npm install cheerio
       - run: node scripts/update-streams.mjs
       - run: node scripts/update-apple.mjs || true
+        env:
+          BUGS_PROXY: ${{ secrets.BUGS_PROXY }}
       - run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
