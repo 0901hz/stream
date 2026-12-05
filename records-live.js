@@ -23,7 +23,7 @@
     ".dt-st.main b{color:#6fb1ff}.dt-st em{display:inline-block;font-style:normal;font-size:11px;margin-left:4px;vertical-align:2px}.dt-st em .lv-chg{margin:0;font-size:11px}",
     ".dt-ordrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-30px 0 8px}.dt-ordrow small{font-size:11.5px;color:#7a7a82}.dt-ord{padding:3px 10px;font:inherit;font-size:11.5px;color:#a8a8b0;background:none;border:1px solid #3a3a42;border-radius:99px;cursor:pointer}.dt-ord:hover{color:#fff;border-color:#5a5a62}",
     "@media (max-width:600px){.dt-ordrow{display:none}}",
-    ".dt-days{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 8px}.dt-dp{padding:4px 11px;font:inherit;font-size:12px;color:#a8a8b0;background:none;border:1px solid #3a3a42;border-radius:99px;cursor:pointer}.dt-dp.on{color:#141416;font-weight:700;background:#6fb1ff;border-color:#6fb1ff}",
+    ".dt-days{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 8px}.dt-dp{padding:4px 11px;font:inherit;font-size:12px;color:#a8a8b0;background:none;border:1px solid #3a3a42;border-radius:99px;cursor:pointer}.dt-dp.on{color:#141416;font-weight:700;background:#6fb1ff;border-color:#6fb1ff}@media (min-width:601px){.dt-days{display:none}}",
     ".dt-sec2{margin-top:30px}.dt-sec{margin:0 0 8px;font-size:14px;font-weight:800;color:#e8ecf5}",
     "@media (max-width:600px){.dt-hero img{width:64px;height:64px}.dt-hero h3{font-size:17px}.dt-stats{flex-wrap:wrap}.dt-st{flex:1 1 30%;padding:6px 8px}.dt-st b{font-size:16px}}",
     ".dt-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#9a9aa2;font-size:28px;line-height:1;cursor:pointer}",
@@ -314,7 +314,7 @@
 
     var vd = order;
     var pills = '<div class="hg-pills">' + vd.map(function (d, i) {
-      return '<button type="button" class="hg-pill' + (i ? "" : " on") + '" data-i="' + i + '" data-day="' + d + '">' + md(d) + (d === curDay ? " 오늘" : "") + "</button>";
+      return '<button type="button" class="hg-pill' + (i ? "" : " on") + '" data-i="' + i + '" data-day="' + d + '">' + (d === curDay ? "오늘" : md(d)) + "</button>";
     }).join("") + "</div>";
     var grids = vd.map(function (d, i) {
       var cells = "";
@@ -330,7 +330,7 @@
     return legend +
       '<div class="dt-ordrow"><small>날짜를 누르면 그래프에 보여요 · 2개까지 비교</small><button type="button" class="dt-ord">최신순 ↓</button></div>' +
       '<div class="dt-scroll dt-h"><table class="dt-tb">' + head + "</tr>" + rows + "</table></div>" +
-      '<div class="dt-vert">' + pills + grids + '<p class="hg-note">▲▼ 어제 같은 시간 대비</p></div>';
+      '<div class="dt-vert">' + pills + grids + '<p class="hg-note">▲▼ 어제 같은 시간 대비 · 파란 점 = 그래프 표시</p></div>';
   }
 
   var SONGS = {}, NOW = "", DB = null;
@@ -376,6 +376,7 @@
       box.innerHTML = chart(m, p === NV.slice(0, 10) ? NV : p + " 23", c, w === "hot" ? { name: "HOT100", freeze: "hot" } : {});
       [].forEach.call(ov.querySelectorAll('[data-w="' + w + '"] .dt-dp'), function (b) { b.classList.toggle("on", SEL[w].indexOf(b.dataset.d) >= 0); });
       [].forEach.call(ov.querySelectorAll('[data-p="' + w + '"] .dt-h tr[data-day]'), function (tr) { tr.classList.toggle("sel", SEL[w].indexOf(tr.dataset.day) >= 0); });
+      [].forEach.call(ov.querySelectorAll('[data-p="' + w + '"] .hg-pill'), function (b) { b.classList.toggle("g", SEL[w].indexOf(b.dataset.day) >= 0); });
     }
     function setCmp(d, hot) {
       var w = hot ? "hot" : "top", t = NV.slice(0, 10);
@@ -412,7 +413,9 @@
         var vt = hp.closest(".dt-vert");
         [].forEach.call(vt.querySelectorAll(".hg-pill"), function (b) { b.classList.toggle("on", b === hp); });
         [].forEach.call(vt.querySelectorAll(".hg"), function (g, j) { g.hidden = j !== +hp.dataset.i; });
-        setCmp(hp.dataset.day, !!hp.closest('[data-p="hot"]'));
+        var gw = hp.closest('[data-p="hot"]') ? "hot" : "top", ga = SEL[gw], gd = hp.dataset.day, gi = ga.indexOf(gd);
+        if (gi >= 0) { if (ga.length > 1) ga.splice(gi, 1); } else { ga.push(gd); if (ga.length > 2) ga.shift(); }
+        draw(gw);
         return;
       }
       var ft = e.target.closest && e.target.closest(".fz-t");
