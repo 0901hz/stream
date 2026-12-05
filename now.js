@@ -5,9 +5,10 @@
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   if (typeof NOTICE !== "undefined" && NOTICE.text) {
-    var ann = document.createElement("p");
+    var ann = document.createElement(NOTICE.link ? "a" : "p");   // 링크가 있으면 공지 줄 전체를 누를 수 있어요
     ann.className = "now-ann";
-    ann.innerHTML = "<b>공지</b><span>" + esc(NOTICE.text) + "</span>" + (NOTICE.link ? '<a href="' + esc(NOTICE.link) + '">자세히 ›</a>' : "");
+    if (NOTICE.link) { ann.href = NOTICE.link; if (/^https?:/.test(NOTICE.link)) { ann.target = "_blank"; ann.rel = "noopener"; } }
+    ann.innerHTML = "<b>공지</b><span>" + esc(NOTICE.text) + "</span>" + (NOTICE.link ? '<em class="more">자세히 ›</em>' : "");
     box.insertBefore(ann, box.firstChild);
   }
 
