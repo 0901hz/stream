@@ -18,7 +18,7 @@ const key = (t) => t.replace(/\s*[\(\[].*$/, "").trim().toLowerCase();
 async function get(cc) {
   for (const host of ["rss.marketingtools.apple.com", "rss.applemarketingtools.com"]) {
     try {
-      const r = await fetch(`https://${host}/api/v2/${cc}/music/most-played/100/songs.json`);
+      const r = await fetch(`https://${host}/api/v2/${cc}/music/most-played/100/songs.json`, { signal: AbortSignal.timeout(15000) });   // 15초 넘으면 건너뛰기
       if (r.ok) return (await r.json()).feed?.results ?? [];
     } catch (e) {}
   }
@@ -44,7 +44,7 @@ for (const cc of CC) {
 const GENRES = { "us-pop": "https://music.apple.com/us/new/top-charts/songs/?genreId=14" };
 for (const [g, url] of Object.entries(GENRES)) {
   try {
-    const html = await (await fetch(url, { headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "en-US" } })).text();
+    const html = await (await fetch(url, { headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "en-US" }, signal: AbortSignal.timeout(20000) })).text();
     const m = html.match(/<script[^>]*id="serialized-server-data"[^>]*>([\s\S]*?)<\/script>/);
     const songs = [], seen = new Set();
     const walk = (o) => {

@@ -58,10 +58,20 @@ for (const [id, name] of Object.entries(ARTISTS)) {
       const r = await fetch(`https://kworb.net/spotify/track/${tid}.html`, UA);
       if (!r.ok) continue;
       const $t = cheerio.load(await r.text());
-      const peaks = {};
+      const peaks = {}, hist = {};   // hist: 날짜별 나라별 일간 순위 (표가 여러 개로 나뉘어 있어도 날짜로 합쳐요)
       $t("table").each((_, tb) => {
         const rows = $t(tb).find("tr");
         const head = rows.first().find("th, td").map((_, c) => $t(c).text().trim()).get();
+        const ds = [];
+        rows.slice(1).each((_, tr) => { const f = $t(tr).find("td").first().text().trim(); if (!isNaN(day(f)) && ds.length < 2) ds.push(day(f)); });
+        if (ds.length && !(ds.length === 2 && Math.abs(ds[1] - ds[0]) >= 6 * 864e5)) {
+          rows.slice(1).each((_, tr) => {
+            const cells = $t(tr).find("td"), d = cells.first().text().trim();
+            if (isNaN(day(d))) return;
+            const k = d.replace(/\//g, "-");
+            head.forEach((code, i) => { if (!i || !code) return; const v = ps($t(cells[i]).text()); if (v) (hist[k] = hist[k] || {})[code] = v.rank; });
+          });
+        }
         if (!head.includes("Global")) return;
         let peakRow = null; const dates = [];
         rows.slice(1).each((_, tr) => {
@@ -97,6 +107,7 @@ for (const [id, name] of Object.entries(ARTISTS)) {
         if (Object.keys(pk).length) peaks[kind] = pk;
       });
       if (songs[tid] && Object.keys(peaks).length) songs[tid].peaks = peaks;
+      if (chart[tid]) { const h60 = {}; Object.keys(hist).sort().reverse().slice(0, 60).forEach((k) => { h60[k] = hist[k]; }); chart[tid].hist = h60; }
     }
   } catch (e) { console.error("최고 순위 못 읽음", e.message); }
 
