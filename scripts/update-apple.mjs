@@ -15,11 +15,12 @@ const db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { s
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const key = (t) => t.replace(/\s*[\(\[].*$/, "").trim().toLowerCase();
 
+let HOSTS = ["rss.applemarketingtools.com", "rss.marketingtools.apple.com"];
 async function get(cc) {
-  for (const host of ["rss.marketingtools.apple.com", "rss.applemarketingtools.com"]) {
+  for (const host of HOSTS) {
     try {
       const r = await fetch(`https://${host}/api/v2/${cc}/music/most-played/100/songs.json`, { signal: AbortSignal.timeout(15000) });   // 15초 넘으면 건너뛰기
-      if (r.ok) return (await r.json()).feed?.results ?? [];
+      if (r.ok) { HOSTS = [host]; return (await r.json()).feed?.results ?? []; }   // 되는 주소만 계속 써요
     } catch (e) {}
   }
   return null;
@@ -29,6 +30,7 @@ const today = {};   // 곡 → { 나라: 순위 }
 let ok = 0;
 for (const cc of CC) {
   const list = await get(cc);
+  if (!list && ok === 0 && CC.indexOf(cc) >= 4) { console.log("apple 처음 5개 나라가 다 실패해서 그만해요"); process.exit(0); }
   if (list) {
     ok++;
     list.forEach((x, i) => {
