@@ -168,21 +168,33 @@
     fetch("data/streams.json").then(function (r) { return r.json(); }).then(function (db) {
       var a = db["6HaGTQPmzraVmaVxvz6EUc"]; if (!a) return;
       var g = function (x) { return ((x.peaks || {}).daily || {}).Global; };
+      var key = function (t) { return String(t).replace(/\s*[\(\[].*$/, "").trim().toLowerCase(); };
+      var ch = a.chart || {}, byKey = {};
+      Object.keys(ch).forEach(function (tid) { var c = ch[tid]; if (!VER.test(c.title)) byKey[key(c.title)] = byKey[key(c.title)] || c; });
       var list = Object.values(a.songs).filter(function (x) { return g(x) && !VER.test(x.title); })
-        .sort(function (x, y) { return g(x) - g(y) || y.streams - x.streams; });
+        .map(function (x) { return { title: x.title, ft: x.feature, d: x.peaks.daily, w: x.peaks.weekly || {}, c: byKey[key(x.title)] }; });
+      Object.keys(byKey).forEach(function (k) {
+        var c = byKey[k]; if (!c.Global || list.some(function (x) { return key(x.title) === k; })) return;
+        var d = {}; ["Global", "KR", "US", "JP", "GB"].forEach(function (n) { if (c[n]) d[n] = c[n].peak.rank; });
+        list.push({ title: c.title, ft: /(feat|with)[^)\]]*jung\s?kook/i.test(c.title), d: d, w: {}, c: c });
+      });
+      list.sort(function (x, y) { return x.d.Global - y.d.Global || ((y.c && y.c.Global && y.c.Global.days) || 0) - ((x.c && x.c.Global && x.c.Global.days) || 0); });
       var seen = {};
-      list = list.filter(function (x) { var k = x.title.replace(/\s*[\(\[].*$/, "").trim().toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+      list = list.filter(function (x) { var k = key(x.title); if (seen[k]) return false; seen[k] = 1; return true; });
       if (!list.length || location.hash.indexOf("chart-spotify") < 0 || cat.querySelector(".rl-src")) return;
+      var man = function (n) { return n >= 1e4 ? Math.round(n / 1e4).toLocaleString() + "만" : Number(n).toLocaleString(); };
       var html = list.map(function (x) {
-        var d = x.peaks.daily, w = x.peaks.weekly || {};
+        var d = x.d, w = x.w, gc = x.c && x.c.Global;
         var rest = NM.filter(function (n) { return d[n[0]]; }).map(function (n) { return n[1] + " " + d[n[0]] + "위"; }).join(" · ");
         var wk = w.Global ? "글로벌 주간 " + w.Global + "위" : "";
-        return '<article class="rl-row"><p class="rl-val">' + d.Global + '위</p><div class="rl-main"><h3>Spotify 글로벌 일간 · ' + esc(x.title.replace(/\s*[\(\[].*$/, "")) + "</h3>" +
-          (rest || wk ? "<p>" + [rest, wk].filter(Boolean).join(" · ") + "</p>" : "") + '</div><p class="rl-date">최고 순위</p></article>';
+        var ent = gc ? '<span class="rl-ent">첫 진입 ' + gc.first.date.replace(/-/g, ".") + " · <b>" + gc.first.rank + "위</b> · " + man(gc.first.streams) + "회</span>" : "";
+        return '<article class="rl-row"><p class="rl-val">' + d.Global + '위</p><div class="rl-main"><h3>Spotify 글로벌 일간 · ' + esc(x.title.replace(/\s*[\(\[].*$/, "")) + (x.ft ? "<em>참여곡</em>" : "") + "</h3>" +
+          (ent ? "<p>" + ent + "</p>" : "") +
+          (rest || wk ? "<p>" + [rest, wk].filter(Boolean).join(" · ") + "</p>" : "") + '</div><p class="rl-date">최고 순위' + (gc ? "<br>" + man(gc.peak.streams) + "회" : "") + "</p></article>";
       }).join("");
       var empty = cat.querySelector("p[style]");
       if (empty && /아직 등록된/.test(empty.textContent)) empty.remove();
-      cat.insertAdjacentHTML("afterbegin", html + '<p class="rl-src">일간 차트 최고 순위 (주간은 글로벌만) · 하루 한 번 자동 갱신 · 출처 kworb.net</p>');
+      cat.insertAdjacentHTML("afterbegin", html + '<p class="rl-src">일간 차트 최고 순위·첫 진입 (주간은 글로벌만) · 스트림 수는 그날 차트 기준 · 하루 한 번 자동 갱신 · 출처 kworb.net</p>');
     }).catch(function () {});
   }
 

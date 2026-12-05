@@ -112,3 +112,5 @@ nav a.on { color: var(--text); border-color: var(--accent); }
   .ct-row.same .ct-gr { display: none; }
     .ct-legend { display: none; }
 }
+.rl-ent { color: #c8c8d0; }
+.rl-ent b { color: var(--gold); font-weight: 700; }
