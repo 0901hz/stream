@@ -19,18 +19,20 @@ let HOSTS = ["rss.applemarketingtools.com", "rss.marketingtools.apple.com"];
 async function get(cc) {
   for (const host of HOSTS) {
     try {
-      const r = await fetch(`https://${host}/api/v2/${cc}/music/most-played/100/songs.json`, { signal: AbortSignal.timeout(15000) });   // 15초 넘으면 건너뛰기
+      const r = await fetch(`https://${host}/api/v2/${cc}/music/most-played/100/songs.json`, { signal: AbortSignal.timeout(8000) });   // 8초 넘으면 건너뛰기
       if (r.ok) { HOSTS = [host]; return (await r.json()).feed?.results ?? []; }   // 되는 주소만 계속 써요
-    } catch (e) {}
+    } catch (e) { if (cc === CC[0]) console.log(`apple ${host} 실패: ${e.name} ${e.message}`); }
   }
   return null;
 }
 
+const T0 = Date.now();
 const today = {};   // 곡 → { 나라: 순위 }
 let ok = 0;
 for (const cc of CC) {
   const list = await get(cc);
   if (!list && ok === 0 && CC.indexOf(cc) >= 4) { console.log("apple 처음 5개 나라가 다 실패해서 그만해요"); process.exit(0); }
+  if (CC.indexOf(cc) % 20 === 0 || CC.indexOf(cc) < 3) console.log(`apple ${cc} ${list ? list.length + "곡" : "실패"} (${Math.round((Date.now() - T0) / 1000)}초)`);
   if (list) {
     ok++;
     list.forEach((x, i) => {
