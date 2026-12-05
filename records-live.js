@@ -16,6 +16,13 @@
     ".lv-row[data-id]:hover,.lv-row[data-id]:focus-visible{border-color:#6f9be8;outline:none}",
     ".dt-ov{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}",
     ".dt-box{position:relative;width:100%;max-width:600px;max-height:90vh;overflow:auto;background:#141416;color:#e8ecf5;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px}",
+    ".dt-hero{display:flex;gap:14px;align-items:center;margin:0 28px 16px 0}.dt-hero img{width:76px;height:76px;flex:none;border-radius:8px;object-fit:cover}",
+    ".dt-k{margin:0 0 3px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#6fb1ff}.dt-hero h3{margin:0 0 3px;font-size:19px;line-height:1.25}.dt-a{margin:0;font-size:13px;color:#b8b8c0}.dt-f{margin:3px 0 0;font-size:11.5px;color:#7a7a82}",
+    ".dt-stats{display:flex;gap:6px;margin:0 0 18px}.dt-st{flex:1;min-width:0;padding:7px 10px 6px;background:#1c1c20;border:1px solid rgba(255,255,255,.07);border-radius:10px}",
+    ".dt-st small{display:block;font-size:11px;color:#8a8a92}.dt-st b{display:inline-block;margin-top:1px;font-size:17px;font-weight:800;line-height:1.2;color:#f2f2f5;white-space:nowrap}.dt-st b i{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:#9a9aa2}",
+    ".dt-st.main b{color:#6fb1ff}.dt-st em{display:inline-block;font-style:normal;font-size:11px;margin-left:4px;vertical-align:2px}.dt-st em .lv-chg{margin:0;font-size:11px}",
+    ".dt-sec2{margin-top:30px}.dt-sec{margin:0 0 8px;font-size:14px;font-weight:800;color:#e8ecf5}",
+    "@media (max-width:600px){.dt-hero img{width:64px;height:64px}.dt-hero h3{font-size:17px}.dt-stats{flex-wrap:wrap}.dt-st{flex:1 1 30%;padding:6px 8px}.dt-st b{font-size:16px}}",
     ".dt-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#9a9aa2;font-size:28px;line-height:1;cursor:pointer}",
     ".dt-box h3{margin:0 32px 4px 0;font-size:20px}",
     ".dt-sub{margin:0 0 16px;color:#9a9aa2;font-size:14px}",
@@ -51,6 +58,29 @@
     if (r && r.hot && (p == null || r.hot < p)) return { rank: r.hot, at: "" };
     return s.peak ? { rank: p, at: s.peak.at } : { rank: "-", at: "" };
   }
+  var SH = 0, NV = "";
+  function sk(k) { return SH ? keyOf(new Date(dateOf(k).getTime() - SH * 36e5)) : k; }
+  function shiftMap(h) { if (!SH) return h; var o = {}; Object.keys(h).forEach(function (k) { o[sk(k)] = h[k]; }); return o; }
+  function relHour(s, h) {
+    var fk = Object.keys(h).sort()[0];
+    if (!fk || !s.firstSeen || !DB || !DB.since || s.firstSeen.slice(0, 13) <= String(DB.since).slice(0, 13)) return 0;
+    return +fk.slice(11, 13);
+  }
+  function hr(i) { return (i + SH) % 24; }
+  function hero(s, h, hn) {
+    var fk = Object.keys(h).sort()[0] || "", dk = Object.keys(s.daily || {}).sort(), dr = dk.length ? s.daily[dk[dk.length - 1]] : null, pk = topRank(s).rank;
+    function st(lb, v, sub, cl) { return '<div class="dt-st' + (cl ? " " + cl : "") + '"><small>' + lb + "</small><b>" + v + "</b>" + (sub ? "<em>" + sub + "</em>" : "") + "</div>"; }
+    return '<div class="dt-hero">' + (s.img ? '<img src="' + esc(s.img) + '" alt="">' : "") +
+      '<div><h3>' + esc(s.title) + '</h3><p class="dt-a">' + esc(s.artist) + "</p>" +
+      (fk ? '<p class="dt-f">첫 진입 ' + fk.slice(5, 7) + "." + fk.slice(8, 10) + " " + fk.slice(11, 13) + "시</p>" : "") + "</div></div>" +
+      '<div class="dt-stats">' +
+        st("TOP100", s.rank ? s.rank + "<i>위</i>" : "-", change(s), "main") +
+        st("최고", pk !== "-" && pk != null ? pk + "<i>위</i>" : "-") +
+        st("HOT100", hn != null ? hn + "<i>위</i>" : "-") +
+        st("일간", dr ? dr + "<i>위</i>" : "-") +
+        (s.likeCnt ? st("좋아요", Number(s.likeCnt).toLocaleString()) : "") +
+      "</div>";
+  }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function keyOf(d) { return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) + " " + pad(d.getUTCHours()); }
   function dateOf(k) { return new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10), +k.slice(11, 13))); }
@@ -80,6 +110,7 @@
   function cmpName(cmp, day) {
     if (!cmp) return "";
     var n = Math.round((dateOf(day + " 00") - dateOf(cmp + " 00")) / 864e5), md = cmp.slice(5, 7) + "." + cmp.slice(8, 10);
+    if (SH) return md;
     return n === 1 ? "어제 " + md : n === 7 ? "1주 전 " + md : md;
   }
   function chart(h, end, cmp, opt) {
@@ -100,50 +131,65 @@
     if (lo < 1) lo = 1;
     var ticks = []; for (var tk = Math.ceil(lo / step) * step; tk <= hi; tk += step) if (tk >= 1) ticks.push(tk);
     if (ticks[0] !== lo) ticks.unshift(lo);
-    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 220 : 250, L = mob ? 32 : 38, R = 12, T = 26, B = 26;
+    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 200 : 230, L = 14, R = 14, T = 18, B = 26;
+    lo = Math.max(1, mn - 1); hi = Math.max(mx + 1, lo + 4);
     function X(i) { return L + i / 23 * (W - L - R); }
-    function Y(r) { r = Math.max(lo, Math.min(hi, r)); return T + (r - lo) / (hi - lo) * (H - T - B); }
-    function fz(i) { return opt.freeze !== false && i >= 1 && i <= 7; }
+    function Y(r) { return T + (r - lo) / (hi - lo) * (H - T - B); }
+    function fz(i) { return opt.freeze !== false && hr(i) >= 1 && hr(i) <= 7; }
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="시간별 순위 추이">';
-    ticks.forEach(function (r) {
-      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r) + '" y2="' + Y(r) + '" stroke="rgba(255,255,255,.12)"/>' +
-             '<text x="' + (L - 6) + '" y="' + (Y(r) + 4) + '" text-anchor="end" font-size="11" fill="#9a9aa2">' + r + "위</text>";
-    });
-    [0, 6, 12, 18, 23].forEach(function (i) {
-      svg += '<text x="' + X(i).toFixed(1) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="' + (mob ? 10 : 11) + '" fill="#9a9aa2">' + i + "시</text>";
-      if (i === 0 || i === 12) svg += '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + T + '" y2="' + (H - B + 4) + '" stroke="rgba(255,255,255,' + (i === 0 ? ".25" : ".14") + ')" stroke-dasharray="2 4"/>';
-    });
-    var fx1 = X(1), fx2 = X(7);
-    if (opt.freeze !== false) svg += '<rect x="' + fx1.toFixed(1) + '" y="' + T + '" width="' + (fx2 - fx1).toFixed(1) + '" height="' + (H - T - B) + '" fill="rgba(255,255,255,.05)"/>' +
-           '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (T + 16) + '" text-anchor="middle" font-size="11" fill="#77777f">프리징</text>';
-    function lines(arr, color, w, gapColor) {
+    for (var gi = 0; gi < 24; gi++) {
+      svg += '<line x1="' + X(gi).toFixed(1) + '" x2="' + X(gi).toFixed(1) + '" y1="' + (T - 8) + '" y2="' + (H - B + 2) + '" stroke="rgba(255,255,255,' + (gi % 6 ? ".05" : ".1") + ')"/>';
+      if (gi % 3 === 0) svg += '<text x="' + X(gi).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10) + '" fill="#8a8a92">' + hr(gi) + "시</text>";
+    }
+    if (opt.freeze !== false) {
+      var fs0 = -1;
+      for (var fi = 0; fi <= 24; fi++) {
+        if (fi < 24 && fz(fi)) { if (fs0 < 0) fs0 = fi; continue; }
+        if (fs0 >= 0) {
+          var fx1 = X(fs0), fx2 = X(fi - 1);
+          svg += '<rect x="' + fx1.toFixed(1) + '" y="' + (T - 8) + '" width="' + (fx2 - fx1).toFixed(1) + '" height="' + (H - B - T + 10) + '" fill="rgba(255,255,255,.045)"/>' +
+                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (T + 4) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#6a6a72">프리징</text>';
+          fs0 = -1;
+        }
+      }
+    }
+    function lines(arr, color, w, fzColor, dash) {
       var out = "", on = [];
       arr.forEach(function (p, i) { if (typeof p.r === "number") on.push({ i: i, r: p.r }); });
       on.forEach(function (p, j) {
         if (!j) return;
         var q = on[j - 1]; if (p.i - q.i > 1) return;
-        var gap = fz(q.i) || fz(p.i);
-        if (gap && !gapColor) return;
-        out += '<line x1="' + X(q.i).toFixed(1) + '" y1="' + Y(q.r).toFixed(1) + '" x2="' + X(p.i).toFixed(1) + '" y2="' + Y(p.r).toFixed(1) + '" stroke="' + (gap ? gapColor : color) + '" stroke-width="' + w + '"' + (gap ? ' stroke-dasharray="4 5"' : "") + ' stroke-linecap="round" stroke-linejoin="round"/>';
+        var f = fz(q.i) || fz(p.i);
+        out += '<line x1="' + X(q.i).toFixed(1) + '" y1="' + Y(q.r).toFixed(1) + '" x2="' + X(p.i).toFixed(1) + '" y2="' + Y(p.r).toFixed(1) + '" stroke="' + (f ? fzColor : color) + '" stroke-width="' + w + '"' + (dash && !f ? ' stroke-dasharray="' + dash + '"' : "") + ' stroke-linecap="round"/>';
       });
       return out;
     }
-    svg += lines(yest, "rgba(255,255,255,.32)", 1.8, "rgba(255,255,255,.22)");
-    svg += lines(today, "#6fb1ff", 2.5, "#6fb1ff");
+    svg += lines(yest, "rgba(255,255,255,.22)", 1.5, "rgba(255,255,255,.12)");
+    svg += lines(today, "#6fb1ff", 2.5, "#55555d", "5 3");
     var on = [];
     today.forEach(function (p, i) { if (typeof p.r === "number") on.push({ i: i, r: p.r }); });
     yest.forEach(function (p, i) {
       if (typeof p.r !== "number" || fz(i)) return;
-      svg += '<circle class="dt-hit" cx="' + X(i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="9" fill="transparent" data-t="' + cn + " " + i + "시 · " + p.r + '위"/>';
+      svg += '<circle class="dt-hit" cx="' + X(i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="9" fill="transparent" data-t="' + cn + " " + hr(i) + "시 · " + p.r + '위"/>';
     });
+    var keep = {}, kept = [];
+    for (var kj = on.length - 1; kj >= 0; kj--) {
+      var kp = on[kj], kl = kj === on.length - 1, kv = kj ? on[kj - 1].r : null;
+      if (!(kl || !mob || kp.i === 0 || kp.r !== kv || (fz(kp.i) && !fz(kp.i - 1)))) continue;
+      var kx = X(kp.i), ky = Y(kp.r), kw = String(kp.r).length * 6 + 8;
+      if (kept.some(function (o) { return Math.abs(o.x - kx) < (o.w + kw) / 2 + 1 && Math.abs(o.y - ky) < 16; })) continue;
+      kept.push({ x: kx, y: ky, w: kw }); keep[kj] = 1;
+    }
     on.forEach(function (p, j) {
-      var last = j === on.length - 1, yr = yest[p.i].r;
-      svg += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="' + (last ? 5 : 3) + '" fill="' + "#6fb1ff" + '" stroke="#0b0b0d" stroke-width="1.5"/>';
-      var pv = j ? on[j - 1].r : null;
-      if (p.i <= 1 || last || (!fz(p.i) && (!mob || p.r !== pv))) svg += '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) - (last ? 10 : 8)).toFixed(1) + '" text-anchor="middle" font-size="' + (last ? 12 : 10) + '" font-weight="' + (last ? 800 : 600) + '" fill="' + (last ? "#fff" : "#a9cdf5") + '">' + p.r + "</text>";
-      svg += '<circle class="dt-hit" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="10" fill="transparent" data-t="오늘 ' + p.i + "시 · " + p.r + "위" + (typeof yr === "number" ? " (" + cn + " " + yr + "위)" : "") + '"/>';
+      var last = j === on.length - 1, yr = yest[p.i].r, f = fz(p.i);
+      if (keep[j]) {
+        var s = String(p.r), fs = last ? 11.5 : mob ? 9 : 10, cw = s.length * fs * 0.62 + (mob ? 6 : 8), ch = fs + 6;
+        svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3" fill="' + (last ? "#6fb1ff" : f ? "#2a2a30" : "#1d2a3a") + '" stroke="' + (last ? "#6fb1ff" : f ? "#3a3a42" : "#355a85") + '"/>' +
+               '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '" fill="' + (last ? "#0b0b0d" : f ? "#8a8a92" : "#e8ecf5") + '">' + s + "</text>";
+      } else svg += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="2.5" fill="' + (f ? "#55555d" : "#6fb1ff") + '"/>';
+      svg += '<circle class="dt-hit" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="10" fill="transparent" data-t="오늘 ' + hr(p.i) + "시 · " + p.r + "위" + (typeof yr === "number" ? " (" + cn + " " + yr + "위)" : "") + '"/>';
     });
-    var lg = '<p class="dt-lg"><span><i></i>오늘 ' + day.slice(5, 7) + "." + day.slice(8, 10) + "</span>" + (cn ? '<span><i class="y"></i>' + cn + "</span>" : "") + "</p>";
+    var lg = '<p class="dt-lg"><span><i></i>' + (SH ? "" : "오늘 ") + day.slice(5, 7) + "." + day.slice(8, 10) + "</span>" + (cn ? '<span><i class="y"></i>' + cn + "</span>" : "") + "</p>";
     if (!on.length) return lg + svg + "</svg>";
     return '<div class="dt-wrap">' + lg + svg + '</svg><p class="dt-tip" hidden></p></div>';
   }
@@ -207,11 +253,11 @@
     if (!keys.length) return '<p class="dt-empty">시간별 기록은 자동 수집이 시작되면 쌓여요.</p>';
     var days = {};
     keys.forEach(function (k) { var d = k.slice(0, 10); (days[d] = days[d] || {})[+k.slice(11, 13)] = h[k]; });
-    var curDay = NOW ? NOW.slice(0, 10) : "", curH = NOW ? +NOW.slice(11, 13) : -1;
+    var curDay = NV ? NV.slice(0, 10) : "", curH = NV ? +NV.slice(11, 13) : -1;
     var order = Object.keys(days).sort().reverse().slice(0, 8);
     var best = null, bestAt = "";
     keys.forEach(function (k) { var r = h[k]; if (typeof r === "number" && (best === null || r < best)) { best = r; bestAt = k; } });
-    function fz(hh) { return !nf && hh >= 1 && hh <= 7; }
+    function fz(hh) { return !nf && hr(hh) >= 1 && hr(hh) <= 7; }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function cls(r, d, hh, skipFz) {
       var c = [];
@@ -220,20 +266,18 @@
       if (!c[c.length - 1]) c.pop();
       if (!skipFz && fz(hh)) c.push("fz");
       if (d === curDay && hh === curH) c.push("now");
-      if (bestAt && bestAt === d + " " + pad(hh)) c.push("best");
       return c.length ? ' class="' + c.join(" ") + '"' : "";
     }
     function val(r) { return r === undefined ? "" : r === null ? "–" : r; }
     function md(d) { return d.slice(5).replace("-", "/"); }
     var hh;
 
-    var legend = '<p class="dt-legend"><span><i>–</i>차트 밖</span>' + (nf ? "" : '<span><i class="fz"></i>프리징 01~07시</span>') +
-      (best !== null ? '<span><i class="best"></i>최고 순위 ' + best + "위</span>" : "") + "</p>";
+    var legend = "";
 
     var head = "<tr><th>날짜</th>";
     for (hh = 0; hh < 24; hh++) {
       var hc = (fz(hh) ? "fz " : "") + (hh === curH ? "cur" : "");
-      head += "<th" + (hc.trim() ? ' class="' + hc.trim() + '"' : "") + ">" + hh + "</th>";
+      head += "<th" + (hc.trim() ? ' class="' + hc.trim() + '"' : "") + ">" + hr(hh) + "</th>";
     }
     var rows = order.map(function (d) {
       var tr = '<tr data-day="' + d + '"><th class="dt-pick' + (d === curDay ? " today" : "") + '" title="눌러서 그래프와 비교">' + md(d) + "</th>";
@@ -252,7 +296,7 @@
         var yd = keyOf(new Date(dateOf(d + " 00").getTime() - 86400000)).slice(0, 10), y = (days[yd] || {})[hh], cmp = "";
         if (typeof r === "number" && typeof y === "number") cmp = y > r ? '<u class="up">▲' + (y - r) + "</u>" : y < r ? '<u class="dn">▼' + (r - y) + "</u>" : "<u>–</u>";
         else if (typeof r === "number" && y === null) cmp = '<u class="nw">NEW</u>';
-        cells += "<div" + cls(r, d, hh).replace('class="', 'class="hc ').replace(/^$/, ' class="hc"') + "><small>" + hh + "시</small><b>" + (v === "" ? "&nbsp;" : v) + "</b>" + (cmp || "<u>&nbsp;</u>") + "</div>";
+        cells += "<div" + cls(r, d, hh).replace('class="', 'class="hc ').replace(/^$/, ' class="hc"') + "><small>" + hr(hh) + "시</small><b>" + (v === "" ? "&nbsp;" : v) + "</b>" + (cmp || "<u>&nbsp;</u>") + "</div>";
       }
       return '<div class="hg"' + (i ? " hidden" : "") + ">" + cells + "</div>";
     }).join("");
@@ -269,38 +313,38 @@
   function onKey(e) { if (e.key === "Escape") close(); }
   function open(id, tab) {
     var s = SONGS[id]; if (!s) return;
-    var h = hourHistory(s), hh = hotHour(id), hn = hotNow(id);
+    var h0 = hourHistory(s), hh0 = hotHour(id), hn = hotNow(id);
+    SH = 0; NV = NOW;
+    var h = shiftMap(h0), hh = shiftMap(hh0);
     var hasTop = Object.keys(h).length > 0, hasHot = Object.keys(hh).length > 0 || hn != null, hasDay = Object.keys(s.daily || {}).length > 0;
     if (tab !== "top" && tab !== "hot" && tab !== "day") tab = hasTop || s.rank ? "top" : hasHot ? "hot" : hasDay ? "day" : "top";
     close();
     ov = document.createElement("div"); ov.className = "dt-ov";
     ov.innerHTML = '<div class="dt-box" role="dialog" aria-modal="true" aria-label="' + esc(s.title) + ' 상세 기록">' +
       '<button class="dt-x" type="button" aria-label="닫기">×</button>' +
-      "<h3>" + esc(s.title) + "</h3>" +
-      '<p class="dt-sub">' + esc(s.artist) + " · " + (s.rank ? "현재 " + s.rank + "위" : "현재 차트 밖") + change(s) + "</p>" +
-      '<p class="dt-lb"><i>i</i>차트 순위 변화</p>' +
+      hero(s, h0, hn) +
+      '<p class="dt-sec">차트 순위 변화</p>' +
       '<div class="dt-tabs" role="tablist" aria-label="차트 선택">' +
         '<button type="button" role="tab" data-t="top">TOP100</button>' +
         '<button type="button" role="tab" data-t="hot">HOT100</button>' +
         '<button type="button" role="tab" data-t="day">일간</button></div>' +
       '<div class="dt-pane" data-p="top">' +
-        '<div id="dtChart">' + chart(h, NOW, agoDay(1)) + "</div>" +
-        '<p class="dt-lb dt-lb2"><i>i</i>시간별 순위</p>' + table(h) +
+        '<div id="dtChart">' + chart(h, NV, agoDay(1)) + "</div>" +
+        '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(h) +
         "</div>" +
       '<div class="dt-pane" data-p="hot" hidden>' +
-        '<p class="dt-sub">' + (hn != null ? "현재 HOT100 " + hn + "위" : "현재 HOT100 밖") + "</p>" +
-        '<div id="dtChartHot">' + (Object.keys(hh).length ? chart(hh, NOW, agoDay(1), { name: "HOT100", freeze: false }) : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
-        (Object.keys(hh).length ? '<p class="dt-lb dt-lb2"><i>i</i>시간별 순위</p>' + table(hh, true) : "") +
+        '<div id="dtChartHot">' + (Object.keys(hh).length ? chart(hh, NV, agoDay(1), { name: "HOT100", freeze: false }) : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
+        (Object.keys(hh).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(hh, true) : "") +
         "</div>" +
       '<div class="dt-pane" data-p="day" hidden>' +
         (daily(s) || '<p class="dt-empty">일간 TOP 100에 오른 기록이 아직 없어요.</p>') + "</div>" +
       "</div>";
-    function agoDay(n) { return n ? keyOf(new Date(dateOf(NOW.slice(0, 10) + " 00").getTime() - n * 864e5)).slice(0, 10) : ""; }
+    function agoDay(n) { return n ? keyOf(new Date(dateOf(NV.slice(0, 10) + " 00").getTime() - n * 864e5)).slice(0, 10) : ""; }
     function setCmp(d, hot) {
-      var today = NOW.slice(0, 10);
+      var today = NV.slice(0, 10);
       if (d === today) d = agoDay(1);
-      if (hot) { ov.querySelector("#dtChartHot").innerHTML = chart(hh, NOW, d, { name: "HOT100", freeze: false }); return; }
-      ov.querySelector("#dtChart").innerHTML = chart(h, NOW, d);
+      if (hot) { ov.querySelector("#dtChartHot").innerHTML = chart(hh, NV, d, { name: "HOT100", freeze: false }); return; }
+      ov.querySelector("#dtChart").innerHTML = chart(h, NV, d);
       [].forEach.call(ov.querySelectorAll('[data-p="top"] .dt-h tr[data-day]'), function (tr) { tr.classList.toggle("sel", !!d && tr.dataset.day === d); });
     }
     function showTab(k) {
