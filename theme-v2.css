@@ -200,3 +200,28 @@ body .lv-chg.same { color: var(--dim); }
   .concerts { padding-top: 36px; padding-bottom: 24px; }
   .t-info div { padding: 2px 0; margin-bottom: 2px; }
 }
+
+@media (min-width: 601px) {
+  .dt-box .dt-h .dt-tb { border-collapse: separate; border-spacing: 2px; margin: 0 -2px; width: calc(100% + 4px); }
+  .dt-box .dt-h .dt-tb th, .dt-box .dt-h .dt-tb td { padding: 6px 0; border: 0; border-radius: 4px; font-size: 11.5px; }
+  .dt-box .dt-h .dt-tb tr:first-child th { padding: 2px 0 4px; background: none; font-size: 11px; font-weight: 500; border-radius: 0; }
+  .dt-box .dt-h .dt-tb tr:first-child th.fz { border: 0; }
+  .dt-box .dt-h .dt-tb th.dt-pick { padding: 0 6px 0 0; text-align: left; background: none; font-size: 11.5px; }
+  .dt-box .dt-h .dt-tb td:not([class]), .dt-box .dt-h .dt-tb td.now:not(.r1):not(.r2):not(.r3):not(.r4):not(.r5) { background: #1c1c20; }
+  .dt-box .dt-h .dt-tb tr > :first-child { box-shadow: none !important; border: 0 !important; }
+  .dt-box .dt-h .dt-tb td.fz { outline: 1px dashed #3a3a42; outline-offset: -1px; border: 0; }
+  .dt-box .dt-h .dt-tb tr.sel > th.dt-pick { background: none; box-shadow: none; color: var(--accent2); }
+}
+
+.dt-box .dt-tb td.k1, .hc.k1 { background: #e99a9a; color: #222; }
+.dt-box .dt-tb td.k2, .hc.k2 { background: #e3b07f; color: #222; }
+.dt-box .dt-tb td.k3, .hc.k3 { background: #a6c97a; color: #222; }
+.dt-box .dt-tb td.k4, .hc.k4 { background: #a9bde6; color: #222; }
+.dt-box .dt-tb td.k5, .hc.k5 { background: #5f86c9; color: #fff; }
+.hc.k1 b, .hc.k2 b, .hc.k3 b, .hc.k4 b, .hc.k1 small, .hc.k2 small, .hc.k3 small, .hc.k4 small { color: #222; }
+.hc.k1 u, .hc.k2 u, .hc.k3 u, .hc.k4 u { color: #555; }
+.hc.k1 u.up, .hc.k2 u.up, .hc.k3 u.up, .hc.k4 u.up { color: #b0281c; }
+.hc.k1 u.dn, .hc.k2 u.dn, .hc.k3 u.dn, .hc.k4 u.dn { color: #1f4f98; }
+.hc.k5 b { color: #fff; } .hc.k5 small, .hc.k5 u { color: #dfe8f8; }
+.dt-box .dt-tb td.fz.fz, .hc.fz.fz { background: #1d1d22; color: var(--dim); }
+.hc.fz.fz b, .hc.fz.fz small { color: var(--dim); }
