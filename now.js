@@ -97,7 +97,7 @@
 
   if (typeof VIDEOS === "undefined") return;
   var list = VIDEOS.filter(function (v) { return v.id; });
-  var STEP = 1e8, SOON = 1e7, TTL = 10 * 60 * 1000;
+  var STEP = 1e8, SOON = 5e6, TTL = 10 * 60 * 1000;
   function fmt(n) {
     if (n < 1e4) return n.toLocaleString("ko-KR");
     var eok = Math.floor(n / 1e8), man = Math.floor((n % 1e8) / 1e4), s = "";
@@ -118,7 +118,7 @@
   function spHtml() {
     if (!SP) return "";
     var left = SP.goal - SP.n, prev = SP.goal - STEP, pct = Math.max(0, Math.min(100, (SP.n - prev) / STEP * 100));
-    return '<a class="now-sec" href="streams.html"><p class="now-lb sp">스트리밍 카운트다운' + (SP.d <= 7 ? '<span class="now-hot soon">목표 임박</span>' : "") + "<em>스포티파이</em></p>" +
+    return '<a class="now-sec" href="streams.html"><p class="now-lb sp">스트리밍 카운트다운' + (SP.d <= 15 ? '<span class="now-hot soon">목표 임박</span>' : "") + "<em>스포티파이</em></p>" +
       '<div class="now-row"><span class="now-big now-goal">' + fmt(SP.goal) + "</span>" +
       '<div class="now-t"><b>' + esc(SP.t) + "</b><span>까지 <strong>" + fmt(left) + " 회</strong> 남음 · 약 " + SP.d + "일</span></div></div>" +
       '<div class="now-bar sp"><i style="width:' + pct.toFixed(1) + '%"></i></div></a>';

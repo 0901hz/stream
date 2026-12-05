@@ -4,7 +4,7 @@
   if (!box) return;
 
   var STEP = 100000000;
-  var NEAR_SOON = 10000000;   // 다음 목표까지 1000만 회 이하로 남으면 "목표 임박"
+  var NEAR_SOON = 5000000;   // 다음 목표까지 500만 회 이하로 남으면 "목표 임박"
   var TTL = 10 * 60 * 1000;
   var list = VIDEOS.filter(function (v) { return v.id; });
 
