@@ -9,7 +9,9 @@ const MAIN = ["kr", "us", "jp", "gb"];
 const CC = "kr us jp gb ag ai al ao ar am at au az bb bh by be bz bj bm bt bo ba bw br vg bn bg bf kh cm ca cv ky td cl cn co cd cg cr ci hr cy cz dk dm do ec eg sv ee sz fj fi fr ga gm ge de gh gr gd gt gw gy hn hk hu is in id iq ie il it jm jo kz ke xk kw kg la lv lb lr ly lt lu mo mg mw my mv ml mt mr mu mx fm md mn me ms ma mz mm na np nl nz ni ne ng mk no om pa pg py pe ph pl pt qa ro ru rw kn lc vc sa sn rs sc sl sg sk si sb za es lk sr se ch tw tj tz th to tt tn tr tm tc ug ua ae uy uz vu ve vn ye zm zw".split(" ");   // 애플 뮤직 서비스 나라
 const JK = /jung\s?kook|정국/i;
 
-const kst = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+// 애플 차트는 한국 시간 오후 5시쯤 바뀌어서, 오후 5시 전에는 전날 차트로 봐요
+const kst = new Date(Date.now() + 9 * 36e5 - 17 * 36e5).toISOString().slice(0, 10);
+const at = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 let db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { songs: {} };
 if (db.source !== "apple-playlist-2") db = { songs: {} };   // 예전(kworb) 기록은 기준이 달라서 새로 시작
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -89,11 +91,13 @@ Object.assign(lists, GENRES);
 // 2) 플레이리스트마다 1~100위 읽기
 const today = {};
 let ok = 0;
+const sig = {};   // 실행마다 비교할 값: 주요 차트 1~5위
 for (const [code, url] of Object.entries(lists)) {
   const html = await page(url);
   const list = html ? tracks(html).slice(0, code in GENRES ? 200 : 100) : [];
   if (MAIN.includes(code) || code === "global" || code in GENRES || !list.length) console.log(`apple ${code}: ${list.length}곡` + (list.length ? ` · 1위 ${list[0].artistName} - ${list[0].name}` : html ? ` (페이지 ${html.length}자, 곡 못 찾음)` : ""));
   if (list.length) ok++;
+  if (["global", "kr", "us", "jp"].includes(code)) sig[code] = list.slice(0, 5).map((x) => x.name).join(" / ");
   list.forEach((x, i) => {
     if (!JK.test(`${x.artistName} ${x.name}`)) return;
     const k = key(x.name);
@@ -121,6 +125,13 @@ for (const [k, t] of Object.entries(today)) {
   s.today = { date: kst, no1, entry: ccs.length, main: Object.fromEntries(MAIN.filter((c) => r[c]).map((c) => [c, r[c]])) };
 }
 for (const [k, s] of Object.entries(db.songs)) if (!today[k] && s.today && s.today.date !== kst) s.today = null;
+// 실행 기록: 이전 실행과 1~5위가 같은지 비교해서, 하루 중 언제 바뀌는지 확인해요
+db.runs = db.runs || [];
+const prev = db.runs[db.runs.length - 1];
+const changed = prev ? Object.keys(sig).filter((c) => prev.sig && prev.sig[c] !== sig[c]) : [];
+db.runs.push({ at, day: kst, sig, changed, jk: Object.fromEntries(Object.entries(today).map(([k, t]) => [k, t.ranks.kr || null])) });
+db.runs = db.runs.slice(-40);
+console.log(`apple 이전 실행(${prev ? prev.at : "없음"})과 비교: ${!prev ? "첫 기록" : changed.length ? "바뀜 → " + changed.join(", ") : "그대로"}`);
 db.date = kst;
 db.source = "apple-playlist-2";
 fs.mkdirSync("data", { recursive: true });
