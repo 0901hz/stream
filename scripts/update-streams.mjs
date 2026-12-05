@@ -41,15 +41,19 @@ for (const [id, name] of Object.entries(ARTISTS)) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const UA = { headers: { "User-Agent": "my-archive-bot (personal fan site, once a day)" } };
   const day = (t) => { const m = String(t).match(/(\d{4})\/(\d{2})\/(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
+  const prevChart = db[id]?.chart ?? {};
+  const chart = {};   // 스포티파이 일간 차트 진입 기록: 첫 진입 날짜·순위·스트림 수, 최고 순위·스트림 수, 진입 일수
+  const ps = (t) => { const m = String(t).match(/(\d+)\s*\(([\d,]+)\)/); return m ? { rank: +m[1], streams: num(m[2]) } : null; };
   try {
     const r0 = await fetch(`https://kworb.net/spotify/artist/${id}.html`, UA);
-    const charted = new Set();
+    const charted = new Map();
     if (r0.ok) {
       const $a = cheerio.load(await r0.text());
-      $a('a[href*="/track/"]').each((_, el) => charted.add($a(el).attr("href").split("/track/")[1].replace(".html", "")));
+      $a('a[href*="/track/"]').each((_, el) => { const t = $a(el).attr("href").split("/track/")[1].replace(".html", ""); if (!charted.has(t)) charted.set(t, $a(el).text().trim()); });
     }
-    for (const tid of charted) {
-      if (!songs[tid] || VER.test(songs[tid].title)) continue;
+    for (const [tid, tname] of charted) {
+      const title = songs[tid]?.title || tname;
+      if (!title || VER.test(title)) continue;
       await sleep(1000);
       const r = await fetch(`https://kworb.net/spotify/track/${tid}.html`, UA);
       if (!r.ok) continue;
@@ -66,6 +70,23 @@ for (const [id, name] of Object.entries(ARTISTS)) {
           else if (!isNaN(day(first)) && dates.length < 2) dates.push(day(first));
         });
         if (!peakRow) return;
+        const isDaily = !(dates.length === 2 && Math.abs(dates[1] - dates[0]) >= 6 * 864e5);
+        if (isDaily) {
+          const c = {};
+          for (const code of PEAK) {
+            const i = head.indexOf(code); if (i < 0) continue;
+            let first = null, days = 0;
+            rows.slice(1).each((_, tr) => {
+              const cells = $t(tr).find("td"), d = cells.first().text().trim();
+              if (isNaN(day(d))) return;
+              const v = ps($t(cells[i]).text());
+              if (v) { days++; first = { date: d.replace(/\//g, "-"), ...v }; }   // 표가 최신 날짜부터라 마지막 값이 첫 진입
+            });
+            const pk = ps(peakRow[i]);
+            if (first && pk) c[code] = { first, peak: pk, days };
+          }
+          if (Object.keys(c).length) chart[tid] = { title, ...c };
+        }
         const kind = dates.length === 2 && Math.abs(dates[1] - dates[0]) >= 6 * 864e5 ? "weekly" : "daily";
         const pk = {};
         for (const code of PEAK) {
@@ -75,7 +96,7 @@ for (const [id, name] of Object.entries(ARTISTS)) {
         }
         if (Object.keys(pk).length) peaks[kind] = pk;
       });
-      if (Object.keys(peaks).length) songs[tid].peaks = peaks;
+      if (songs[tid] && Object.keys(peaks).length) songs[tid].peaks = peaks;
     }
   } catch (e) { console.error("최고 순위 못 읽음", e.message); }
 
@@ -87,7 +108,8 @@ for (const [id, name] of Object.entries(ARTISTS)) {
     if (p?.billion) s.billion = p.billion;
     else if (p && p.streams < 1e9 && s.streams >= 1e9) s.billion = date;
   }
-  db[id] = { name, date, songs };
+  for (const [tid, c] of Object.entries(prevChart)) if (!chart[tid]) chart[tid] = c;   // 이번에 못 읽은 곡은 이전 기록 유지
+  db[id] = { name, date, songs, chart };
 }
 
 fs.mkdirSync("data", { recursive: true });
