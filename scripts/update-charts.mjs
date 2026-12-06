@@ -108,8 +108,9 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
     out.miss = old.miss || {};
     if (name === "genie") {   // 빈 칸 채우기 때 잘못 들어간 지니 값(일간 순위) 고치기
       out.hours = out.hours.filter((x) => x !== "2026-12-03 18"); Object.values(out.history).forEach((h) => { delete h["2026-12-03 18"]; });
-      // 12/5 1~4시: 지니는 1~6시에 순위가 멈춰 있어서 같은 날 5시 순위와 같아요
-      Object.values(out.history).forEach((h) => { if (h["2026-12-05 05"] != null) ["01", "02", "03", "04"].forEach((x) => { h["2026-12-05 " + x] = h["2026-12-05 05"]; }); });
+      // 12/5 1~4시: 지니 새벽 점검으로 스트리밍이 멈춰서 봇이 못 가져온 시간이에요. 채워 넣었던 값을 지우고 비워 둬요
+      const GAP = ["01", "02", "03", "04"].map((x) => "2026-12-05 " + x);
+      out.hours = out.hours.filter((x) => !GAP.includes(x)); Object.values(out.history).forEach((h) => { GAP.forEach((x) => { delete h[x]; }); });
     }
     if (name === "bugs" && !BACK.length) {   // 지난 시간을 주는 곳은 벅스뿐이에요
       const gaps = [];
