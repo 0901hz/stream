@@ -103,6 +103,23 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
       } catch (e) { console.log(name, hk + "시 실패:", e.message); }
       await wait(1500);
     }
+    // 빠진 시간 자동 채우기 (지니·벅스): 최근 24시간 중 비어 있는 시간을 한 번에 최대 2개씩 가져와요
+    if (name !== "flo" && !BACK.length) {
+      const gaps = [];
+      for (let i = 24; i >= 1; i--) {
+        const d = new Date(NOW.replace(" ", "T") + ":00:00Z"); d.setUTCHours(d.getUTCHours() - i);
+        const hk = d.toISOString().slice(0, 13).replace("T", " ");
+        if (hk >= DAILY_FROM && !out.hours.includes(hk)) gaps.push(hk);
+      }
+      for (const hk of gaps.slice(-2)) {   // 최근 빈 시간부터
+        try {
+          const rows = await fn(hk);
+          console.log(name, hk + "시 빈 칸 채우기 줄 수:", rows.length);
+          if (rows.length >= 50) keep(hk, rows.filter(isJK));
+        } catch (e) { console.log(name, hk + "시 빈 칸 채우기 실패:", e.message); }
+        await wait(1500);
+      }
+    }
     // 일간 차트: 발매일부터 어제까지 비어 있는 날을 하루에 최대 3일씩 채워요 (한 번 저장한 날은 다시 안 가져와요)
     const yday = new Date(Date.now() + 9 * 36e5 - 36 * 36e5).toISOString().slice(0, 10);   // 다음 날 낮 12시가 지난 날만 (일간 차트가 확실히 나온 뒤)
     const need = [];
