@@ -119,6 +119,7 @@
 
   <script src="albums-data.js?v=4"></script>
   <script src="download-data.js?v=1"></script>
+  <script src="melon-links.js?v=1"></script>
   <script>
     (function () {
       var back = document.getElementById('back');
@@ -129,8 +130,8 @@
     })();
 
     (function () {
-      /* 멜론 앱 구매 링크: {ID} 두 곳(contsId, byContsId)에 곡 번호가, {PAY} 에 금액이 들어가요. 여러 곡은 쉼표로 이어요 */
-      var LINK = 'melonapp://webview?url=https://m2.melon.com/buy/contents/purchase.htm%3FcontsId%3D{ID}%26byContsId%3D{ID}%26bySclasCode%3DFG1102%26prodSclasCode%3DFG1102%26byCodecTypeCode%3DAG0113%26price%3D700%26contsType%3D3C0001%26paramsName%3DcontsId%26tab%3DBUYSONG%26menuId%3D1000000386%26paymtAmt%3D{PAY}%26prodId%3D%26retUrl%3D%26buyActUrl%3D%2Fcommerce%2Fm%2Fchannel%2Fcontents%2Fmobileapp%2Fandroidchannel_downloadProc.htm%26viewType%3D%26isNineteenContentExcept%3DN%26pocId%3DAS20%26memberKey=1';
+      /* 멜론 앱 구매 링크: melon-links.js 에서 가져와요 */
+      var LINK = typeof MELON_LINK === 'undefined' ? '' : MELON_LINK;   // 링크는 melon-links.js 에 있어요
       var MULTI = typeof DOWN_MULTI === 'undefined' ? true : DOWN_MULTI;
       var IDS = typeof DOWN_IDS === 'undefined' ? {} : DOWN_IDS;
       var grid = document.getElementById('mdGrid'), go = document.getElementById('mdGo');
@@ -143,10 +144,9 @@
       var sel = [];
       function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
       function norm(t) { return String(t || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); }
-      /* FLAC 구매 링크 (곡 번호 {ID} 두 곳) */
-      var FLAC = 'melonapp://webview?url=https%3A%2F%2Fm2.melon.com%2Fbuy%2Fcontents%2Fpurchase.htm%3FcontsId%3D{ID}%26byContsId%3D{ID}%26bySclasCode%3DFG1106%26prodSclasCode%3DFG1106%26byCodecTypeCode%3DAG0113%26price%3D1000%26contsType%3D3C0001%26paramsName%3DcontsId%26tab%3DBUYFLACSONG%26menuId%3D1000002721%26paymtAmt%3D1000%26prodId%3D%26retUrl%3D%26buyActUrl%3D%2Fcommerce%2Fm%2Fchannel%2Fcontents%2Fmobileapp%2Fandroidchannel_downloadProc.htm%26viewType%3D%26isNineteenContentExcept%3DN%26pocId%3DAS20%26memberKey%3D1';
-      /* FLAC 24bit 구매 링크 (곡 번호 {ID} 두 곳, 1,800원) */
-      var FLAC24 = 'melonapp://webview?url=https%3A%2F%2Fm2.melon.com%2Fbuy%2Fcontents%2Fpurchase.htm%3FparamsName%3DcontsId%26contsId%3D{ID}%26byContsId%3D{ID}%26bySclasCode%3DFG1108%26prodSclasCode%3DFG1108%26byCodecTypeCode%3DAG0142%26price%3D1000%26contsType%3D3C0001%26tab%3DBUYFLACSONG%26menuId%3D28010101%26paymtAmt%3D1800%26downType%3D%26prodId%3D%26retUrl%3D%26buyActUrl%3D%2Fcommerce%2Fm%2Fchannel%2Fcontents%2Fmobileapp%2Fandroidchannel_downloadProc.htm%26viewType%3D%26isNineteenContentExcept%3DN%26pocId%3DAS20%26memberKey%3D1';
+      /* FLAC 16bit · 24bit 구매 링크: melon-links.js */
+      var FLAC = typeof MELON_FLAC === 'undefined' ? '' : MELON_FLAC;
+      var FLAC24 = typeof MELON_FLAC24 === 'undefined' ? '' : MELON_FLAC24;
       var fmt = 'mp3';
       function link(ids) {
         if (fmt === 'flac') return FLAC.split('{ID}').join(ids[0]);
@@ -207,7 +207,7 @@
       function drawCards() {
         var rows = songs;
         grid.innerHTML = rows.length ? rows.map(function (s) {
-          var id = idOf(s), ok = /^\d+$/.test(id) && fmt !== 'flac24', img = imgOf(s);   // 24bit는 테스트 전이라 준비 중으로 보여요 (&& 부터 지우면 켜져요)
+          var id = idOf(s), ok = /^\d+$/.test(id), img = imgOf(s);
           var cv = '<span class="md-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')">' : '>' + esc(s.title.charAt(0))) + '</span>';
           var tag = !ok ? '<span class="md-tag">' + '준비 중' + '</span>' : '';
           var inner = '<span class="md-ck">✓</span>' + cv + tag + '<span class="md-t">' + esc(s.title) + '</span><span class="md-a">' + esc(s.album) + '</span>';
