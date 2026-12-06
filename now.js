@@ -4,13 +4,17 @@
   var cells = box.querySelectorAll(".now-box");
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
-  if (typeof NOTICE !== "undefined" && NOTICE.text) {
-    var ann = document.createElement(NOTICE.link ? "a" : "p");   // 링크가 있으면 공지 줄 전체를 누를 수 있어요
+  // 공지: NOTICE 하나 또는 [ {...}, {...} ] 처럼 여러 개 (위에서부터 순서대로 보여요)
+  var NL = typeof NOTICE === "undefined" ? [] : [].concat(NOTICE).filter(function (n) { return n && n.text; });
+  NL.slice().reverse().forEach(function (N, i) {
+    var ann = document.createElement(N.link ? "a" : "p");   // 링크가 있으면 공지 줄 전체를 누를 수 있어요
     ann.className = "now-ann";
-    if (NOTICE.link) { ann.href = NOTICE.link; if (/^https?:/.test(NOTICE.link)) { ann.target = "_blank"; ann.rel = "noopener"; } }
-    ann.innerHTML = "<b>공지</b><span>" + esc(NOTICE.text) + "</span>" + (NOTICE.link ? '<em class="more">자세히 ›</em>' : "");
+    if (i) ann.style.marginBottom = "8px";   // 공지끼리는 간격을 좁게
+    if (N.link) { ann.href = N.link; if (/^https?:/.test(N.link)) { ann.target = "_blank"; ann.rel = "noopener"; } }
+    if (N.hot) { ann.style.borderColor = "#ff5a5f"; ann.style.background = "rgba(255,90,95,.12)"; }   // hot: true 면 빨간 테두리로 강조
+    ann.innerHTML = (N.hot ? '<b style="background:#ff5a5f;color:#fff">● 중요</b>' : "<b>공지</b>") + "<span>" + esc(N.text).replace(/\n/g, "<br>") + "</span>" + (N.link ? '<em class="more">자세히 ›</em>' : "");
     box.insertBefore(ann, box.firstChild);
-  }
+  });
 
   function topRank(s) {
     var base = String(s.title || "").replace(/\s+-\s+.*$/, "");
