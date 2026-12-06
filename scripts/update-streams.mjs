@@ -1,128 +1,142 @@
-// 애플 뮤직 "오늘의 TOP 100" 나라별 플레이리스트(일간)에서 정국 곡 순위를 모아 data/apple.json에 쌓아요. 하루 한 번 실행.
-// 애플은 깃허브에서 느리고 자주 막혀서 Cloudflare Worker(BUGS_PROXY)를 거쳐 읽어요.
-import fs from "node:fs";
+import fs from "fs";
+import * as cheerio from "cheerio";
 
-const FILE = "data/apple.json";
-const PX = (process.env.BUGS_PROXY || "").replace(/\/$/, "");
-const GENRES = { "us-pop": "https://music.apple.com/us/new/top-charts/songs/?genreId=14" };   // 미국 팝 장르 Top 200
-const MAIN = ["kr", "us", "jp", "gb"];
-const CC = "kr us jp gb ag ai al ao ar am at au az bb bh by be bz bj bm bt bo ba bw br vg bn bg bf kh cm ca cv ky td cl cn co cd cg cr ci hr cy cz dk dm do ec eg sv ee sz fj fi fr ga gm ge de gh gr gd gt gw gy hn hk hu is in id iq ie il it jm jo kz ke xk kw kg la lv lb lr ly lt lu mo mg mw my mv ml mt mr mu mx fm md mn me ms ma mz mm na np nl nz ni ne ng mk no om pa pg py pe ph pl pt qa ro ru rw kn lc vc sa sn rs sc sl sg sk si sb za es lk sr se ch tw tj tz th to tt tn tr tm tc ug ua ae uy uz vu ve vn ye zm zw".split(" ");   // 애플 뮤직 서비스 나라
-const JK = /jung\s?kook|정국/i;
+const ARTISTS = {
+  "6HaGTQPmzraVmaVxvz6EUc": "Jung Kook",
+};
+const FILE = "data/streams.json";
+const num = (s) => Number(s.replace(/[^\d]/g, ""));
 
-const kst = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
-let db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { songs: {} };
-if (db.source !== "apple-playlist-2") db = { songs: {} };   // 예전(kworb) 기록은 기준이 달라서 새로 시작
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const key = (t) => t.replace(/\s*[\(\[].*$/, "").trim().toLowerCase();
-const isCC = (c) => !c.includes("-") && c !== "global";   // 1위·진입 나라 수에는 글로벌·장르 차트를 빼요
+const db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : {};
 
-async function page(url) {
-  const go = PX ? `${PX}/?u=${encodeURIComponent(url)}` : url;
-  for (let i = 0; i < 3; i++) {
-    try {
-      const r = await fetch(go, { headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "ko-KR,ko;q=0.9" }, signal: AbortSignal.timeout(30000) });
-      if (r.ok) return await r.text();
-      console.log(`apple ${r.status} ${url}`);
-    } catch (e) { console.log(`apple 실패 ${e.name} ${url}`); }
-    await sleep(2000);
-  }
-  return null;
-}
-
-// 페이지 안 데이터(serialized-server-data)에서 곡 목록을 순서대로 꺼내요
-function tracks(html) {
-  const m = html.match(/<script[^>]*id="serialized-server-data"[^>]*>([\s\S]*?)<\/script>/);
-  if (!m) return [];
-  const out = [], seen = new Set();
-  const artistOf = (o) => typeof o.artistName === "string" ? o.artistName
-    : Array.isArray(o.subtitleLinks) ? o.subtitleLinks.map((x) => x && x.title).filter(Boolean).join(", ") : null;
-  const walk = (o) => {
-    if (!o || typeof o !== "object") return;
-    const a = typeof o.title === "string" && artistOf(o);
-    if (a && (o.duration || o.trackNumber || o.artistName || (o.contentDescriptor && /song/i.test(o.contentDescriptor.kind || "")))) {
-      const cd = o.contentDescriptor || {}, ids = cd.identifiers || {};
-      const t = `${a}|${o.title}|${o.id || cd.identifier || ids.storeAdamID || ids.catalogId || ""}`;   // 같은 곡 다른 버전은 따로 세요
-      if (!seen.has(t)) { seen.add(t); out.push({ name: o.title, artistName: a }); }
-    }
-    for (const v of Object.values(o)) walk(v);
-  };
-  try { walk(JSON.parse(m[1])); } catch (e) {}
-  return out;
-}
-
-// 1) 나라별 Top 100 플레이리스트 주소 찾기
-//    나라별 Top Charts 페이지에는 "Top 100: 글로벌" 다음에 그 나라 Top 100이 나와요. 주소는 잘 안 바뀌어서 30일마다 다시 찾아요.
-const PL = /https:\/\/music\.apple\.com\/[a-z]{2}\/playlist\/([^"'\s<>]*top-100[^"'\s<>]*)\/(pl\.[0-9a-f]{32})/g;
-const GLOBAL = "pl.d25f5d1181894928af76c85c967f8f31";
-const old = db.plDate && (Date.parse(kst) - Date.parse(db.plDate)) / 864e5 < 30;
-if (!old || Object.keys(db.pl || {}).length < 40 || db.plCC !== CC.length) {
-  const found = {};
-  for (let i = 0; i < CC.length; i += 4) {
-    const part = CC.slice(i, i + 4);
-    const res = await Promise.all(part.map((cc) => page(`https://music.apple.com/${cc}/new/top-charts`)));
-    res.forEach((html, j) => {
-      if (!html) return;
-      let x; PL.lastIndex = 0;
-      while ((x = PL.exec(html))) if (x[2] !== GLOBAL && !/global/i.test(x[1])) { found[part[j]] = `https://music.apple.com/${part[j]}/playlist/${x[1]}/${x[2]}`; break; }
-    });
-    await sleep(300);
-  }
-  // 자기 나라 Top 100이 없는 나라는 다른 나라 차트가 잡힐 수 있어서, 여러 나라에 겹치는 주소는 빼요
-  const KNOWN = { "pl.606afcbb70264d2eb2b51d8dbcfa6a12": "us", "pl.c2273b7e89b44121b3093f67228918e7": "gb" }, cnt = {};
-  Object.values(found).forEach((u) => { const id = u.slice(-35); cnt[id] = (cnt[id] || 0) + 1; });
-  for (const [cc, u] of Object.entries(found)) { const id = u.slice(-35); if ((KNOWN[id] && KNOWN[id] !== cc) || (!KNOWN[id] && cnt[id] > 1)) delete found[cc]; }
-  if (Object.keys(found).length >= 40) { db.pl = found; db.plDate = kst; db.plCC = CC.length; }
-  console.log(`apple 나라별 플레이리스트 ${Object.keys(found).length}개 찾음 (새로 찾기)`);
-}
-// 주요 나라는 주소를 직접 적어 둬요 (찾기가 실패해도 빠지지 않게)
-db.pl = Object.assign({
-  kr: "https://music.apple.com/kr/playlist/top-100-korea/pl.d3d10c32fbc540b38e266367dc8cb00c",
-  us: "https://music.apple.com/us/playlist/top-100-usa/pl.606afcbb70264d2eb2b51d8dbcfa6a12",
-  jp: "https://music.apple.com/jp/playlist/top-100-japan/pl.043a2c9876114d95a4659988497567be",
-  gb: "https://music.apple.com/gb/playlist/top-100-uk/pl.c2273b7e89b44121b3093f67228918e7",
-  de: "https://music.apple.com/de/playlist/top-100-deutschland/pl.c10a2c113db14685a0b09fa5834d8e8b",
-}, db.pl || {});
-const lists = { global: `https://music.apple.com/kr/playlist/top-100-global/${GLOBAL}`, ...(db.pl || {}) };
-if (Object.keys(lists).length < 10) { console.log("apple 플레이리스트를 못 찾아서 그만해요"); process.exit(0); }
-Object.assign(lists, GENRES);
-
-// 2) 플레이리스트마다 1~100위 읽기
-const today = {};
-let ok = 0;
-for (const [code, url] of Object.entries(lists)) {
-  const html = await page(url);
-  const list = html ? tracks(html).slice(0, code in GENRES ? 200 : 100) : [];
-  if (MAIN.includes(code) || code === "global" || code in GENRES || !list.length) console.log(`apple ${code}: ${list.length}곡` + (list.length ? ` · 1위 ${list[0].artistName} - ${list[0].name}` : html ? ` (페이지 ${html.length}자, 곡 못 찾음)` : ""));
-  if (list.length) ok++;
-  list.forEach((x, i) => {
-    if (!JK.test(`${x.artistName} ${x.name}`)) return;
-    const k = key(x.name);
-    today[k] = today[k] || { title: x.name, ranks: {} };
-    today[k].ranks[code] = i + 1;
+for (const [id, name] of Object.entries(ARTISTS)) {
+  const res = await fetch(`https://kworb.net/spotify/artist/${id}_songs.html`, {
+       headers: { "User-Agent": "my-archive-bot (personal fan site, once a day)" },
   });
-  await sleep(500);
-}
-console.log(`apple ${ok}/${Object.keys(lists).length}개 읽음 · 정국 곡 ${Object.keys(today).length}개`);
-if (ok < Object.keys(lists).length / 2) { console.log("apple 너무 많이 실패해서 저장 안 함"); process.exit(0); }
+  if (!res.ok) { console.error(id, res.status); continue; }
+  const $ = cheerio.load(await res.text());
 
-// 3) 기록 쌓기
-for (const [k, t] of Object.entries(today)) {
-  const s = db.songs[k] || (db.songs[k] = { title: t.title, first: kst, peak: {}, best: null, no1Max: 0, entryMax: 0 });
-  const r = t.ranks, ccs = Object.keys(r).filter(isCC);
-  for (const cc of Object.keys(r)) if (!s.peak[cc] || r[cc] < s.peak[cc].rank) s.peak[cc] = { rank: r[cc], date: kst };
-  for (const cc of ccs) if (!s.best || r[cc] < s.best.rank) s.best = { rank: r[cc], cc, date: kst };
-  const no1 = ccs.filter((cc) => r[cc] === 1).length;
-  if (no1 > s.no1Max) { s.no1Max = no1; s.no1Date = kst; }
-  if (ccs.length > s.entryMax) { s.entryMax = ccs.length; s.entryDate = kst; }
-  s.hist = s.hist || {};
-  s.hist[kst] = r;
-  const ds = Object.keys(s.hist).sort();
-  while (ds.length > 60) delete s.hist[ds.shift()];
-  s.today = { date: kst, no1, entry: ccs.length, main: Object.fromEntries(MAIN.filter((c) => r[c]).map((c) => [c, r[c]])) };
+  const m = $.text().match(/Last updated:\s*(\d{4})\/(\d{2})\/(\d{2})/);
+  if (!m) { console.error("업데이트 날짜 못 찾음", id); continue; }
+  const date = `${m[1]}-${m[2]}-${m[3]}`;
+
+  const songs = {};
+  $("table tr").each((_, tr) => {
+    const a = $(tr).find('a[href*="open.spotify.com/track/"]').first();
+    if (!a.length) return;
+    const tds = $(tr).find("td");
+    const trackId = a.attr("href").split("/track/")[1];
+    songs[trackId] = {
+      title: a.text().trim(),
+      feature: $(tds[0]).text().trim().startsWith("*"),
+      streams: num($(tds[1]).text()),
+      daily: num($(tds[2]).text()),
+    };
+  });
+
+  if (!Object.keys(songs).length) { console.error("곡 0개", id); continue; }
+
+  const PEAK = ["Global", "KR", "US", "JP", "GB"];
+  const VER = /remix|instrumental|acapella|a cappella|sped up|slowed|\bmix\b|band ver|alternate|extended/i;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const UA = { headers: { "User-Agent": "my-archive-bot (personal fan site, once a day)" } };
+  const day = (t) => { const m = String(t).match(/(\d{4})\/(\d{2})\/(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
+  const prevChart = db[id]?.chart ?? {};
+  const chart = {};   // 스포티파이 일간 차트 진입 기록: 첫 진입 날짜·순위·스트림 수, 최고 순위·스트림 수, 진입 일수
+  const ps = (t) => { const m = String(t).match(/(\d+)\s*\(([\d,]+)\)/); return m ? { rank: +m[1], streams: num(m[2]) } : null; };
+  try {
+    const r0 = await fetch(`https://kworb.net/spotify/artist/${id}.html`, UA);
+    const charted = new Map();
+    if (r0.ok) {
+      const $a = cheerio.load(await r0.text());
+      $a('a[href*="/track/"]').each((_, el) => { const t = $a(el).attr("href").split("/track/")[1].replace(".html", ""); if (!charted.has(t)) charted.set(t, $a(el).text().trim()); });
+    }
+    for (const [tid, tname] of charted) {
+      const title = songs[tid]?.title || tname;
+      if (!title || VER.test(title)) continue;
+      await sleep(1000);
+      const r = await fetch(`https://kworb.net/spotify/track/${tid}.html`, UA);
+      if (!r.ok) continue;
+      const $t = cheerio.load(await r.text());
+      const peaks = {}, hist = {};   // hist: 날짜별 나라별 일간 순위 (표가 여러 개로 나뉘어 있어도 날짜로 합쳐요)
+      $t("table").each((_, tb) => {
+        const rows = $t(tb).find("tr");
+        const head = rows.first().find("th, td").map((_, c) => $t(c).text().trim()).get();
+        const ds = [];
+        rows.slice(1).each((_, tr) => { const f = $t(tr).find("td").first().text().trim(); if (!isNaN(day(f)) && ds.length < 2) ds.push(day(f)); });
+        if (ds.length && !(ds.length === 2 && Math.abs(ds[1] - ds[0]) >= 6 * 864e5)) {
+          rows.slice(1).each((_, tr) => {
+            const cells = $t(tr).find("td"), d = cells.first().text().trim();
+            if (isNaN(day(d))) return;
+            const k = d.replace(/\//g, "-");
+            head.forEach((code, i) => { if (!i || !code) return; const v = ps($t(cells[i]).text()); if (v) (hist[k] = hist[k] || {})[code] = v.rank; });
+          });
+        }
+        if (!head.includes("Global")) return;
+        let peakRow = null; const dates = [];
+        rows.slice(1).each((_, tr) => {
+          const first = $t(tr).find("td").first().text().trim();
+          if (first === "Peak") peakRow = $t(tr).find("td").map((_, c) => $t(c).text().trim()).get();
+          else if (!isNaN(day(first)) && dates.length < 2) dates.push(day(first));
+        });
+        if (!peakRow) return;
+        const isDaily = !(dates.length === 2 && Math.abs(dates[1] - dates[0]) >= 6 * 864e5);
+        if (isDaily) {
+          const c = {};
+          for (const code of PEAK) {
+            const i = head.indexOf(code); if (i < 0) continue;
+            let first = null, days = 0;
+            rows.slice(1).each((_, tr) => {
+              const cells = $t(tr).find("td"), d = cells.first().text().trim();
+              if (isNaN(day(d))) return;
+              const v = ps($t(cells[i]).text());
+              if (v) { days++; first = { date: d.replace(/\//g, "-"), ...v }; }   // 표가 최신 날짜부터라 마지막 값이 첫 진입
+            });
+            const pk = ps(peakRow[i]);
+            if (first && pk) c[code] = { first, peak: pk, days };
+          }
+          if (Object.keys(c).length) chart[tid] = { title, ...c };
+        }
+        const kind = dates.length === 2 && Math.abs(dates[1] - dates[0]) >= 6 * 864e5 ? "weekly" : "daily";
+        const pk = {};
+        for (const code of PEAK) {
+          const i = head.indexOf(code);
+          const n = i >= 0 ? parseInt(String(peakRow[i]).replace(/[^\d].*$/, ""), 10) : NaN;
+          if (n > 0) pk[code] = n;
+        }
+        if (Object.keys(pk).length) peaks[kind] = pk;
+      });
+      if (songs[tid] && Object.keys(peaks).length) songs[tid].peaks = peaks;
+      if (chart[tid]) { const h60 = {}; Object.keys(hist).sort().reverse().slice(0, 500).forEach((k) => { h60[k] = hist[k]; }); chart[tid].hist = h60; }
+    }
+  } catch (e) { console.error("최고 순위 못 읽음", e.message); }
+
+  const prev = db[id]?.songs ?? {};
+  for (const [tid, s] of Object.entries(songs)) {
+    s.history = { ...(prev[tid]?.history ?? {}), [date]: s.streams };
+
+    const p = prev[tid];
+    if (p?.billion) s.billion = p.billion;
+    else if (p && p.streams < 1e9 && s.streams >= 1e9) s.billion = date;
+  }
+  // kworb는 최근 날짜만 보여 줘서, 이전에 저장한 기록과 합쳐요 (첫 진입은 더 이른 날, 최고는 더 높은 순위, 일수는 쌓인 날짜 수)
+  for (const [tid, c] of Object.entries(chart)) {
+    const p = prevChart[tid]; if (!p) continue;
+    const hist = { ...(p.hist || {}), ...(c.hist || {}) }, hk = Object.keys(hist).sort().reverse().slice(0, 500);
+    c.hist = Object.fromEntries(hk.map((k) => [k, hist[k]]));
+    for (const code of Object.keys(p)) {
+      if (["title", "hist"].includes(code)) continue;
+      const o = p[code], n = c[code];
+      if (!n) { c[code] = o; continue; }
+      if (o.first && (!n.first || o.first.date < n.first.date)) n.first = o.first;
+      if (o.peak && (!n.peak || o.peak.rank < n.peak.rank)) n.peak = o.peak;
+      const cnt = hk.filter((k) => hist[k] && hist[k][code] != null).length;
+      n.days = Math.max(cnt, o.days || 0, n.days || 0);
+    }
+  }
+  for (const [tid, c] of Object.entries(prevChart)) if (!chart[tid]) chart[tid] = c;   // 이번에 못 읽은 곡은 이전 기록 유지
+  db[id] = { name, date, songs, chart };
 }
-for (const [k, s] of Object.entries(db.songs)) if (!today[k] && s.today && s.today.date !== kst) s.today = null;
-db.date = kst;
-db.source = "apple-playlist-2";
+
 fs.mkdirSync("data", { recursive: true });
-fs.writeFileSync(FILE, JSON.stringify(db));
-for (const t of Object.values(today)) console.log(" ", t.title, JSON.stringify(t.ranks));
+fs.writeFileSync(FILE, JSON.stringify(db, null, 1));
