@@ -10,6 +10,8 @@
 var YT_API_KEY = "AIzaSyCV66dpgMaf9AGQElfOFV56bqdfQnzTb-U";
 
 var VIDEOS = [
+  { id: "VkpkUWj_hgQ", title: "Love is Blind (Visual Artwork)", date: "2026.12.05" },
+  { id: "12s3TIigzeI", title: "Love is Blind (Feat. Jung Kook of BTS)", date: "2026.12.03" },
   { id: "QU9c0053UAU", title: "Seven (feat. Latto)", date: "2023.07.14" },
   { id: "IwzkfMmNMpM", title: "Dreamers", date: "2022.11.22" },
   { id: "UNo0TG9LwwI", title: "Standing Next to You", date: "2023.11.03" },
