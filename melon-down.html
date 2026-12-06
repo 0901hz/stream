@@ -24,9 +24,11 @@
     .mc-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding-left: 10px;
       font-size: 17px; border-left: 3px solid var(--accent); }
     .mc-title span { font-size: 16px; }
-    .mc-steps { display: grid; gap: 6px; list-style: none; margin: 18px 0 0; padding: 0; font-size: 13px; color: #cfd3dd; }
-    .mc-steps li { display: flex; align-items: center; gap: 8px; }
-    .mc-steps b { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; font-size: 11px; border-radius: 50%; background: #2a2a30; }
+    .mc-steps { list-style: none; margin: 0 0 12px; padding: 2px 14px; background: var(--surface); border-radius: 10px; }
+    .mc-steps li { display: flex; align-items: center; gap: 10px; padding: 11px 0; font-size: 13px; border-bottom: 1px solid var(--line); }
+    .mc-steps li:last-child { border-bottom: 0; }
+    .mc-steps b { flex: none; width: 20px; height: 20px; line-height: 20px; text-align: center; font-size: 11px;
+      font-weight: 500; color: var(--accent2); background: var(--line); border-radius: 50%; }
     .mc-info { margin: 14px 0 0; padding: 12px 14px; font-size: 12px; line-height: 1.7; color: #8a8a92; background: var(--surface); border-radius: 12px; }
     .mc-info a { color: #cfd3dd; text-decoration: underline; white-space: nowrap; }
     .mc-btn { display: block; width: 100%; padding: 11px; font: inherit; font-size: 14px; font-weight: 700;
@@ -97,6 +99,11 @@
       <h1 class="mc-title">멜론 곡 다운로드<span>⬇️</span></h1>
       <div class="mc-dev" aria-label="되는 기기"><span class="ok">✓ 안드로이드</span><span>✕ 아이폰</span><span>✕ PC</span><button type="button" class="mc-copy" id="mcCopy">🔗 링크 복사</button></div>
       <div class="mc-toast" id="mcToast" role="status" aria-live="polite"></div>
+      <ol class="mc-steps" id="mdSteps">
+        <li><b>1</b>받을 곡을 눌러 골라요 (여러 곡 가능)</li>
+        <li><b>2</b>아래 버튼을 누르고 결제해요</li>
+        <li><b>3</b>다운로드까지 끝낸 뒤 받은 파일은 지워요</li>
+      </ol>
       <div class="md-fmt" id="mdFmt" role="group" aria-label="받는 방식">
         <button type="button" data-f="mp3" aria-pressed="true">개별곡 다운</button>
         <button type="button" data-f="flac" aria-pressed="false">FLAC 16bit</button>
@@ -106,11 +113,6 @@
       <div class="md-dots" id="mdDots" aria-hidden="true"></div>
 
       <a id="mdGo" class="mc-btn off" href="#">곡을 골라 주세요</a>
-      <ol class="mc-steps" id="mdSteps">
-        <li><b>1</b>받을 곡을 눌러 골라요 (여러 곡 가능)</li>
-        <li><b>2</b>아래 버튼을 누르고 결제해요</li>
-        <li><b>3</b>다운로드까지 끝낸 뒤 받은 파일은 지워요</li>
-      </ol>
       <div class="mc-info">개별곡 다운과 FLAC 다운은 각각 아이디당 1회씩 반영돼요<br>앱이 안 열리면 <a href="https://play.google.com/store/apps/details?id=com.iloen.melon" target="_blank" rel="noopener">앱 설치</a> · <a href="melon-cash.html">캐시 충전</a> · 아이폰·PC는 <a href="guide.html#melon-down">다운 가이드</a></div>
 
       <a class="mc-sub" id="back" href="guide.html">← 돌아가기</a>
