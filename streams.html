@@ -51,6 +51,7 @@
 
     <div class="gt" id="stTabs" role="group" aria-label="차트 종류">
       <a href="#melon" data-id="melon" style="--c:#1fa24f"><i></i><b>실시간</b><span>멜론 · 지니 · 벅스 · 플로</span></a>
+      <a href="#daily" data-id="daily" style="--c:#d98a2b"><i></i><b>일간</b><span>국내 · 해외</span></a>
       <a href="#spotify" data-id="spotify" style="--c:#0f9d8a"><i></i><b>스트리밍</b><span>스포티파이 누적</span></a>
     </div>
 
@@ -64,6 +65,10 @@
         </div>
       </div>
       <ol class="st-list" id="stream-list"><li class="st-empty">불러오는 중...</li></ol>
+    </section>
+
+    <section id="stDaily" class="st-pane" hidden>
+      <div id="dlBox"><p class="lv-empty">불러오는 중...</p></div>
     </section>
 
     <section id="stMelon" class="st-pane">
@@ -88,17 +93,19 @@
 
   <script>
     window.stDates = window.stDates || {};
-    var SUB = { spotify: "스포티파이 곡별 누적 스트리밍과 일간 증가량이에요. 원곡만 모았어요.", melon: "멜론 차트에 오른 발매곡과 참여곡이에요. 곡을 누르면 순위 기록을 볼 수 있어요." };
+    var SUB = { spotify: "스포티파이 곡별 누적 스트리밍과 일간 증가량이에요. 원곡만 모았어요.", daily: "멜론 · 지니 · 벅스 일간 순위와 애플 뮤직 · 스포티파이 나라별 일간 순위예요.",
+        melon: "멜론 차트에 오른 발매곡과 참여곡이에요. 곡을 누르면 순위 기록을 볼 수 있어요." };
     window.stRender = function () {
-      var id = location.hash.replace("#", "") === "spotify" ? "spotify" : "melon";
+      var h = location.hash.replace("#", ""), id = h === "spotify" || h === "daily" ? h : "melon";
       document.getElementById("stSpotify").hidden = id !== "spotify";
       document.getElementById("stMelon").hidden = id !== "melon";
+      document.getElementById("stDaily").hidden = id !== "daily";
       document.getElementById("stSub").textContent = SUB[id];
       document.getElementById("stDate").textContent = window.stDates[id] || "";
       document.querySelectorAll("#stTabs a").forEach(function (a) {
         if (a.dataset.id === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
       });
-      document.title = (id === "melon" ? "멜론" : "스포티파이") + " 차트 - 정국 음원정보팀";
+      document.title = ({ melon: "실시간", daily: "일간", spotify: "스포티파이" })[id] + " 차트 - 정국 음원정보팀";
     };
     window.addEventListener("hashchange", function () { window.stRender(); window.scrollTo(0, 0); });
     window.stRender();
@@ -107,6 +114,8 @@
   <script src="melon-fill-data.js?v=3"></script>
   <script src="records-live.js?v=36"></script>
   <script src="melon-all.js?v=9"></script>
+  <script src="albums-data.js?v=4"></script>
+  <script src="daily.js?v=1"></script>
 
   <script type="module">
     const ID = "6HaGTQPmzraVmaVxvz6EUc";
@@ -174,6 +183,11 @@
         ["곡 상세", "곡을 누르면 시간별 · 일간 순위를 볼 수 있어요. 기록은 수집을 시작한 날부터 쌓여요."],
         ["표시", "–는 그 차트에 오르지 않았다는 뜻이에요."]
       ],
+      daily: [
+        ["국내", "멜론 · 지니 · 벅스 일간 차트예요. 다음 날 오후에 갱신돼요. 최근 5일까지 보여요."],
+        ["해외", "애플 뮤직은 하루 4번, 스포티파이는 하루 한 번 확인해요. ▲▼는 전날과 비교한 값이에요."],
+        ["표시", "–는 그날 차트에 오르지 않았다는 뜻이에요."]
+      ],
       spotify: [
         ["갱신", "하루 한 번 자동으로 갱신돼요."],
         ["곡 기준", "원곡만 모았어요. 리믹스 · 인스트루멘털 같은 버전은 빼요."],
@@ -182,7 +196,7 @@
     };
     var ov = document.getElementById("ciOv"), body = document.getElementById("ciBody"), btn = document.getElementById("ciBtn");
     function open() {
-      var id = location.hash.replace("#", "") === "spotify" ? "spotify" : "melon";
+      var hh = location.hash.replace("#", ""), id = hh === "spotify" || hh === "daily" ? hh : "melon";
       body.innerHTML = INFO[id].map(function (r) { return "<h4>" + r[0] + "</h4><p>" + r[1] + "</p>"; }).join("");
       ov.hidden = false; document.body.style.overflow = "hidden"; ov.querySelector(".ci-x").focus();
     }
