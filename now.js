@@ -41,7 +41,7 @@
     return d > 0 ? '<span class="now-up">▲' + d + "</span>" : d < 0 ? '<span class="now-down">▼' + (-d) + "</span>" : '<span class="now-same">–</span>';
   }
   function best(h, now) { var v = Object.keys(h || {}).filter(function (k) { return !now || k.slice(0, 13) < now; }).map(function (k) { return h[k]; }).filter(function (x) { return typeof x === "number"; }); return v.length ? Math.min.apply(null, v) : 0; }
-  function pk(r, b) { return !b || r < b ? "PEAK" : r === b ? "RE-PEAK" : ""; }   // 이전 최고보다 높으면 PEAK, 같으면 RE-PEAK
+  function pk(r, b, p) { return !b || r < b ? "피크" : r === b && p != null && p > b ? "재피크" : ""; }   // 이전 최고보다 높으면 피크, 떨어졌다가 최고와 같아지면 재피크 (그대로 유지면 표시 안 해요)
   function lastBefore(h, now) {
     var ks = Object.keys(h || {}).filter(function (k) { return k.length === 13 && k < now; }).sort();
     return ks.length ? h[ks[ks.length - 1]] : undefined;
@@ -65,16 +65,16 @@
     var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref, flo: !fH || fH < ref };   // 그 시간을 못 가져온 차트
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
-      if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now)) };
+      if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now), lastBefore(s.history, now)) };
     });
     var hp = hc && hc.periods ? hc.periods[Object.keys(hc.periods).sort().pop()] || {} : {};
     if (!bad.hot) Object.keys(hp).forEach(function (id) {
       var r = hp[id], h = hc.history && hc.history[id];
-      add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: h ? pk(r.rank, best(h, now)) : "" };
+      add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: h ? pk(r.rank, best(h, now), lastBefore(h, now)) : "" };
     });
     [["genie", gn, gH], ["bugs", bg, bH], ["flo", fl, fH]].forEach(function (x) {
       if (!x[2] || x[2] < ref) return;
-      ((x[1] && x[1].songs) || []).forEach(function (r) { add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2])) : "" }; });
+      ((x[1] && x[1].songs) || []).forEach(function (r) { add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2]), r.prev) : "" }; });
     });
     var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs", "flo"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
       .sort(function (x, y) { return x.best - y.best; });
