@@ -101,7 +101,7 @@
   function byChart(cs) {
     return KEYS.map(function (k) {
       var ch = cs[k], ids = Object.keys(ch.ranks).sort(function (a, b) { return ch.ranks[a].rank - ch.ranks[b].rank; });
-      var h = '<h3 class="rec-h">멜론 ' + TITLE[k] + ' <span class="lv-hint">' + esc(nice(k, ch)) + '</span></h3>';
+      var h = '<h3 class="rec-h">' + (EXT[k] !== undefined ? "" : "멜론 ") + TITLE[k] + ' <span class="lv-hint">' + esc(nice(k, ch)) + '</span></h3>';
       if (!ids.length) return h + '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
       var like = k === "top";
       return h + '<div class="mc-list' + (like ? "" : " nolike") + '"><div class="mc-hd"><span class="h-rk">순위</span><span class="h-tx">곡정보</span><span class="h-al">앨범</span>' + (like ? '<span class="h-lk">좋아요</span>' : "") + '</div>' + ids.map(function (id) {
