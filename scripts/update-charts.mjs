@@ -103,20 +103,24 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
       } catch (e) { console.log(name, hk + "시 실패:", e.message); }
       await wait(1500);
     }
-    // 빠진 시간 자동 채우기 (지니·벅스): 최근 24시간 중 비어 있는 시간을 한 번에 최대 2개씩 가져와요
+    // 빠진 시간 자동 채우기 (지니·벅스): 발매 후 최근 14일 중 비어 있는 시간을 한 번에 최대 3개씩 가져와요 (같은 시간은 3번까지만 시도)
+    out.miss = old.miss || {};
     if (name !== "flo" && !BACK.length) {
       const gaps = [];
-      for (let i = 24; i >= 1; i--) {
+      for (let i = KEEP; i >= 1; i--) {
         const d = new Date(NOW.replace(" ", "T") + ":00:00Z"); d.setUTCHours(d.getUTCHours() - i);
         const hk = d.toISOString().slice(0, 13).replace("T", " ");
-        if (hk >= DAILY_FROM && !out.hours.includes(hk)) gaps.push(hk);
+        if (hk >= DAILY_FROM + " 18" && !out.hours.includes(hk) && (out.miss[hk] || 0) < 3) gaps.push(hk);
       }
-      for (const hk of gaps.slice(-2)) {   // 최근 빈 시간부터
+      if (gaps.length) console.log(name, "빈 시간", gaps.length + "개 남음");
+      for (const hk of gaps.slice(-3)) {   // 최근 빈 시간부터
+        let ok = false;
         try {
           const rows = await fn(hk);
           console.log(name, hk + "시 빈 칸 채우기 줄 수:", rows.length);
-          if (rows.length >= 50) keep(hk, rows.filter(isJK));
+          if (rows.length >= 50) { keep(hk, rows.filter(isJK)); ok = true; delete out.miss[hk]; }
         } catch (e) { console.log(name, hk + "시 빈 칸 채우기 실패:", e.message); }
+        if (!ok) out.miss[hk] = (out.miss[hk] || 0) + 1;
         await wait(1500);
       }
     }
