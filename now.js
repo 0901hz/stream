@@ -46,8 +46,8 @@
     var ks = Object.keys(h || {}).filter(function (k) { return k.length === 13 && k < now; }).sort();
     return ks.length ? h[ks[ks.length - 1]] : undefined;
   }
-  Promise.all([getJ("data/melon.json"), getJ("data/genie.json"), getJ("data/bugs.json")]).then(function (a) {
-    var db = a[0], gn = a[1], bg = a[2];
+  Promise.all([getJ("data/melon.json"), getJ("data/genie.json"), getJ("data/bugs.json"), getJ("data/flo.json")]).then(function (a) {
+    var db = a[0], gn = a[1], bg = a[2], fl = a[3];
     if (!db) throw 0;
     var now = String(db.checked || "").slice(0, 13), map = {};
     function add(title, artist) {
@@ -59,10 +59,10 @@
     function minus1(h) { var d = new Date(h.replace(" ", "T") + ":00:00Z"); d.setUTCHours(d.getUTCHours() - 1); return d.toISOString().slice(0, 13).replace("T", " "); }
     var topH = "";
     Object.keys(db.songs || {}).forEach(function (id) { Object.keys(db.songs[id].history || {}).forEach(function (k) { if (k.length === 13 && k > topH) topH = k; }); });
-    var hc = db.charts && db.charts.hot100, hotH = "", gH = hr(gn && gn.checked), bH = hr(bg && bg.checked);
+    var hc = db.charts && db.charts.hot100, hotH = "", gH = hr(gn && gn.checked), bH = hr(bg && bg.checked), fH = hr(fl && fl.checked);
     Object.keys((hc && hc.history) || {}).forEach(function (id) { Object.keys(hc.history[id] || {}).forEach(function (k) { if (k.length === 13 && k > hotH) hotH = k; }); });
-    var ref = [topH, gH, bH].sort().pop() || now;
-    var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref };   // 그 시간을 못 가져온 차트
+    var ref = [topH, gH, bH, fH].sort().pop() || now;
+    var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref, flo: !fH || fH < ref };   // 그 시간을 못 가져온 차트
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
       if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now)) };
@@ -72,18 +72,18 @@
       var r = hp[id], h = hc.history && hc.history[id];
       add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: h ? pk(r.rank, best(h, now)) : "" };
     });
-    [["genie", gn, gH], ["bugs", bg, bH]].forEach(function (x) {
+    [["genie", gn, gH], ["bugs", bg, bH], ["flo", fl, fH]].forEach(function (x) {
       if (!x[2] || x[2] < ref) return;
       ((x[1] && x[1].songs) || []).forEach(function (r) { add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2])) : "" }; });
     });
-    var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
+    var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs", "flo"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
       .sort(function (x, y) { return x.best - y.best; });
     var lb = '<p class="now-lb"><i class="' + (list.length ? "live" : "") + '"></i>차트 실시간<em>' + esc(ref.slice(11, 13)) + ":00 기준</em></p>";
     if (!list.length) {
       melonCell(lb + '<div class="now-list"><div class="now-item"><div class="now-rk"><b>-</b></div><div class="now-t"><b>지금 실시간 차트에 없어요</b><span>같이 스밍해서 다시 올려 봐요!</span></div></div></div>');
       return;
     }
-    var NAME = [["top", '<i class="nc-m"></i>TOP100'], ["hot", '<i class="nc-m"></i>HOT100'], ["genie", "지니"], ["bugs", "벅스"]];
+    var NAME = [["top", '<i class="nc-m"></i>TOP100'], ["hot", '<i class="nc-m"></i>HOT100'], ["genie", "지니"], ["bugs", "벅스"], ["flo", "플로"]];
     var show = list.slice(0, 1), more = list.length - show.length;
     melonCell(lb + show.map(function (m) {
       return '<div class="nc-song"><b class="nc-t">' + esc(m.title) + '</b><span class="nc-a">' + esc(m.artist || "") + '</span><div class="nc-grid">' +
