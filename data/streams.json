@@ -1114,40 +1114,22 @@
    "2HRgqmZQC0MC7GeNuDIXHN": {
     "title": "Seven (feat. Latto) (Explicit Ver.)",
     "Global": {
-     "first": {
-      "date": "2026-12-03",
-      "rank": 158,
-      "streams": 1284839
-     },
      "peak": {
       "rank": 1,
       "streams": 17902017
-     },
-     "days": 1
+     }
     },
     "KR": {
-     "first": {
-      "date": "2026-12-03",
-      "rank": 21,
-      "streams": 40932
-     },
      "peak": {
       "rank": 1,
       "streams": 213083
-     },
-     "days": 31
+     }
     },
     "JP": {
-     "first": {
-      "date": "2026-12-03",
-      "rank": 200,
-      "streams": 54341
-     },
      "peak": {
       "rank": 1,
       "streams": 533911
-     },
-     "days": 1
+     }
     },
     "hist": {
      "2026-12-03": {
@@ -1493,16 +1475,10 @@
    "2KslE17cAJNHTsI2MI0jb2": {
     "title": "Standing Next to You",
     "KR": {
-     "first": {
-      "date": "2026-12-03",
-      "rank": 110,
-      "streams": 16664
-     },
      "peak": {
       "rank": 3,
       "streams": 82938
-     },
-     "days": 2
+     }
     },
     "hist": {
      "2026-12-03": {
@@ -1608,16 +1584,10 @@
    "5Odq8ohlgIbQKMZivbWkEo": {
     "title": "Left and Right (Feat. Jung Kook of BTS)",
     "KR": {
-     "first": {
-      "date": "2024-12-08",
-      "rank": 189,
-      "streams": 6900
-     },
      "peak": {
       "rank": 1,
       "streams": 49493
-     },
-     "days": 17
+     }
     },
     "hist": {
      "2025-10-03": {
@@ -1718,16 +1688,10 @@
    "01qFKNWq73UfEslI0GvumE": {
     "title": "3D (feat. Jack Harlow)",
     "KR": {
-     "first": {
-      "date": "2026-12-03",
-      "rank": 167,
-      "streams": 14210
-     },
      "peak": {
       "rank": 2,
       "streams": 115429
-     },
-     "days": 1
+     }
     },
     "hist": {
      "2026-12-03": {
@@ -1840,16 +1804,10 @@
    "1RDvyOk4WtPCtoqciJwVn8": {
     "title": "Dreamers [Music from the FIFA World Cup Qatar 2022 Official Soundtrack]",
     "KR": {
-     "first": {
-      "date": "2025-02-19",
-      "rank": 195,
-      "streams": 7010
-     },
      "peak": {
       "rank": 1,
       "streams": 39611
-     },
-     "days": 30
+     }
     },
     "hist": {
      "2025-07-28": {
@@ -1950,16 +1908,10 @@
    "2nRMW95dnOILirpjbksLTs": {
     "title": "Never Let Go",
     "KR": {
-     "first": {
-      "date": "2025-01-02",
-      "rank": 175,
-      "streams": 6736
-     },
      "peak": {
       "rank": 9,
       "streams": 47696
-     },
-     "days": 10
+     }
     },
     "hist": {
      "2025-06-05": {
@@ -2061,16 +2013,10 @@
    "7CAdT0HdiQNlt1C7xk2hep": {
     "title": "Stay Alive (Prod. SUGA of BTS)",
     "KR": {
-     "first": {
-      "date": "2023-11-03",
-      "rank": 144,
-      "streams": 4961
-     },
      "peak": {
       "rank": 1,
       "streams": 22611
-     },
-     "days": 31
+     }
     },
     "hist": {
      "2023-11-03": {
@@ -2173,16 +2119,10 @@
    "0rKWJnmo6Q0ovoPOLoLm0t": {
     "title": "TOO MUCH",
     "KR": {
-     "first": {
-      "date": "2024-01-08",
-      "rank": 193,
-      "streams": 3800
-     },
      "peak": {
       "rank": 3,
       "streams": 64204
-     },
-     "days": 20
+     }
     },
     "hist": {
      "2025-08-31": {
@@ -2289,16 +2229,10 @@
    "2gkVEnpahpE3bQuvGuCpAV": {
     "title": "Yes or No",
     "KR": {
-     "first": {
-      "date": "2025-02-17",
-      "rank": 199,
-      "streams": 6857
-     },
      "peak": {
       "rank": 7,
       "streams": 54400
-     },
-     "days": 12
+     }
     },
     "hist": {
      "2026-04-24": {
@@ -2399,16 +2333,10 @@
    "0eFMbKCRw8KByXyWBw8WO7": {
     "title": "Still With You",
     "KR": {
-     "first": {
-      "date": "2026-10-24",
-      "rank": 176,
-      "streams": 13303
-     },
      "peak": {
       "rank": 8,
       "streams": 32214
-     },
-     "days": 31
+     }
     },
     "hist": {
      "2026-10-24": {
@@ -2509,16 +2437,10 @@
    "5ONOlTiqymhzwcFjqcIT6E": {
     "title": "Hate You",
     "KR": {
-     "first": {
-      "date": "2024-11-12",
-      "rank": 167,
-      "streams": 6782
-     },
      "peak": {
       "rank": 8,
       "streams": 52905
-     },
-     "days": 31
+     }
     },
     "hist": {
      "2024-11-12": {
@@ -2619,16 +2541,10 @@
    "0k0GtcnyQLMiXrdEDbLXmJ": {
     "title": "Please Don't Change (feat. DJ Snake)",
     "KR": {
-     "first": {
-      "date": "2024-11-12",
-      "rank": 198,
-      "streams": 6296
-     },
      "peak": {
       "rank": 9,
       "streams": 49965
-     },
-     "days": 24
+     }
     },
     "hist": {
      "2025-06-02": {
@@ -2729,16 +2645,10 @@
    "5KfJvZ0PZzRdwFRaTUDAA7": {
     "title": "Somebody",
     "KR": {
-     "first": {
-      "date": "2024-11-12",
-      "rank": 197,
-      "streams": 6330
-     },
      "peak": {
       "rank": 11,
       "streams": 47983
-     },
-     "days": 31
+     }
     },
     "hist": {
      "2024-11-12": {
@@ -2839,16 +2749,10 @@
    "06Qo2fYR2KS1F7bL338iVT": {
     "title": "Closer to You (feat. Major Lazer)",
     "KR": {
-     "first": {
-      "date": "2024-10-08",
-      "rank": 189,
-      "streams": 4633
-     },
      "peak": {
       "rank": 10,
       "streams": 48805
-     },
-     "days": 31
+     }
     },
     "hist": {
      "2024-10-08": {
@@ -2949,16 +2853,10 @@
    "3bNNvJA7hsGw0wSpGkfOBm": {
     "title": "Too Sad to Dance",
     "KR": {
-     "first": {
-      "date": "2024-11-18",
-      "rank": 189,
-      "streams": 6445
-     },
      "peak": {
       "rank": 10,
       "streams": 48137
-     },
-     "days": 31
+     }
     },
     "hist": {
      "2024-11-18": {
@@ -3059,16 +2957,10 @@
    "7AbqgE05nFl9qY4FRUiq2p": {
     "title": "Shot Glass of Tears",
     "KR": {
-     "first": {
-      "date": "2024-11-05",
-      "rank": 187,
-      "streams": 6665
-     },
      "peak": {
       "rank": 13,
       "streams": 46271
-     },
-     "days": 31
+     }
     },
     "hist": {
      "2024-11-05": {
@@ -3169,16 +3061,10 @@
    "0pNFrM5L0te1EXGxveeYiR": {
     "title": "My You",
     "KR": {
-     "first": {
-      "date": "2023-10-29",
-      "rank": 195,
-      "streams": 4033
-     },
      "peak": {
       "rank": 16,
       "streams": 21384
-     },
-     "days": 29
+     }
     },
     "hist": {
      "2024-05-22": {
@@ -3387,16 +3273,10 @@
    "3ajU531gR5fW71wqsw4tFX": {
     "title": "i wonder... (with Jung Kook of BTS)",
     "KR": {
-     "first": {
-      "date": "2024-06-10",
-      "rank": 166,
-      "streams": 5071
-     },
      "peak": {
       "rank": 21,
       "streams": 17326
-     },
-     "days": 30
+     }
     },
     "hist": {
      "2024-10-08": {
