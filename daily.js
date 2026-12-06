@@ -39,7 +39,7 @@
   function bc(r) { return r <= 1 ? "#f5e84a" : r <= 3 ? "#f2b840" : r <= 10 ? "#e9cfa0" : r <= 20 ? "#e99a9a" : r <= 30 ? "#e3b07f" : r <= 40 ? "#a6c97a" : r <= 50 ? "#a9bde6" : "#5f86c9"; }
   function cell(r) { return r == null ? "<td>–</td>" : '<td style="background:' + bc(r) + ";color:" + (r > 50 ? "#fff" : "#16161a") + '">' + r + "</td>"; }
   var dn = null; try { dn = new Intl.DisplayNames(["ko"], { type: "region" }); } catch (e) {}
-  function nm(cc) { if (cc === "global") return "글로벌"; try { return dn ? dn.of(cc.toUpperCase()) : cc.toUpperCase(); } catch (e) { return cc.toUpperCase(); } }
+  function nm(cc) { if (src === "city") { var L = ((J.apple || {}).city || {}).list || {}; return (L[cc] && L[cc].name) || "도시"; } if (cc === "global") return "글로벌"; try { return dn ? dn.of(cc.toUpperCase()) : cc.toUpperCase(); } catch (e) { return cc.toUpperCase(); } }
   function md(d) { var p = String(d).split("-"); return +p[1] + "/" + +p[2]; }
 
   // 표지: 앨범 페이지 데이터 → 멜론·지니·벅스 표지 순으로 찾아요
@@ -90,8 +90,8 @@
   }
   function overseas() {
     var list;
-    if (src === "apple") {
-      var ap = (J.apple || {}).songs || {};
+    if (src === "apple" || src === "city") {
+      var ap = src === "city" ? ((J.apple || {}).city || {}).songs || {} : (J.apple || {}).songs || {};
       list = songsFrom(Object.keys(ap).map(function (k) { return { title: ap[k].title, hist: ap[k].hist }; }));
     } else {
       var sp = [];
@@ -103,16 +103,17 @@
     }
     var last = list.reduce(function (m, s) { return s.date > m ? s.date : m; }, "");
     list = list.filter(function (s) { return s.date === last; }).sort(function (a, b) { return b.rows.length - a.rows.length || a.rows[0].r - b.rows[0].r; });
-    var h = '<h3 class="dl-h">해외 일간</h3><p class="dl-sub">' + (last ? last.replace(/-/g, ".") + " 일간 차트 기준 · 진입한 나라가 많은 곡부터" : "나라별 일간 차트") + "</p>" +
-      '<div class="dl-src" id="dlSrc"><button type="button" data-s="apple" aria-pressed="' + (src === "apple") + '" style="--c:#fa2d55"><i></i>애플 뮤직</button><button type="button" data-s="spotify" aria-pressed="' + (src === "spotify") + '" style="--c:#1db954"><i></i>스포티파이</button></div>';
+    var CT = src === "city";
+    var h = '<h3 class="dl-h">해외 일간</h3><p class="dl-sub">' + (last ? last.replace(/-/g, ".") + (CT ? " 도시별 Top 25 기준 · 진입한 도시가 많은 곡부터" : " 일간 차트 기준 · 진입한 나라가 많은 곡부터") : "나라별 일간 차트") + "</p>" +
+      '<div class="dl-src" id="dlSrc"><button type="button" data-s="apple" aria-pressed="' + (src === "apple") + '" style="--c:#fa2d55"><i></i>애플 뮤직</button><button type="button" data-s="spotify" aria-pressed="' + (src === "spotify") + '" style="--c:#1db954"><i></i>스포티파이</button><button type="button" data-s="city" aria-pressed="' + CT + '" style="--c:#fa2d55"><i></i>애플 도시</button></div>';
     if (!list.length) return h + '<p class="dl-empty">아직 기록이 없어요.</p>';
     return h + '<div class="dl-grid">' + list.map(function (s, i) {
       var b = s.rows[0], img = cov(s.title);
       return '<div class="dl-card' + (i === 0 ? " open" : "") + '"><button type="button" class="dl-hd"><span class="dl-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : "") + '></span>' +
-        '<span class="dl-tt"><b>' + esc(s.title) + '</b></span><span class="dl-n"><b>' + s.rows.length + '</b><small>개국</small><em>최고 ' + b.r + "위 · " + esc(nm(b.cc)) + '</em></span><span class="dl-ar">▼</span></button>' +
+        '<span class="dl-tt"><b>' + esc(s.title) + '</b></span><span class="dl-n"><b>' + s.rows.length + '</b><small>' + (CT ? "개 도시" : "개국") + '</small><em>최고 ' + b.r + "위 · " + esc(nm(b.cc)) + '</em></span><span class="dl-ar">▼</span></button>' +
         '<div class="dl-list">' + s.rows.map(function (r) {
           var ch = r.ch === "" ? "" : r.ch === "new" ? '<span class="dl-nw">NEW</span>' : r.ch > 0 ? '<span class="dl-up">▲' + r.ch + "</span>" : r.ch < 0 ? '<span class="dl-dn">▼' + -r.ch + "</span>" : '<span class="dl-sm">유지</span>';
-          return '<div class="dl-row' + (r.r === 1 ? " top" : "") + '"><span class="cc">' + (r.cc === "global" ? "GL" : r.cc.toUpperCase()) + '</span><span class="nm">' + esc(nm(r.cc)) + '</span><span class="rk">' + r.r + '위</span><span class="ch">' + ch + "</span></div>";
+          return '<div class="dl-row' + (r.r === 1 ? " top" : "") + '"><span class="cc">' + (CT ? "" : r.cc === "global" ? "GL" : r.cc.toUpperCase()) + '</span><span class="nm">' + esc(nm(r.cc)) + '</span><span class="rk">' + r.r + '위</span><span class="ch">' + ch + "</span></div>";
         }).join("") + "</div></div>";
     }).join("") + "</div>";
   }
