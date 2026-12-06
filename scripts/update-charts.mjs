@@ -106,9 +106,11 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
     }
     // 빠진 시간 자동 채우기 (지니·벅스): 발매 후 최근 14일 중 비어 있는 시간을 한 번에 최대 3개씩 가져와요 (같은 시간은 3번까지만 시도)
     out.miss = old.miss || {};
-    if (name === "genie") ["2026-12-03 18", "2026-12-05 01", "2026-12-05 02", "2026-12-05 03", "2026-12-05 04"].forEach((hk) => {   // 빈 칸 채우기 때 잘못 들어간 지니 값(일간 순위) 지우기
-      out.hours = out.hours.filter((x) => x !== hk); Object.values(out.history).forEach((h) => { delete h[hk]; });
-    });
+    if (name === "genie") {   // 빈 칸 채우기 때 잘못 들어간 지니 값(일간 순위) 고치기
+      out.hours = out.hours.filter((x) => x !== "2026-12-03 18"); Object.values(out.history).forEach((h) => { delete h["2026-12-03 18"]; });
+      // 12/5 1~4시: 지니는 1~6시에 순위가 멈춰 있어서 같은 날 5시 순위와 같아요
+      Object.values(out.history).forEach((h) => { if (h["2026-12-05 05"] != null) ["01", "02", "03", "04"].forEach((x) => { h["2026-12-05 " + x] = h["2026-12-05 05"]; }); });
+    }
     if (name === "bugs" && !BACK.length) {   // 지난 시간을 주는 곳은 벅스뿐이에요
       const gaps = [];
       for (let i = KEEP; i >= 1; i--) {
