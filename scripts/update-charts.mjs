@@ -68,6 +68,17 @@ async function bugs(hr, day) {
   return rows;
 }
 
+// FLO 차트(1시간마다 갱신): 공개 데이터라 순서가 곧 순위예요
+async function flo(hr, day) {
+  if (hr || day) return [];   // 지난 시간·일간은 없어요
+  const j = JSON.parse(await get("https://api.music-flo.com/display/v1/browser/chart/1/track/list?size=100", "https://www.music-flo.com/"));
+  return ((j.data && j.data.trackList) || []).map((t, i) => ({
+    id: String(t.id || ""), rank: i + 1, title: t.name || "",
+    artist: (t.artistList || []).map((a) => a.name).join(", ") || (t.representationArtist || {}).name || "",
+    album: (t.album || {}).title || "", img: (((t.album || {}).imgList || [])[0] || {}).url || "",
+  }));
+}
+
 // 지난 시간 채우기: Actions 실행 때 "지난 시간" 칸에 19 또는 18,19 처럼 적으면 오늘 그 시간 순위를 가져와요
 const NOW = kst().slice(0, 13);
 const BACK = (process.env.BACKFILL || "").split(",").map((x) => x.trim()).filter(Boolean)
@@ -76,7 +87,7 @@ const KEEP = 14 * 24;
 const DAILY_FROM = "2026-12-03";   // 일간 기록을 채우기 시작할 날 (발매일)
 function prevHour(hk) { const d = new Date(hk.replace(" ", "T") + ":00:00Z"); d.setUTCHours(d.getUTCHours() - 1); return d.toISOString().slice(0, 13).replace("T", " "); }
 
-for (const [name, fn] of [["genie", genie], ["bugs", bugs]]) {
+for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
   const FILE = `data/${name}.json`;
   const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { songs: [] };
   const out = { checked: old.checked || "", songs: old.songs || [], hours: old.hours || [], history: old.history || {}, daily: old.daily || {} };
@@ -99,7 +110,7 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs]]) {
       const k = d.toISOString().slice(0, 10);
       if (!out.daily[k]) need.push(k);
     }
-    for (const day of need.slice(0, 3)) {
+    for (const day of name === "flo" ? [] : need.slice(0, 3)) {
       try {
         const rows = await fn(null, day);
         console.log(name, day, "일간 줄 수:", rows.length);
