@@ -77,10 +77,18 @@ if (!old || Object.keys(db.pl || {}).length < 40 || db.plCC !== CC.length) {
   console.log(`apple 나라별 플레이리스트 ${Object.keys(found).length}개 찾음 (새로 찾기)`);
 }
 // 1-2) 애플의 "각 나라 Top 100" 목록 페이지를 통째로 읽어서, 위에서 못 찾은 나라를 채워요 (30일마다 + 처음 한 번)
-if (!old || db.plList !== 2) {
-  const html = await page("https://music.apple.com/us/new/top-charts/daily-global-top-charts?l=en");
+if (!old || db.plList !== 3) {
+  // 페이지가 한 번에 49개까지만 줘서, 언어가 다른 여러 나라 페이지를 읽어요 (언어마다 가나다·ABC 정렬이 달라 다른 나라가 보여요)
+  const SRC = ["us?l=en", "kr", "jp", "tw", "hk", "ua?l=uk", "gr?l=el", "il?l=he", "th", "ae?l=ar", "fr?l=fr", "de?l=de", "es?l=es", "br?l=pt-BR", "se?l=sv", "pl?l=pl", "tr?l=tr", "vn?l=vi", "id?l=id", "nl?l=nl"];
+  const pages = [];
+  for (let i = 0; i < SRC.length; i += 4) {
+    const part = SRC.slice(i, i + 4);
+    (await Promise.all(part.map((x) => { const [sf, q] = x.split("?"); return page(`https://music.apple.com/${sf}/new/top-charts/daily-global-top-charts${q ? "?" + q : ""}`); }))).forEach((h) => { if (h) pages.push(h); });
+    await sleep(300);
+  }
+  const html = pages.join("\n");
   if (html) {
-    const LANGS = ["en", "de", "fr", "es", "pt", "it", "nl", "sv", "da", "nb", "fi", "pl", "cs", "sk", "hu", "ro", "bg", "el", "tr", "ru", "uk", "hr", "sl", "et", "lv", "lt"];
+    const LANGS = ["en", "de", "fr", "es", "pt", "it", "nl", "sv", "da", "nb", "fi", "pl", "cs", "sk", "hu", "ro", "bg", "el", "tr", "ru", "uk", "hr", "sl", "et", "lv", "lt", "ko", "ja", "zh-Hant", "zh-Hant-HK", "zh", "he", "th", "ar", "vi", "id"];
     const slug = (t) => String(t).toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
     const plain = (t) => slug(t).normalize("NFD").replace(/\p{M}/gu, "");
     const NAME = { usa: "us", uk: "gb", korea: "kr", "south-korea": "kr", uae: "ae", "united-arab-emirates": "ae", turkey: "tr", "hong-kong": "hk", macau: "mo", macao: "mo",
@@ -97,12 +105,13 @@ if (!old || db.plList !== 2) {
       let nm = decodeURIComponent(x[1]).replace(/^.*?top-100-?/i, "");
       const cc = NAME[slug(nm)] || NAME[plain(nm)];
       if (!cc) { miss.push(nm); continue; }
-      if (!(db.pl || {})[cc]) { (db.pl ||= {})[cc] = `https://music.apple.com/${cc}/playlist/${x[1]}/${x[2]}`; add.push(cc); }
+      if (!(db.pl || {})[cc]) { (db.pl ||= {})[cc] = `https://music.apple.com/${["ru", "cn", "tw"].includes(cc) ? "us" : cc}/playlist/${x[1]}/${x[2]}`; add.push(cc); }   // 러시아·중국·대만은 웹 페이지가 안 열려서 미국 주소로 읽어요
     }
-    db.plList = 2;
+    db.plList = 3;
     console.log(`apple 목록 페이지에서 ${seen.size}개 봄 · 새로 더한 나라 ${add.length}개: ${add.join(" ")}` + (miss.length ? ` · 이름 못 맞춘 것: ${miss.join(", ")}` : ""));
   } else console.log("apple 목록 페이지를 못 읽었어요");
 }
+for (const cc of ["ru", "cn", "tw"]) if (db.pl && db.pl[cc]) db.pl[cc] = db.pl[cc].replace(`music.apple.com/${cc}/`, "music.apple.com/us/");
 // 주요 나라는 주소를 직접 적어 둬요 (찾기가 실패해도 빠지지 않게)
 db.pl = Object.assign({
   kr: "https://music.apple.com/kr/playlist/top-100-korea/pl.d3d10c32fbc540b38e266367dc8cb00c",
