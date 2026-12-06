@@ -168,6 +168,70 @@ const changed = prev ? Object.keys(sig).filter((c) => prev.sig && prev.sig[c] !=
 db.runs.push({ at, day: kst, sig, changed, jk: Object.fromEntries(Object.entries(today).map(([k, t]) => [k, t.ranks.kr || null])) });
 db.runs = db.runs.slice(-40);
 console.log(`apple 이전 실행(${prev ? prev.at : "없음"})과 비교: ${!prev ? "첫 기록" : changed.length ? "바뀜 → " + changed.join(", ") : "그대로"}`);
+// 4) 도시별 Top 25 (애플 City Charts, 100여 개 도시). 나라 차트와 따로 db.city 에 쌓아요.
+//    목록 페이지가 한 번에 49개쯤만 주고 나라마다 자기 도시를 먼저 보여 줘서, 여러 나라·언어 페이지를 읽어 모아요 (30일마다 + 처음 한 번)
+try {
+  const C = db.city || (db.city = { list: {}, songs: {} });
+  const cOld = C.date && (Date.parse(kst) - Date.parse(C.date)) / 864e5 < 30;
+  if (!cOld || Object.keys(C.list).length < 80) {
+    const SRC = [...CC.filter((c) => !["ru", "cn", "tw"].includes(c)), "us?l=es", "ca?l=fr", "ch?l=de", "be?l=nl", "in?l=hi"];
+    const CPL = /\/playlist\/([^"'\s<>\/?]+)\/(pl\.[0-9a-f]{32})/g, got = {};
+    for (let i = 0; i < SRC.length; i += 4) {
+      const part = SRC.slice(i, i + 4);
+      (await Promise.all(part.map((x) => { const [sf, q] = x.split("?"); return page(`https://music.apple.com/${sf}/new/top-charts/city-charts${q ? "?" + q : ""}`); }))).forEach((h) => {
+        if (!h) return; let x; CPL.lastIndex = 0;
+        while ((x = CPL.exec(h))) { let sl = x[1]; try { sl = decodeURIComponent(sl); } catch (e) {} if (/25/.test(sl)) got[x[2]] = got[x[2]] || sl; }
+      });
+      await sleep(300);
+    }
+    for (const id of Object.keys(got)) if (!C.list[id]) C.list[id] = { name: "" };
+    if (Object.keys(got).length >= 80) C.date = kst;
+    console.log(`apple 도시 차트 ${Object.keys(got).length}개 찾음 (저장된 도시 ${Object.keys(C.list).length}개)`);
+  }
+  // 도시마다 1~25위 읽기. 한국 스토어 주소로 열어서 도시 이름을 한국어로 받아요
+  const cToday = {}; let cOk = 0, cSig = "";
+  const ids = Object.keys(C.list);
+  for (let i = 0; i < ids.length; i += 3) {
+    const part = ids.slice(i, i + 3);
+    const res = await Promise.all(part.map((id) => page(`https://music.apple.com/kr/playlist/top-25/${id}`)));
+    res.forEach((html, j) => {
+      const id = part[j];
+      if (!html) return;
+      const t = (html.match(/<meta[^>]*property="og:title"[^>]*content="([^"]*)"/) || html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+      const nm = t.replace(/&amp;/g, "&").replace(/^[\s\u200e]*/, "").replace(/^.*?TOP\s*25\s*[:：]\s*/i, "").split(/\s+[-–|]\s+/)[0].trim();   // "오늘의 TOP 25: 도쿄 - 플레이리스트 - Apple Music" → 도쿄
+      if (nm) C.list[id].name = nm;
+      const list = tracks(html).slice(0, 25);
+      if (!list.length) return;
+      cOk++;
+      if (/서울|seoul/i.test(nm)) cSig = list.slice(0, 5).map((x) => x.name).join(" / ");
+      list.forEach((x, r) => {
+        if (!JK.test(`${x.artistName} ${x.name}`)) return;
+        const k = key(x.name);
+        (cToday[k] ||= { title: x.name, ranks: {} }).ranks[id] = r + 1;
+      });
+    });
+    await sleep(400);
+  }
+  console.log(`apple 도시 ${cOk}/${ids.length}개 읽음 · 정국 곡 ${Object.keys(cToday).length}개` + (cSig ? ` · 서울 1~5위 ${cSig}` : ""));
+  if (cOk >= ids.length / 2) {
+    for (const [k, t] of Object.entries(cToday)) {
+      const s = C.songs[k] || (C.songs[k] = { title: t.title, first: kst, peak: {}, best: null, no1Max: 0, entryMax: 0 });
+      const r = t.ranks, cs = Object.keys(r);
+      for (const id of cs) if (!s.peak[id] || r[id] < s.peak[id].rank) s.peak[id] = { rank: r[id], date: kst };
+      for (const id of cs) if (!s.best || r[id] < s.best.rank) s.best = { rank: r[id], city: id, date: kst };
+      const no1 = cs.filter((id) => r[id] === 1).length;
+      if (no1 > s.no1Max) { s.no1Max = no1; s.no1Date = kst; }
+      if (cs.length > s.entryMax) { s.entryMax = cs.length; s.entryDate = kst; }
+      s.hist = s.hist || {}; s.hist[kst] = r;
+      const ds = Object.keys(s.hist).sort(); while (ds.length > 60) delete s.hist[ds.shift()];
+      s.today = { date: kst, no1, entry: cs.length };
+      console.log("  도시", t.title, cs.map((id) => `${C.list[id].name || id} ${r[id]}`).join(", "));
+    }
+    for (const [k, s] of Object.entries(C.songs)) if (!cToday[k] && s.today && s.today.date !== kst) s.today = null;
+    C.day = kst;
+    if (db.runs.length) db.runs[db.runs.length - 1].seoul = cSig;   // 서울 1~5위도 남겨서 도시 차트가 언제 바뀌는지 봐요
+  } else console.log("apple 도시 차트를 너무 많이 못 읽어서 저장 안 함");
+} catch (e) { console.log("apple 도시 차트 오류", e && e.message); }
 db.date = kst;
 db.source = "apple-playlist-2";
 fs.mkdirSync("data", { recursive: true });
