@@ -111,7 +111,7 @@
       return '<div class="dl-card' + (i === 0 ? " open" : "") + '"><button type="button" class="dl-hd"><span class="dl-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : "") + '></span>' +
         '<span class="dl-tt"><b>' + esc(s.title) + '</b></span><span class="dl-n"><b>' + s.rows.length + '</b><small>개국</small><em>최고 ' + b.r + "위 · " + esc(nm(b.cc)) + '</em></span><span class="dl-ar">▼</span></button>' +
         '<div class="dl-list">' + s.rows.map(function (r) {
-          var ch = r.ch === "" ? "" : r.ch === "new" ? '<span class="dl-nw">NEW</span>' : r.ch > 0 ? '<span class="dl-up">▲' + r.ch + "</span>" : r.ch < 0 ? '<span class="dl-dn">▼' + -r.ch + "</span>" : '<span class="dl-sm">–</span>';
+          var ch = r.ch === "" ? "" : r.ch === "new" ? '<span class="dl-nw">NEW</span>' : r.ch > 0 ? '<span class="dl-up">▲' + r.ch + "</span>" : r.ch < 0 ? '<span class="dl-dn">▼' + -r.ch + "</span>" : '<span class="dl-sm">유지</span>';
           return '<div class="dl-row' + (r.r === 1 ? " top" : "") + '"><span class="cc">' + (r.cc === "global" ? "GL" : r.cc.toUpperCase()) + '</span><span class="nm">' + esc(nm(r.cc)) + '</span><span class="rk">' + r.r + '위</span><span class="ch">' + ch + "</span></div>";
         }).join("") + "</div></div>";
     }).join("") + "</div>";

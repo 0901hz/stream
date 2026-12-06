@@ -122,7 +122,7 @@
     var d = prev - s.rank;
     if (d > 0) return '<span class="lv-chg up" title="직전 기록 대비">▲' + d + "</span>";
     if (d < 0) return '<span class="lv-chg down" title="직전 기록 대비">▼' + (-d) + "</span>";
-    return '<span class="lv-chg same" title="직전 기록 대비">–</span>';
+    return '<span class="lv-chg same" title="직전 기록 대비">유지</span>';
   }
 
   function lab(d) {

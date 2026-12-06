@@ -44,7 +44,7 @@
 
   var TAB = { top: "top", hot100: "hot", genie: "genie", bugs: "bugs", flo: "flo", day: "day" };
   function cell(k, r, chg) {
-    return '<div class="ma-c' + (r ? " on" : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + TITLE[k] + '</small>' +
+    return '<div class="ma-c' + (r ? " on" : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + (k === "top" ? "멜론 TOP" : k === "hot100" ? "멜론 HOT" : TITLE[k]) + '</small>' +
       (r ? '<b>' + r.rank + '<i>위</i>' + (chg || "") + '</b>' : '<b class="no">-</b>') + '</div>';
   }
 
@@ -95,7 +95,7 @@
     if (p === undefined || p === "") return "";
     if (p === null) return '<span class="mc-chg new">NEW</span>';
     var d2 = p - rank;
-    return d2 > 0 ? '<span class="mc-chg up">▲' + d2 + '</span>' : d2 < 0 ? '<span class="mc-chg down">▼' + (-d2) + '</span>' : '<span class="mc-chg same">–</span>';
+    return d2 > 0 ? '<span class="mc-chg up">▲' + d2 + '</span>' : d2 < 0 ? '<span class="mc-chg down">▼' + (-d2) + '</span>' : '<span class="mc-chg same">유지</span>';
   }
 
   function byChart(cs) {

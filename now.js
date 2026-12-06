@@ -30,7 +30,7 @@
     var p = h[keys[keys.length - 1]];
     if (p === null) return '<span class="now-new">NEW</span>';
     var d = p - s.rank;
-    return d > 0 ? '<span class="now-up">▲' + d + "</span>" : d < 0 ? '<span class="now-down">▼' + (-d) + "</span>" : '<span class="now-same">–</span>';
+    return d > 0 ? '<span class="now-up">▲' + d + "</span>" : d < 0 ? '<span class="now-down">▼' + (-d) + "</span>" : '<span class="now-same">유지</span>';
   }
   function melonCell(html) {
     var a = document.createElement("a");
@@ -43,7 +43,7 @@
     if (p === undefined) return "";
     if (p === null) return '<span class="now-new">NEW</span>';
     var d = p - r;
-    return d > 0 ? '<span class="now-up">▲' + d + "</span>" : d < 0 ? '<span class="now-down">▼' + (-d) + "</span>" : '<span class="now-same">–</span>';
+    return d > 0 ? '<span class="now-up">▲' + d + "</span>" : d < 0 ? '<span class="now-down">▼' + (-d) + "</span>" : '<span class="now-same">유지</span>';
   }
   function best(h, now) { var v = Object.keys(h || {}).filter(function (k) { return !now || k.slice(0, 13) < now; }).map(function (k) { return h[k]; }).filter(function (x) { return typeof x === "number"; }); return v.length ? Math.min.apply(null, v) : 0; }
   function pk(r, b, p) { return !b || r < b ? "피크" : r === b && p != null && p > b ? "재피크" : ""; }   // 이전 최고보다 높으면 피크, 떨어졌다가 최고와 같아지면 재피크 (그대로 유지면 표시 안 해요)
@@ -88,7 +88,7 @@
       melonCell(lb + '<div class="now-list"><div class="now-item"><div class="now-rk"><b>-</b></div><div class="now-t"><b>지금 실시간 차트에 없어요</b><span>같이 스밍해서 다시 올려 봐요!</span></div></div></div>');
       return;
     }
-    var NAME = [["top", '<i class="nc-m"></i>TOP100'], ["hot", '<i class="nc-m"></i>HOT100'], ["genie", "지니"], ["bugs", "벅스"], ["flo", "플로"]];
+    var NAME = [["top", '멜론 TOP'], ["hot", '멜론 HOT'], ["genie", "지니"], ["bugs", "벅스"], ["flo", "플로"]];
     var show = list.slice(0, 1), more = list.length - show.length;
     melonCell(lb + show.map(function (m) {
       return '<div class="nc-song"><b class="nc-t">' + esc(m.title) + '</b><span class="nc-a">' + esc(m.artist || "") + '</span><div class="nc-grid">' +
