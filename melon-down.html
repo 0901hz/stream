@@ -98,7 +98,6 @@
       <div class="md-fmt" id="mdFmt" role="group" aria-label="받는 방식">
         <button type="button" data-f="mp3" aria-pressed="true">개별곡 다운</button>
         <button type="button" data-f="flac" aria-pressed="false">FLAC 16bit</button>
-        <button type="button" data-f="flac24" aria-pressed="false">FLAC 24bit</button>
       </div>
       <div class="md-grid" id="mdGrid"></div>
       <div class="md-dots" id="mdDots" aria-hidden="true"></div>
@@ -134,7 +133,7 @@
       var grid = document.getElementById('mdGrid'), go = document.getElementById('mdGo');
       var android = /Android/i.test(navigator.userAgent);
       if (!MULTI) {
-        document.getElementById('mdSteps').children[0].innerHTML = '<b>1</b>개별곡 · FLAC 16bit · FLAC 24bit 중에 골라요';
+        document.getElementById('mdSteps').children[0].innerHTML = '<b>1</b>개별곡 다운 또는 FLAC 16bit를 골라요';
         document.getElementById('mdSteps').children[1].innerHTML = '<b>2</b>받을 곡을 누르고 결제해요';
         go.style.display = 'none';
       }
@@ -143,12 +142,9 @@
       function norm(t) { return String(t || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); }
       /* FLAC 구매 링크 (곡 번호 {ID} 두 곳) */
       var FLAC = 'melonapp://webview?url=https%3A%2F%2Fm2.melon.com%2Fbuy%2Fcontents%2Fpurchase.htm%3FcontsId%3D{ID}%26byContsId%3D{ID}%26bySclasCode%3DFG1106%26prodSclasCode%3DFG1106%26byCodecTypeCode%3DAG0113%26price%3D1000%26contsType%3D3C0001%26paramsName%3DcontsId%26tab%3DBUYFLACSONG%26menuId%3D1000002721%26paymtAmt%3D1000%26prodId%3D%26retUrl%3D%26buyActUrl%3D%2Fcommerce%2Fm%2Fchannel%2Fcontents%2Fmobileapp%2Fandroidchannel_downloadProc.htm%26viewType%3D%26isNineteenContentExcept%3DN%26pocId%3DAS20%26memberKey%3D1';
-      /* FLAC 24bit 구매 링크 (곡 번호 {ID} 두 곳, 1,800원) */
-      var FLAC24 = 'melonapp://webview?url=https%3A%2F%2Fm2.melon.com%2Fbuy%2Fcontents%2Fpurchase.htm%3FparamsName%3DcontsId%26contsId%3D{ID}%26byContsId%3D{ID}%26bySclasCode%3DFG1108%26prodSclasCode%3DFG1108%26byCodecTypeCode%3DAG0142%26price%3D1000%26contsType%3D3C0001%26tab%3DBUYFLACSONG%26menuId%3D28010101%26paymtAmt%3D1800%26downType%3D%26prodId%3D%26retUrl%3D%26buyActUrl%3D%2Fcommerce%2Fm%2Fchannel%2Fcontents%2Fmobileapp%2Fandroidchannel_downloadProc.htm%26viewType%3D%26isNineteenContentExcept%3DN%26pocId%3DAS20%26memberKey%3D1';
       var fmt = 'mp3';
       function link(ids) {
         if (fmt === 'flac') return FLAC.split('{ID}').join(ids[0]);
-        if (fmt === 'flac24') return FLAC24.split('{ID}').join(ids[0]);
         return LINK.split('{ID}').join(ids.join(',')).split('{PAY}').join(String(700 * ids.length));
       }
       document.getElementById('mdFmt').addEventListener('click', function (e) {
@@ -205,7 +201,7 @@
       function drawCards() {
         var rows = songs;
         grid.innerHTML = rows.length ? rows.map(function (s) {
-          var id = idOf(s), ok = /^\d+$/.test(id) && fmt !== 'flac24', img = imgOf(s);   // 24bit는 테스트 전이라 준비 중으로 보여요 (&& 부터 지우면 켜져요)
+          var id = idOf(s), ok = /^\d+$/.test(id), img = imgOf(s);
           var cv = '<span class="md-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')">' : '>' + esc(s.title.charAt(0))) + '</span>';
           var tag = !ok ? '<span class="md-tag">' + '준비 중' + '</span>' : '';
           var inner = '<span class="md-ck">✓</span>' + cv + tag + '<span class="md-t">' + esc(s.title) + '</span><span class="md-a">' + esc(s.album) + '</span>';

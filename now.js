@@ -6,6 +6,7 @@
 
   // 공지: NOTICE 하나 또는 [ {...}, {...} ] 처럼 여러 개 (위에서부터 순서대로 보여요)
   var NL = typeof NOTICE === "undefined" ? [] : [].concat(NOTICE).filter(function (n) { return n && n.text; });
+  NL = NL.filter(function (n) { return n.hot; }).concat(NL.filter(function (n) { return !n.hot; }));   // 중요(hot) 공지는 항상 맨 위로
   NL.slice().reverse().forEach(function (N, i) {
     var ann = document.createElement(N.link ? "a" : "p");   // 링크가 있으면 공지 줄 전체를 누를 수 있어요
     ann.className = "now-ann";
