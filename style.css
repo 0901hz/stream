@@ -20,7 +20,7 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
-  font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
   line-height: 1.6;
   background:
     radial-gradient(900px 420px at 12% -8%, #1a2a42 0%, transparent 60%),
@@ -919,7 +919,7 @@ section:nth-of-type(3) .sec-head h2::after { content: "CONCERTS"; }
 .stamp .txt {
   fill: var(--sc);
   stroke: none;
-  font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
   font-weight: 700;
 }
 
@@ -1039,7 +1039,7 @@ section:nth-of-type(3) .sec-head h2::after { content: "CONCERTS"; }
 .stm .txt {
   fill: var(--sc);
   stroke: none;
-  font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
   font-weight: 700;
 }
 .stm svg { display: block; width: 100%; height: auto; aspect-ratio: 1; overflow: visible; }
@@ -1349,7 +1349,7 @@ nav a { font-size: 16px; }
 @media (max-width: 600px) { #recSubs { gap: 16px; } #recSubs a b { font-size: 14px; } }
 
 .rh-seal { width: 74px; height: 74px; right: -28px; bottom: -24px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
-.rh-seal .cn, .rh-seal .cs { font-family: "Pretendard", "Helvetica Neue", Arial, sans-serif; }
+.rh-seal .cn, .rh-seal .cs { font-family: "Pretendard Variable", "Pretendard", "Helvetica Neue", Arial, sans-serif; }
 .rh-seal { width: 56px; height: 56px; right: -20px; bottom: -16px; }
 
 .stamp svg { max-width: 124px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
