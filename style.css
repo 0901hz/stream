@@ -1452,6 +1452,10 @@ a.now-ann { color: inherit; text-decoration: none; }
 a.now-ann:hover { border-color: #4a4a52; }
 .now-ann .more { margin-left: auto; flex: none; font-size: 12px; font-style: normal; color: var(--accent2); }
 @media (max-width: 760px) { .now-ann .more { display: none; } a.now-ann::after { content: "›"; margin-left: auto; padding-left: 6px; flex: none; font-size: 18px; color: var(--accent2); } }
-.nc-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.nc-grid > .nc { grid-column: span 2; }
-.nc-grid > .nc:nth-child(-n+2) { grid-column: span 3; }
+.nc-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.nc-grid > .nc { padding: 8px 6px 7px; }
+.nc-grid .nc small { font-size: 10px; gap: 3px; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; }
+.nc-grid .nc-m { width: 5px; height: 5px; }
+.nc-grid .nc b { font-size: 15px; }
+.nc-grid .nc > span { flex-wrap: wrap; gap: 3px; row-gap: 3px; font-size: 11px; }
+.nc-grid .nc-pk { padding: 1px 4px 0; font-size: 7.5px; }
