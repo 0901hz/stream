@@ -76,6 +76,33 @@ if (!old || Object.keys(db.pl || {}).length < 40 || db.plCC !== CC.length) {
   if (Object.keys(found).length >= 40) { db.pl = found; db.plDate = kst; db.plCC = CC.length; }
   console.log(`apple 나라별 플레이리스트 ${Object.keys(found).length}개 찾음 (새로 찾기)`);
 }
+// 1-2) 애플의 "각 나라 Top 100" 목록 페이지를 통째로 읽어서, 위에서 못 찾은 나라를 채워요 (30일마다 + 처음 한 번)
+if (!old || db.plList !== 2) {
+  const html = await page("https://music.apple.com/us/new/top-charts/daily-global-top-charts?l=en");
+  if (html) {
+    const LANGS = ["en", "de", "fr", "es", "pt", "it", "nl", "sv", "da", "nb", "fi", "pl", "cs", "sk", "hu", "ro", "bg", "el", "tr", "ru", "uk", "hr", "sl", "et", "lv", "lt"];
+    const slug = (t) => String(t).toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+    const plain = (t) => slug(t).normalize("NFD").replace(/\p{M}/gu, "");
+    const NAME = { usa: "us", uk: "gb", korea: "kr", "south-korea": "kr", uae: "ae", "united-arab-emirates": "ae", turkey: "tr", "hong-kong": "hk", macau: "mo", macao: "mo",
+      taiwan: "tw", china: "cn", russia: "ru", vietnam: "vn", laos: "la", "ivory-coast": "ci", "bosnia-and-herzegovina": "ba", "st-kitts-and-nevis": "kn", "st-lucia": "lc",
+      "st-vincent-and-the-grenadines": "vc", "turks-and-caicos": "tc", "turks-and-caicos-islands": "tc", "antigua-and-barbuda": "ag", "british-virgin-islands": "vg", micronesia: "fm",
+      "cape-verde": "cv", "republic-of-the-congo": "cg", "democratic-republic-of-the-congo": "cd", gambia: "gm", bahamas: "bs", "trinidad-and-tobago": "tt" };
+    const ALL = "ae ag ai am ao ar at au az ba bb be bf bg bh bj bm bn bo br bs bt bw by bz ca cd cg ch ci cl cm co cr cv cy cz de dk dm do dz ec ee eg es fi fj fm fr ga gb gd ge gh gm gr gt gw gy hk hn hr hu id ie il in iq is it jm jo jp ke kg kh kn kr kw ky kz la lb lc lk lr lt lu lv ly ma md me mg mk ml mm mn mo mr ms mt mu mv mw mx my mz na ne ng ni nl no np nr nz om pa pe pg ph pk pl pt pw py qa ro rs rw sa sb sc se sg si sk sl sn sr sv sz tc td th tj tm tn to tr tt tz ua ug us uy uz vc ve vg vn vu xk ye za zm zw".split(" ");
+    for (const lg of LANGS) { let dn; try { dn = new Intl.DisplayNames([lg], { type: "region" }); } catch (e) { continue; }
+      for (const cc of ALL) { try { const n = dn.of(cc.toUpperCase()); if (n) { NAME[slug(n)] ??= cc; NAME[plain(n)] ??= cc; } } catch (e) {} } }
+    let x, add = [], miss = []; PL.lastIndex = 0;
+    const seen = new Set();
+    while ((x = PL.exec(html))) {
+      if (x[2] === GLOBAL || seen.has(x[2])) continue; seen.add(x[2]);
+      let nm = decodeURIComponent(x[1]).replace(/^.*?top-100-?/i, "");
+      const cc = NAME[slug(nm)] || NAME[plain(nm)];
+      if (!cc) { miss.push(nm); continue; }
+      if (!(db.pl || {})[cc]) { (db.pl ||= {})[cc] = `https://music.apple.com/${cc}/playlist/${x[1]}/${x[2]}`; add.push(cc); }
+    }
+    db.plList = 2;
+    console.log(`apple 목록 페이지에서 ${seen.size}개 봄 · 새로 더한 나라 ${add.length}개: ${add.join(" ")}` + (miss.length ? ` · 이름 못 맞춘 것: ${miss.join(", ")}` : ""));
+  } else console.log("apple 목록 페이지를 못 읽었어요");
+}
 // 주요 나라는 주소를 직접 적어 둬요 (찾기가 실패해도 빠지지 않게)
 db.pl = Object.assign({
   kr: "https://music.apple.com/kr/playlist/top-100-korea/pl.d3d10c32fbc540b38e266367dc8cb00c",
