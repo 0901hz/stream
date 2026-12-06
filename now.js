@@ -127,7 +127,7 @@
     return '<a class="now-sec" href="streams.html"><p class="now-lb sp">스트리밍 카운트다운' + (SP.d <= 15 ? '<span class="now-hot soon">목표 임박</span>' : "") + "<em>스포티파이</em></p>" +
       '<div class="now-row"><span class="now-big now-goal">' + fmt(SP.goal) + "</span>" +
       '<div class="now-t"><b>' + esc(SP.t) + "</b><span>까지 <strong>" + fmt(left) + " 회</strong> 남음 · 약 " + SP.d + "일</span></div></div>" +
-      '<div class="now-bar sp"><i style="width:' + pct.toFixed(1) + '%"></i></div></a>';
+      '<div class="now-bar sp' + (pct >= 90 ? ' hot' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div></a>';
   }
   var LAST = { stats: null, live: false, failed: false };
   function mvCell(stats, live, failed) {
@@ -148,7 +148,7 @@
       el.innerHTML = '<a class="now-sec" href="videos.html"><p class="now-lb mv">MV 카운트다운' + badge + "<em>유튜브</em></p>" +
         '<div class="now-row"><span class="now-big now-goal">' + fmt(r.goal) + "</span>" +
         '<div class="now-t"><b>' + esc(r.v.title) + "</b><span>까지 <strong>" + fmt(left) + " 회</strong> 남음</span></div></div>" +
-        '<div class="now-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div></a>' + spHtml();
+        '<div class="now-bar' + (pct >= 90 ? ' hot' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div></a>' + spHtml();
     }
     var cur = box.querySelectorAll(".now-box")[1];
     if (cur) cur.replaceWith(el);

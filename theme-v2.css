@@ -18,7 +18,8 @@ body .lv-chg.same { color: var(--dim); }
 
 .now-hot { color: var(--gold-ink); background: var(--gold); font-weight: 800; }
 .now-hot.soon { color: var(--gold); background: var(--gold-soft); border: 1px solid var(--gold-line); }
-.now-bar i { background: var(--gold); }
+.now-bar i, .now-bar.sp i { background: #b8b8c0; }
+.now-bar.hot i, .now-bar.sp.hot i { background: var(--gold); }
 .now-new { color: var(--gold); }
 
 .v-badge { color: var(--gold-ink); background: var(--gold); }
