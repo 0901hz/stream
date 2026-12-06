@@ -135,6 +135,13 @@ for (const [id, name] of Object.entries(ARTISTS)) {
     }
   }
   for (const [tid, c] of Object.entries(prevChart)) if (!chart[tid]) chart[tid] = c;   // 이번에 못 읽은 곡은 이전 기록 유지
+  // 봇이 기록을 시작하기 전부터 있던 곡은 kworb에 옛날 날짜가 없어서 첫 진입·진입 일수를 알 수 없어요 → 최고 순위만 남겨요
+  for (const [tid, c] of Object.entries(chart)) {
+    const bk = (t) => String(t || "").toLowerCase().replace(/\s*[\(\[].*$/, "").trim();
+    const sg = songs[tid] || Object.values(songs).find((x) => bk(x.title) === bk(c.title));   // 버전이 달라 id가 다른 곡은 제목으로 찾아요
+    const h = sg?.history, old = h && Object.keys(h).sort()[0] <= "2026-11-23";
+    if (old) for (const code of Object.keys(c)) if (!["title", "hist"].includes(code)) { delete c[code].first; delete c[code].days; }
+  }
   db[id] = { name, date, songs, chart };
 }
 
