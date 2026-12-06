@@ -90,7 +90,7 @@
     function st(lb, v, sub, cl) { return '<div class="dt-st' + (cl ? " " + cl : "") + '"><small>' + lb + "</small><b>" + v + "</b>" + (sub ? "<em>" + sub + "</em>" : "") + "</div>"; }
     return '<div class="dt-hero">' + (s.img ? '<img src="' + esc(s.img) + '" alt="">' : "") +
       '<div><h3>' + esc(s.title) + '</h3><p class="dt-a">' + esc(s.artist) + "</p>" +
-      (fk ? '<p class="dt-f">첫 진입 ' + fk.slice(5, 7) + "." + fk.slice(8, 10) + " " + fk.slice(11, 13) + "시</p>" : "") + "</div></div>" +
+      "</div></div>" +
       '<div class="dt-stats">' +
         st("TOP100", s.rank ? s.rank + "<i>위</i>" : "-", change(s), "main") +
         st("최고", pk !== "-" && pk != null ? pk + "<i>위</i>" : "-") +
