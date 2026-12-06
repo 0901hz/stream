@@ -23,7 +23,7 @@
 
   var LINKS = { spotify: "streams.html#spotify" };
 
-  var SUBCOL = { spotify: "#0f9d8a", melon: "#1fa24f" };
+  var SUBCOL = { spotify: "#0f9d8a", melon: "#1fa24f", apple: "#fa2d48" };
 
   function itemsOf(cid, sid) { return ALL.filter(function (r) { return r.cat === cid && (!sid || r.sub === sid); }); }
 
@@ -162,6 +162,42 @@
       '<p class="rl-date">' + esc(r.date || "") + (r.src ? ' <a href="' + esc(r.src) + '" target="_blank" rel="noopener">출처</a>' : "") + "</p></article>";
   }
 
+  var CNAME = { "us-pop":"미국 팝 장르",global:"글로벌",kr:"한국",us:"미국",jp:"일본",gb:"영국",ca:"캐나다",au:"호주",nz:"뉴질랜드",ie:"아일랜드",de:"독일",fr:"프랑스",it:"이탈리아",es:"스페인",nl:"네덜란드",be:"벨기에",at:"오스트리아",ch:"스위스",se:"스웨덴",no:"노르웨이",dk:"덴마크",fi:"핀란드",pl:"폴란드",pt:"포르투갈",gr:"그리스",cz:"체코",hu:"헝가리",ro:"루마니아",bg:"불가리아",hr:"크로아티아",si:"슬로베니아",sk:"슬로바키아",lt:"리투아니아",lv:"라트비아",ee:"에스토니아",lu:"룩셈부르크",mt:"몰타",cy:"키프로스",is:"아이슬란드",br:"브라질",mx:"멕시코",ar:"아르헨티나",cl:"칠레",co:"콜롬비아",pe:"페루",ec:"에콰도르",uy:"우루과이",py:"파라과이",bo:"볼리비아",cr:"코스타리카",pa:"파나마",gt:"과테말라",hn:"온두라스",sv:"엘살바도르",ni:"니카라과",do:"도미니카공화국",jm:"자메이카",tt:"트리니다드토바고",ve:"베네수엘라",tw:"대만",hk:"홍콩",mo:"마카오",sg:"싱가포르",my:"말레이시아",th:"태국",ph:"필리핀",id:"인도네시아",vn:"베트남",in:"인도",pk:"파키스탄",lk:"스리랑카",np:"네팔",bd:"방글라데시",mn:"몽골",kh:"캄보디아",la:"라오스",mm:"미얀마",bn:"브루나이",mv:"몰디브",kz:"카자흐스탄",uz:"우즈베키스탄",kg:"키르기스스탄",tj:"타지키스탄",tm:"투르크메니스탄",ae:"아랍에미리트",sa:"사우디아라비아",qa:"카타르",kw:"쿠웨이트",bh:"바레인",om:"오만",jo:"요르단",lb:"레바논",il:"이스라엘",eg:"이집트",ma:"모로코",tn:"튀니지",dz:"알제리",tr:"튀르키예",ru:"러시아",ua:"우크라이나",by:"벨라루스",am:"아르메니아",az:"아제르바이잔",ge:"조지아",md:"몰도바",za:"남아공",ng:"나이지리아",ke:"케냐",gh:"가나",ug:"우간다",tz:"탄자니아",zw:"짐바브웨",zm:"잠비아",mz:"모잠비크",bw:"보츠와나",na:"나미비아",mu:"모리셔스",sn:"세네갈",ci:"코트디부아르",cm:"카메룬" };
+  function applePeaks() {   // data/apple.json: 애플 뮤직 나라별 일간 Top 100 (봇이 하루 한 번) → 곡마다 나라 × 날짜 순위표
+    fetch("data/apple.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (db) {
+      if (location.hash.indexOf("chart-apple") < 0) return;
+      var list = Object.values(db.songs || {}).filter(function (x) { return x.hist; });
+      if (!list.length) return;
+      var MAIN = ["kr", "us", "jp", "gb", "us-pop"];
+      var bc = function (r) { return r === 1 ? "#f5e84a" : r <= 3 ? "#f2b840" : r <= 10 ? "#e9cfa0" : r <= 20 ? "#e99a9a" : r <= 30 ? "#e3b07f" : r <= 40 ? "#a6c97a" : r <= 50 ? "#a9bde6" : "#5f86c9"; };
+      var md = function (t) { return +t.slice(5, 7) + "/" + +t.slice(8, 10); };
+      list.sort(function (x, y) { return (y.today && y.today.date === db.date ? y.today.entry : 0) - (x.today && x.today.date === db.date ? x.today.entry : 0) || y.entryMax - x.entryMax; });
+      var html = list.map(function (x) {
+        var ds = Object.keys(x.hist).sort().reverse().slice(0, 14), best = {};
+        ds.forEach(function (d) { var r = x.hist[d]; Object.keys(r).forEach(function (c) { if (!best[c] || r[c] < best[c]) best[c] = r[c]; }); });
+        var last = x.hist[ds[0]] || {};
+        var ccs = Object.keys(best).sort(function (a, b) {
+          var ma = MAIN.indexOf(a), mb = MAIN.indexOf(b);
+          if (ma >= 0 || mb >= 0) return (ma < 0 ? 9 : ma) - (mb < 0 ? 9 : mb);
+          return (last[a] || 999) - (last[b] || 999) || best[a] - best[b];
+        });
+        MAIN.forEach(function (c) { if (ccs.indexOf(c) < 0) ccs.splice(MAIN.indexOf(c), 0, c); });
+        var ft = /(feat|with)[^)\]]*jung\s?kook/i.test(x.title);
+        var head = "<tr><th>나라</th>" + ds.map(function (d) { return "<th>" + md(d) + "</th>"; }).join("") + "</tr>";
+        var rows = ccs.map(function (c) {
+          return '<tr' + (MAIN.indexOf(c) >= 0 ? ' class="main"' : "") + "><th>" + (CNAME[c] || c.toUpperCase()) + "</th>" + ds.map(function (d) {
+            var v = x.hist[d][c];
+            return v ? '<td style="background:' + bc(v) + (v > 50 ? ';color:#fff' : "") + '">' + v + "</td>" : "<td>–</td>";
+          }).join("") + "</tr>";
+        }).join("");
+        var td = x.today && x.today.date === db.date ? x.today : null;
+        return '<article class="ap-row"><div class="ap-hd"><h3>' + esc(x.title.replace(/\s*[\(\[].*$/, "")) + (ft ? "<em>참여곡</em>" : "") + "</h3><span>" +
+          (td ? "오늘 1위 " + td.no1 + "개국 · 진입 " + td.entry + "개국" : "오늘 차트 밖") + "</span></div>" +
+          '<div class="ap-scroll"><table class="ap-tb">' + head + rows + "</table></div></article>";
+      }).join("");
+      cat.innerHTML = '<p class="rl-src">애플 뮤직 나라별 일간 Top 100 · 최근 14일 · 한국·미국·일본·영국은 항상 위, 나머지는 최근 순위순 · 하루 한 번 자동 갱신</p>' + html;
+    }).catch(function () {});
+  }
   function spotifyPeaks() {
     var NM = [["KR", "한국"], ["US", "미국"], ["JP", "일본"], ["GB", "영국"]];
     var VER = /remix|instrumental|acapella|a cappella|sped up|slowed|\bmix\b|band ver|alternate|extended/i;
@@ -187,7 +223,7 @@
         var d = x.d, w = x.w, gc = x.c && x.c.Global;
         var rest = NM.filter(function (n) { return d[n[0]]; }).map(function (n) { return n[1] + " " + d[n[0]] + "위"; }).join(" · ");
         var wk = w.Global ? "글로벌 주간 " + w.Global + "위" : "";
-        var ent = gc ? '<span class="rl-ent">첫 진입 ' + gc.first.date.replace(/-/g, ".") + " · <b>" + gc.first.rank + "위</b> · " + man(gc.first.streams) + "회</span>" : "";
+        var ent = gc && gc.first ? '<span class="rl-ent">첫 진입 ' + gc.first.date.replace(/-/g, ".") + " · <b>" + gc.first.rank + "위</b> · " + man(gc.first.streams) + "회</span>" : "";
         return '<article class="rl-row"><p class="rl-val">' + d.Global + '위</p><div class="rl-main"><h3>Spotify 글로벌 일간 · ' + esc(x.title.replace(/\s*[\(\[].*$/, "")) + (x.ft ? "<em>참여곡</em>" : "") + "</h3>" +
           (ent ? "<p>" + ent + "</p>" : "") +
           (rest || wk ? "<p>" + [rest, wk].filter(Boolean).join(" · ") + "</p>" : "") + '</div><p class="rl-date">최고 순위' + (gc ? "<br>" + man(gc.peak.streams) + "회" : "") + "</p></article>";
@@ -229,6 +265,7 @@
     else if (c && c.id === "record" && sid === "spotify") cat.innerHTML = billHtml();
     else if (c && !isMelon) cat.innerHTML = (cid === "award" && sid === "music" ? musicSum() : "") + (itemsOf(cid, sid).map(row).join("") || '<p style="color:var(--muted)">아직 등록된 기록이 없어요.</p>');
     if (c && c.id === "chart" && sid === "spotify") spotifyPeaks();
+    if (c && c.id === "chart" && sid === "apple") applePeaks();
     if (c && c.id === "chart" && LINKS[sid]) cat.innerHTML += '<a class="rl-go" href="' + LINKS[sid] + '">누적 스트리밍 보기 · 차트 페이지 ↗</a>';
   }
   window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
