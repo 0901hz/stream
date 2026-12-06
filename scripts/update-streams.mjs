@@ -93,7 +93,7 @@ for (const [id, name] of Object.entries(ARTISTS)) {
               if (v) { days++; first = { date: d.replace(/\//g, "-"), ...v }; }   // 표가 최신 날짜부터라 마지막 값이 첫 진입
             });
             const pk = ps(peakRow[i]);
-            if (first && pk) c[code] = { first, peak: pk, days };
+            if (pk) c[code] = first ? { first, peak: pk, days } : { peak: pk };   // 최근에 차트에 없던 곡도 최고 순위·스트림은 남겨요
           }
           if (Object.keys(c).length) chart[tid] = { title, ...c };
         }
