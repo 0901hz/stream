@@ -47,6 +47,7 @@
   (typeof ALBUMS === "undefined" ? [] : ALBUMS).forEach(function (a) { if (a.image) (a.tracks || []).forEach(function (t) { COV[key(typeof t === "string" ? t : t.t)] = a.image; }); });
   function cov(t) { return COV[key(t)] || ""; }
 
+  var FROM = "2026-12-03";   // 국내 일간 표를 보여 줄 첫 날 (발매일)
   var J = {}, src = "apple";
   function get(n) { return fetch("data/" + n + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   Promise.all(["melon", "genie", "bugs", "apple", "streams"].map(get)).then(function (a) {
@@ -62,9 +63,9 @@
     function put(t, src2, d, r) { var k = key(t); var s = S[k] || (S[k] = { title: short(t), r: { melon: {}, genie: {}, bugs: {} } }); s.r[src2][d] = r; dates[d] = 1; }
     Object.keys(J.melon.songs || {}).forEach(function (id) { var s = J.melon.songs[id]; Object.keys(s.daily || {}).forEach(function (d) { put(s.title, "melon", d, s.daily[d]); }); });
     ["genie", "bugs"].forEach(function (k) { var dd = J[k].daily || {}; Object.keys(dd).forEach(function (d) { Object.keys(dd[d]).forEach(function (t) { put(t, k, d, dd[d][t]); }); }); });
-    var ds = Object.keys(dates).sort().reverse().slice(0, 5);
+    var ds = Object.keys(dates).filter(function (d) { return d >= FROM; }).sort();   // 발매일부터 날짜 순서대로 (최신 날짜가 오른쪽 끝)
     var list = Object.keys(S).map(function (k) { return S[k]; }).filter(function (s) { return ds.some(function (d) { return s.r.melon[d] || s.r.genie[d] || s.r.bugs[d]; }); });
-    list.forEach(function (s) { var d = ds.filter(function (x) { return s.r.melon[x] || s.r.genie[x] || s.r.bugs[x]; })[0]; s.last = d; s.best = Math.min(s.r.melon[d] || 999, s.r.genie[d] || 999, s.r.bugs[d] || 999); });
+    list.forEach(function (s) { var d = ds.filter(function (x) { return s.r.melon[x] || s.r.genie[x] || s.r.bugs[x]; }).pop(); s.last = d; s.best = Math.min(s.r.melon[d] || 999, s.r.genie[d] || 999, s.r.bugs[d] || 999); });
     list.sort(function (a, b) { return b.last.localeCompare(a.last) || a.best - b.best; });
     var h = '<h3 class="dl-h">국내 일간</h3><p class="dl-sub">멜론 · 지니 · 벅스 · 다음 날 오후에 갱신</p>';
     if (!list.length) return h + '<p class="dl-empty">아직 기록이 없어요.</p>';
@@ -116,7 +117,7 @@
     }).join("") + "</div>";
   }
 
-  function draw() { box.innerHTML = domestic() + overseas(); }
+  function draw() { box.innerHTML = domestic() + overseas(); [].forEach.call(box.querySelectorAll(".dl-tb"), function (t) { t.scrollLeft = t.scrollWidth; }); }   // 표는 최신 날짜(오른쪽 끝)가 보이게
   box.addEventListener("click", function (e) {
     var s = e.target.closest("#dlSrc button"); if (s) { src = s.dataset.s; draw(); return; }
     var h = e.target.closest("button.dl-hd"); if (h) h.parentNode.classList.toggle("open");
