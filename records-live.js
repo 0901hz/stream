@@ -12,6 +12,7 @@
     ".dt-lb i{display:inline-grid;place-items:center;width:15px;height:15px;font-size:10px;font-style:normal;border:1px solid #6a6a72;border-radius:50%}",
     ".dt-tabs button{padding:4px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#cfd3dd;font:inherit;font-size:12px;font-weight:700;cursor:pointer}",
     ".dt-tabs button.on{background:#6fb1ff;border-color:#6fb1ff;color:#0b0b0d}",
+    "@media(max-width:600px){.dt-tabs{flex-wrap:nowrap;gap:4px}.dt-tabs button{flex:1 1 auto;padding:4px 0;font-size:11.5px;white-space:nowrap}}",
     ".dt-pane[hidden]{display:none}",
     ".lv-row[data-id]:hover,.lv-row[data-id]:focus-visible{border-color:#6f9be8;outline:none}",
     ".dt-ov{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}",
@@ -333,19 +334,39 @@
       '<div class="dt-vert">' + pills + grids + '<p class="hg-note">▲▼ 어제 같은 시간 대비 · 파란 점 = 그래프 표시</p></div>';
   }
 
-  var SONGS = {}, NOW = "", DB = null;
+  var SONGS = {}, NOW = "", DB = null, EXT = {};
+  var EXTN = { genie: "지니", bugs: "벅스", flo: "플로" };
+  function bkey(t) { return String(t || "").toLowerCase().replace(/\s*[\(\[].*$/, "").replace(/\s+/g, " ").trim(); }
+  function extHist(s, k) {   // 지니·벅스·플로 시간별 기록 (곡 제목으로 맞춰요)
+    var e = EXT[k], out = {}; if (!e || !e.history) return out;
+    Object.keys(e.history).forEach(function (t) { if (bkey(t) === bkey(s.title)) { var hh = e.history[t]; Object.keys(hh).forEach(function (x) { out[x] = hh[x]; }); } });
+    return out;
+  }
+  ["genie", "bugs", "flo"].forEach(function (k) { fetch("data/" + k + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) EXT[k] = d; }).catch(function () {}); });
   var ov = null;
   function close() {
     if (ov) { ov.remove(); ov = null; document.body.style.overflow = ""; document.removeEventListener("keydown", onKey); }
   }
   function onKey(e) { if (e.key === "Escape") close(); }
   function open(id, tab) {
-    var s = SONGS[id]; if (!s) return;
+    var s = SONGS[id];
+    if (!s && /^x:/.test(id)) {   // 멜론엔 없고 지니·벅스·플로에만 있는 곡
+      ["genie", "bugs", "flo"].forEach(function (k) { ((EXT[k] || {}).songs || []).forEach(function (r) { if (!s && "x:" + bkey(r.title) === id) s = { id: id, title: r.title, artist: r.artist, img: r.img, rank: null, history: {}, daily: {} }; }); });
+    }
+    if (!s) return;
     var h0 = hourHistory(s), hh0 = hotHour(id), hn = hotNow(id);
     SH = 0; NV = NOW;
     var h = shiftMap(h0), hh = shiftMap(hh0);
     var hasTop = Object.keys(h).length > 0, hasHot = Object.keys(hh).length > 0 || hn != null, hasDay = Object.keys(s.daily || {}).length > 0;
-    if (tab !== "top" && tab !== "hot" && tab !== "day") tab = hasTop || s.rank ? "top" : hasHot ? "hot" : hasDay ? "day" : "top";
+    var M = { top: h, hot: hh };
+    ["genie", "bugs", "flo"].forEach(function (k) { M[k] = extHist(s, k); });
+    var OPT = { top: {}, hot: { name: "HOT100", freeze: "hot" }, genie: { name: "지니", freeze: false }, bugs: { name: "벅스", freeze: false }, flo: { name: "플로", freeze: false } };
+    if (!(tab in M) && tab !== "day") tab = hasTop || s.rank ? "top" : hasHot ? "hot" : ["genie", "bugs", "flo"].filter(function (k) { return Object.keys(M[k]).length; })[0] || (hasDay ? "day" : "top");
+    function extPane(k) {
+      var m = M[k];
+      return '<div class="dt-pane" data-p="' + k + '" hidden><div class="dt-cbox">' + (Object.keys(m).length ? "" : '<p class="dt-empty">' + EXTN[k] + " 시간별 기록은 이 곡이 " + EXTN[k] + " 차트에 오르면 쌓이기 시작해요.</p>") + "</div>" +
+        (Object.keys(m).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(m, true) : "") + "</div>";
+    }
     close();
     ov = document.createElement("div"); ov.className = "dt-ov";
     ov.innerHTML = '<div class="dt-box" role="dialog" aria-modal="true" aria-label="' + esc(s.title) + ' 상세 기록">' +
@@ -355,31 +376,36 @@
       '<div class="dt-tabs" role="tablist" aria-label="차트 선택">' +
         '<button type="button" role="tab" data-t="top">TOP100</button>' +
         '<button type="button" role="tab" data-t="hot">HOT100</button>' +
+        '<button type="button" role="tab" data-t="genie">지니</button>' +
+        '<button type="button" role="tab" data-t="bugs">벅스</button>' +
+        '<button type="button" role="tab" data-t="flo">플로</button>' +
         '<button type="button" role="tab" data-t="day">일간</button></div>' +
       '<div class="dt-pane" data-p="top">' +
-        '<div id="dtChart"></div>' +
+        '<div id="dtChart" class="dt-cbox"></div>' +
         '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(h) +
         "</div>" +
       '<div class="dt-pane" data-p="hot" hidden>' +
-        '<div id="dtChartHot">' + (Object.keys(hh).length ? "" : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
+        '<div id="dtChartHot" class="dt-cbox">' + (Object.keys(hh).length ? "" : '<p class="dt-empty">HOT100 시간별 기록은 이 곡이 HOT100에 오르면 쌓이기 시작해요.</p>') + "</div>" +
         (Object.keys(hh).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(hh, "hot") : "") +
         "</div>" +
+      extPane("genie") + extPane("bugs") + extPane("flo") +
       '<div class="dt-pane" data-p="day" hidden>' +
         (daily(s) || '<p class="dt-empty">일간 TOP 100에 오른 기록이 아직 없어요.</p>') + "</div>" +
       "</div>";
     function agoDay(n) { return n ? keyOf(new Date(dateOf(NV.slice(0, 10) + " 00").getTime() - n * 864e5)).slice(0, 10) : ""; }
-    var SEL = { top: [NV.slice(0, 10)], hot: [NV.slice(0, 10)] };   // 그래프에 그릴 날짜 (최대 2개)
+    var SEL = {};   // 그래프에 그릴 날짜 (최대 2개)
+    Object.keys(M).forEach(function (k) { SEL[k] = [NV.slice(0, 10)]; });
     function draw(w) {
-      var m = w === "hot" ? hh : h, box = ov.querySelector(w === "hot" ? "#dtChartHot" : "#dtChart");
-      if (!box || !Object.keys(m).length) return;
+      var m = M[w], box = ov.querySelector('[data-p="' + w + '"] .dt-cbox');
+      if (!box || !m || !Object.keys(m).length) return;
       var sel = SEL[w].slice().sort().reverse(), p = sel[0], c = sel[1] || "";
-      box.innerHTML = chart(m, p === NV.slice(0, 10) ? NV : p + " 23", c, w === "hot" ? { name: "HOT100", freeze: "hot" } : {});
+      box.innerHTML = chart(m, p === NV.slice(0, 10) ? NV : p + " 23", c, OPT[w]);
       [].forEach.call(ov.querySelectorAll('[data-w="' + w + '"] .dt-dp'), function (b) { b.classList.toggle("on", SEL[w].indexOf(b.dataset.d) >= 0); });
       [].forEach.call(ov.querySelectorAll('[data-p="' + w + '"] .dt-h tr[data-day]'), function (tr) { tr.classList.toggle("sel", SEL[w].indexOf(tr.dataset.day) >= 0); });
       [].forEach.call(ov.querySelectorAll('[data-p="' + w + '"] .hg-pill'), function (b) { b.classList.toggle("g", SEL[w].indexOf(b.dataset.day) >= 0); });
     }
-    function setCmp(d, hot) {
-      var w = hot ? "hot" : "top", t = NV.slice(0, 10);
+    function setCmp(d, w) {
+      var t = NV.slice(0, 10); w = w || "top";
       SEL[w] = !d || d === t ? [t] : [t, d];
       draw(w);
     }
@@ -404,7 +430,7 @@
       }
       var pk = e.target.closest && e.target.closest(".dt-pick");
       if (pk) {
-        var pw = pk.closest('[data-p="hot"]') ? "hot" : "top", pa = SEL[pw], pd = pk.parentNode.dataset.day, pi = pa.indexOf(pd);
+        var pw = pk.closest(".dt-pane").dataset.p, pa = SEL[pw], pd = pk.parentNode.dataset.day, pi = pa.indexOf(pd);
         if (pi >= 0) { if (pa.length > 1) pa.splice(pi, 1); } else { pa.push(pd); if (pa.length > 2) pa.shift(); }
         draw(pw); return;
       }
@@ -413,7 +439,7 @@
         var vt = hp.closest(".dt-vert");
         [].forEach.call(vt.querySelectorAll(".hg-pill"), function (b) { b.classList.toggle("on", b === hp); });
         [].forEach.call(vt.querySelectorAll(".hg"), function (g, j) { g.hidden = j !== +hp.dataset.i; });
-        var gw = hp.closest('[data-p="hot"]') ? "hot" : "top", ga = SEL[gw], gd = hp.dataset.day, gi = ga.indexOf(gd);
+        var gw = hp.closest(".dt-pane").dataset.p, ga = SEL[gw], gd = hp.dataset.day, gi = ga.indexOf(gd);
         if (gi >= 0) { if (ga.length > 1) ga.splice(gi, 1); } else { ga.push(gd); if (ga.length > 2) ga.shift(); }
         draw(gw);
         return;
@@ -437,7 +463,7 @@
     ov.addEventListener("mouseover", tip); ov.addEventListener("click", tip);
     ov.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest(".dt-hit")) { var t = ov.querySelector(".dt-tip"); if (t && e.pointerType !== "touch") t.hidden = true; } });
     document.body.appendChild(ov);
-    draw("top"); draw("hot");
+    Object.keys(M).forEach(draw);
     try { if (localStorage.getItem("dtOrd") === "asc") [].forEach.call(ov.querySelectorAll(".dt-ord"), function (b) { flip(b, true); }); } catch (er) {}
     showTab(tab);
     document.body.style.overflow = "hidden";

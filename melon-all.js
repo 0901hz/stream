@@ -4,9 +4,10 @@
   var dateEl = document.getElementById("maDate");
   if (!box) return;
 
-  var KEYS = ["top", "hot100", "day", "week", "month"];
-  var TITLE = { top: "TOP100", hot100: "HOT100", day: "일간", week: "주간", month: "월간", year: "연간" };
-  var db = null, view = "song";
+  var KEYS = ["top", "hot100", "genie", "bugs", "flo"];   // 실시간 탭
+  var TITLE = { top: "TOP100", hot100: "HOT100", genie: "지니", bugs: "벅스", flo: "플로", day: "일간", week: "주간", month: "월간", year: "연간" };
+  var db = null, view = "song", EXT = {};
+  function bkey(t) { return String(t || "").toLowerCase().replace(/\s*[\(\[].*$/, "").replace(/\s+/g, " ").trim(); }
 
   function ar(a) { a = String(a == null ? "" : a).replace(/\s+/g, " ").trim(); var d = a.match(/^(.{2,}?)\s*\1$/); return d ? d[1].trim() : a; }
 
@@ -14,7 +15,12 @@
 
   function chart(k) {
     var out = { ranks: {}, label: "", at: "" }, songs = db.songs || {};
-    if (k === "top") {
+    if (EXT[k] !== undefined) {   // 지니·벅스·플로: 멜론 곡과 제목으로 맞춰요
+      var e = EXT[k] || {}, ix = {};
+      out.at = e.checked || "";
+      Object.keys(songs).forEach(function (id) { ix[bkey(songs[id].title)] = id; });
+      (e.songs || []).forEach(function (r) { var id = ix[bkey(r.title)] || "x:" + bkey(r.title); if (!out.ranks[id]) out.ranks[id] = { rank: r.rank, title: r.title, artist: r.artist, img: r.img, prev: r.prev }; });
+    } else if (k === "top") {
       out.at = db.checked || "";
       Object.keys(songs).forEach(function (id) { var s = songs[id]; if (typeof s.rank === "number") out.ranks[id] = { rank: s.rank, title: s.title, artist: s.artist }; });
     } else if (k === "day") {
@@ -36,7 +42,7 @@
     return t ? +t[2] + "." + +t[3] + " " + t[4].slice(0, 2) + ":00 기준" : "";
   }
 
-  var TAB = { top: "top", hot100: "hot", day: "day" };
+  var TAB = { top: "top", hot100: "hot", genie: "genie", bugs: "bugs", flo: "flo", day: "day" };
   function cell(k, r, chg) {
     return '<div class="ma-c' + (r ? " on" : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + TITLE[k] + '</small>' +
       (r ? '<b>' + r.rank + '<i>위</i>' + (chg || "") + '</b>' : '<b class="no">-</b>') + '</div>';
@@ -68,7 +74,10 @@
   function prevDay(l) { var d = new Date(l + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
   function chgOf(k, id, ch, rank) {
     var p, now = String(db.checked || "").slice(0, 13);
-    if (k === "top" || k === "hot100") {
+    if (EXT[k] !== undefined) {
+      var r0 = ch.ranks[id]; p = r0 ? r0.prev : undefined;
+      if (p === 0 || p === "new") p = null;
+    } else if (k === "top" || k === "hot100") {
       var h = k === "top" ? (db.songs[id] || {}).history : db.charts && db.charts.hot100 && db.charts.hot100.history && db.charts.hot100.history[id];
       if (!h) return "";
       var ks = Object.keys(h).filter(function (x) { return x < now; }).sort();
@@ -83,7 +92,7 @@
       if (i < 1) return "";
       var pr = c.periods[pk[i - 1]]; p = pr && pr[id] ? pr[id].rank : null;
     }
-    if (p === undefined) return "";
+    if (p === undefined || p === "") return "";
     if (p === null) return '<span class="mc-chg new">NEW</span>';
     var d2 = p - rank;
     return d2 > 0 ? '<span class="mc-chg up">▲' + d2 + '</span>' : d2 < 0 ? '<span class="mc-chg down">▼' + (-d2) + '</span>' : '<span class="mc-chg same">–</span>';
@@ -96,7 +105,7 @@
       if (!ids.length) return h + '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
       var like = k === "top";
       return h + '<div class="mc-list' + (like ? "" : " nolike") + '"><div class="mc-hd"><span class="h-rk">순위</span><span class="h-tx">곡정보</span><span class="h-al">앨범</span>' + (like ? '<span class="h-lk">좋아요</span>' : "") + '</div>' + ids.map(function (id) {
-        var r = ch.ranks[id], s = db.songs[id] || {}, img = r.img || s.img || "";
+        var r = ch.ranks[id], s = (db.songs || {})[id] || {}, img = r.img || s.img || "";
         return '<div class="mc-row" data-id="' + esc(id) + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + ' tabindex="0" role="button" aria-label="' + esc(r.title) + ' 순위 기록 보기">' +
           '<span class="mc-rk">' + r.rank + '</span><span class="mc-cg">' + chgOf(k, id, ch, r.rank) + '</span>' +
           (img ? '<img class="mc-th" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="mc-th"></span>') +
@@ -133,6 +142,10 @@
     view = b.dataset.v; render();
   });
 
+  ["genie", "bugs", "flo"].forEach(function (k) {
+    EXT[k] = null;
+    fetch("data/" + k + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { EXT[k] = d || {}; if (db) render(); }).catch(function () {});
+  });
   fetch("data/melon.json?t=" + Date.now())
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (d) { db = d; render(); })
