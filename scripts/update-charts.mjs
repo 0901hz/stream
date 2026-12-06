@@ -27,6 +27,7 @@ async function get(url, ref) {
 const img = (s) => { const m = s.match(/<img[^>]+src="([^"]+)"/i); return m ? (m[1].startsWith("//") ? "https:" + m[1] : m[1]) : ""; };
 
 async function genie(hr, day) {
+  if (hr) return [];   // 지니는 지난 시간 실시간 차트를 주지 않아요 (시간을 넣으면 일간 차트가 와요)
   const rows = [];
   for (let pg = 1; pg <= 4; pg++) {
     const q = day ? `ymd=${day.replace(/-/g, "")}&rtm=N` : hr ? `ymd=${hr.slice(0, 10).replace(/-/g, "")}&hh=${hr.slice(11, 13)}&rtm=N` : "rtm=Y";
@@ -105,7 +106,10 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
     }
     // 빠진 시간 자동 채우기 (지니·벅스): 발매 후 최근 14일 중 비어 있는 시간을 한 번에 최대 3개씩 가져와요 (같은 시간은 3번까지만 시도)
     out.miss = old.miss || {};
-    if (name !== "flo" && !BACK.length) {
+    if (name === "genie") ["2026-12-03 18", "2026-12-05 01", "2026-12-05 02", "2026-12-05 03", "2026-12-05 04"].forEach((hk) => {   // 빈 칸 채우기 때 잘못 들어간 지니 값(일간 순위) 지우기
+      out.hours = out.hours.filter((x) => x !== hk); Object.values(out.history).forEach((h) => { delete h[hk]; });
+    });
+    if (name === "bugs" && !BACK.length) {   // 지난 시간을 주는 곳은 벅스뿐이에요
       const gaps = [];
       for (let i = KEEP; i >= 1; i--) {
         const d = new Date(NOW.replace(" ", "T") + ":00:00Z"); d.setUTCHours(d.getUTCHours() - i);
