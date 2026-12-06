@@ -47,7 +47,7 @@ var ALBUMS = [
 
   // ===== 참여곡 =====
   { kind: "feature", title: "Love is Blind", artist: "코드쿤스트", date: "2026.12.03",
-    image: "", tracks: ["Love is Blind (Feat. 정국)"] },
+    image: "image/prankstar.jpg", tracks: ["Love is Blind (Feat. 정국)"] },
   { kind: "feature", title: "I Wonder...", artist: "j-hope", album: "HOPE ON THE STREET VOL.1", date: "2024.03.29",
     image: "image/iwonder.jpg", tracks: ["i wonder... (with Jung Kook)"] },
   { kind: "feature", title: "Too Much", artist: "The Kid LAROI · Central Cee", album: "The First Time", date: "2023.10.20",
