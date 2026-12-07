@@ -194,7 +194,10 @@
       if (SL.length) {
         stab.innerHTML = SL.map(function (sl, i) { return '<button type="button" data-i="' + i + '">' + esc(sl.time) + "</button>"; }).join("");
         var kd = new Date(Date.now() + 9 * 3600e3), km = kd.getUTCHours() * 60 + kd.getUTCMinutes(), pick = 0;
-        SL.forEach(function (sl, i) { if (sl.from && mins(sl.from) <= km && km < mins(sl.to)) pick = i; });
+        SL.forEach(function (sl, i) {
+          if (!sl.from) return; var f = mins(sl.from), t = mins(sl.to);
+          if (f <= t ? (f <= km && km < t) : (km >= f || km < t)) pick = i;   // 자정 넘는 시간대도 처리
+        });
         stab.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) drawSlot(+b.getAttribute("data-i")); });
         sbox.addEventListener("click", function (e) { var b = e.target.closest(".rd-num"); if (b) copy(b.getAttribute("data-n")); });
         drawSlot(pick);
