@@ -50,7 +50,8 @@
     .rd-box { background: var(--surface); border-radius: 12px; overflow: hidden; }
     .rd-box .rd-st { border-radius: 0; }
     .rd-now { display: block; margin-top: 3px; font-size: 11px; color: #ff6b6b; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .rd-now::before { content: "● "; }
+    .rd-now b { display: inline-block; margin-right: 5px; padding: 1px 5px; font-size: 9px; font-weight: 800; letter-spacing: .04em;
+      color: #fff; background: #e5353c; border-radius: 4px; vertical-align: 1px; }
     .rd-more { display: block; width: 100%; padding: 8px 14px; font: inherit; font-size: 11px; color: var(--muted); text-align: left;
       background: transparent; border: 0; border-top: 1px solid var(--line); cursor: pointer; }
     .rd-pg { display: none; margin: 0; padding: 4px 14px 10px; list-style: none; border-top: 1px solid var(--line); }
@@ -178,7 +179,7 @@
         var pg = s.progs || [], ni = s.full ? nowIdx(pg) : partIdx(pg);
         var sorted = pg.map(function (p, i) { return { t: p[0], n: p[1], i: i, o: (mins(p[0]) - 300 + 1440) % 1440 }; }).sort(function (a, b) { return a.o - b.o; });
         return '<div class="rd-box" style="--c:' + (s.color || "#888") + '"><div class="rd-st"><i></i><div><b>' + esc(s.name) + "</b><small>" + esc(s.freq || "") + "</small>" +
-          (ni >= 0 ? '<em class="rd-now">지금 ' + esc(pg[ni][1]) + "</em>" : "") + "</div>" +
+          (ni >= 0 ? '<em class="rd-now"><b>ON AIR</b>' + esc(pg[ni][1]) + "</em>" : "") + "</div>" +
           '<button type="button" class="rd-num" data-n="' + esc(s.num) + '" aria-label="' + esc(s.num) + ' 복사">' + esc(s.num) + "</button>" +
           '<a class="rd-send" data-n="' + esc(s.num) + '" href="#">문자 보내기</a></div>' +
           (pg.length ? '<button type="button" class="rd-more" data-k="' + k + '">평일 프로그램 보기 ▾</button><ul class="rd-pg">' +
