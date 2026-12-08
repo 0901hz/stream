@@ -67,7 +67,7 @@
     var hc = db.charts && db.charts.hot100, hotH = "", gH = hr(gn && gn.checked), bH = hr(bg && bg.checked), fH = hr(fl && fl.checked);
     Object.keys((hc && hc.history) || {}).forEach(function (id) { Object.keys(hc.history[id] || {}).forEach(function (k) { if (k.length === 13 && k > hotH) hotH = k; }); });
     var ref = [topH, gH, bH, fH].sort().pop() || now;
-    var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < minus1(ref), bugs: !bH || bH < minus1(ref), flo: !fH || fH < minus1(ref) };   // 지니·벅스·플로는 정각보다 늦게 갱신될 수 있어서 1시간 전 기준까지는 정상으로 봐요   // 그 시간을 못 가져온 차트
+    var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref, flo: !fH || fH < ref };   // 그 시간을 못 가져온 차트
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
       if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now), lastBefore(s.history, now)) };
@@ -78,8 +78,8 @@
       add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: h ? pk(r.rank, best(h, now), lastBefore(h, now)) : "" };
     });
     [["genie", gn, gH], ["bugs", bg, bH], ["flo", fl, fH]].forEach(function (x) {
-      if (!x[2] || x[2] < minus1(ref)) return;
-      ((x[1] && x[1].songs) || []).forEach(function (r) { add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2]), r.prev) : "", lag: x[2] < ref ? +x[2].slice(11, 13) + "시" : "" /* 아직 이번 시간 차트가 안 나와서 이전 시간 순위 */ }; });
+      if (!x[2] || x[2] < ref) return;
+      ((x[1] && x[1].songs) || []).forEach(function (r) { add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2]), r.prev) : "" }; });
     });
     var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs", "flo"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
       .sort(function (x, y) { return x.best - y.best; });
@@ -94,7 +94,7 @@
       return '<div class="nc-song"><b class="nc-t">' + esc(m.title) + '</b><span class="nc-a">' + esc(m.artist || "") + '</span><div class="nc-grid">' +
         NAME.map(function (n) {
           var c = m.c[n[0]];
-          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"' + (c && c.lag ? ' style="opacity:.6" title="아직 이번 시간 차트가 안 나와서 ' + c.lag + ' 순위예요"' : "") + '><small>' + n[1] + (c && c.lag ? ' <i style="font-style:normal;font-size:9px;opacity:.85">· ' + c.lag + "</i>" : "") + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : bad[n[0]] ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + "</div>";
+          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : bad[n[0]] ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + "</div>";
         }).join("") + "</div></div>";
     }).join("") + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
   }).catch(function () {

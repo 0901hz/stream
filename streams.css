@@ -187,3 +187,5 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .ma-c .ma-pk { display: inline-block; margin-left: 5px; vertical-align: 2px; }
 .mc-cg .ma-pk { display: block; width: max-content; margin-top: 2px; }
 @media (max-width: 600px) { .ma-c .ma-pk { display: block; width: max-content; margin: 2px 0 0; } }
+.ma-c b.no.err, .ma-err { color: #6a6a72; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }   /* 홈 ERROR 처럼 눈에 덜 띄게 */
+.ma-err { margin-right: 6px; }
