@@ -43,6 +43,12 @@ for (const c of list) {
   const s = db.songs[id] ?? { title: c.title, artist: c.artist, album: c.album, firstSeen: kst, peak: null };
   s.title = c.title; s.artist = c.artist; s.album = c.album; s.img = c.albumImg;
   s.likeCnt = c.likeCnt;
+  // 좋아요 추이: 시간별(순위 기록과 같은 기간) + 날짜별 마지막 값(계속 보관)
+  const lk = Number(c.likeCnt);
+  if (Number.isFinite(lk) && lk > 0) {
+    (s.likes ??= {})[hourKey] = lk;
+    (s.likeDay ??= {})[kst.slice(0, 10)] = lk;
+  }
   s.rank = c.rank;
   s.lastSeen = kst;
   if (!s.peak || c.rank < s.peak.rank) s.peak = { rank: c.rank, at: kst };
@@ -54,6 +60,8 @@ for (const s of Object.values(db.songs)) {
   if (s.rank == null) (s.history ??= {})[hourKey] = null;
   const ks = Object.keys(s.history ?? {}).sort();
   for (const k of ks.slice(0, Math.max(0, ks.length - HISTORY_HOURS))) delete s.history[k];
+  const lks = Object.keys(s.likes ?? {}).sort();
+  for (const k of lks.slice(0, Math.max(0, lks.length - HISTORY_HOURS))) delete s.likes[k];
 }
 
 async function getDaily() {
