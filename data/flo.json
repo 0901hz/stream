@@ -1,14 +1,14 @@
 {
-  "checked": "2026-12-08 08:00",
+  "checked": "2026-12-08 09:00",
   "songs": [
     {
       "id": "620763893",
-      "rank": 64,
+      "rank": 59,
       "title": "Love is Blind (Feat. Jung Kook of BTS)",
       "artist": "코드 쿤스트 (CODE KUNST), 정국",
       "album": "Prankstar",
       "img": "https://cdn.music-flo.com/image/v2/album/306/429/68/04/468429306_18ed5c1d3e5424f8_o.jpg?1796193108575/dims/resize/75x75/quality/90",
-      "prev": 65
+      "prev": 64
     }
   ],
   "hours": [
@@ -59,7 +59,8 @@
     "2026-12-08 05",
     "2026-12-08 06",
     "2026-12-08 07",
-    "2026-12-08 08"
+    "2026-12-08 08",
+    "2026-12-08 09"
   ],
   "history": {
     "Love is Blind (Feat. Jung Kook of BTS)": {
@@ -110,7 +111,8 @@
       "2026-12-08 05": 65,
       "2026-12-08 06": 65,
       "2026-12-08 07": 65,
-      "2026-12-08 08": 64
+      "2026-12-08 08": 64,
+      "2026-12-08 09": 59
     }
   },
   "daily": {},
