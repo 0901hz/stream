@@ -28,12 +28,11 @@ const img = (s) => { const m = s.match(/<img[^>]+src="([^"]+)"/i); return m ? (m
 
 // 차트 페이지에 적힌 "2026.12.08 21:00" 을 읽어서 몇 시 차트인지 알아내요 (정각 직후엔 아직 이전 시간 차트일 수 있어요)
 function pageHour(h) {
-  h = String(h);
-  const re = /(20\d\d)\.(\d\d)\.(\d\d)\s*(?:<[^>]+>\s*)*(\d\d):00/;
-  const ti = h.search(/<time[^>]*>\s*20\d\d\./i);   // 벅스: 차트 제목 옆 <time> 안의 시각을 먼저 봐요
-  const m = (ti >= 0 && h.slice(ti, ti + 300).match(re)) || h.match(re);
-  if (process.env.DEBUG_BASIS !== "0" && m) console.log("   기준 시각 원문:", JSON.stringify(m[0].slice(0, 120)));
-  return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}` : "";
+  // 화면 위쪽 큰 시각은 "2026.12.08 <em>22:00</em>" 처럼 시간이 <em> 안에 있어요 (지니는 <time> 안)
+  // 다른 곳에 있는 "2026.12.08 21:00" 같은 글자는 집계 시각이라 쓰지 않아요
+  const m = String(h).match(/(20\d\d)\.(\d\d)\.(\d\d)\s*<(em|time)[^>]*>\s*(\d\d):00/i);
+  if (m) console.log("   기준 시각 원문:", JSON.stringify(m[0]));
+  return m ? `${m[1]}-${m[2]}-${m[3]} ${m[5]}` : "";
 }
 
 async function genie(hr, day) {
