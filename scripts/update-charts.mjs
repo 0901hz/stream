@@ -53,7 +53,9 @@ async function genie(hr, day) {
 }
 
 async function bugs(hr, day) {
-  const q = hr ? `?chartdate=${hr.slice(0, 10).replace(/-/g, "")}&charthour=${hr.slice(11, 13)}` : "";
+  // 지금 차트도 "오늘 이번 시간"을 콕 집어서 요청해요 (주소만 열면 중간에서 예전 시간 페이지를 줄 때가 있어요)
+  const at = hr || (!day ? new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 13).replace("T", " ") : "");
+  const q = at ? `?chartdate=${at.slice(0, 10).replace(/-/g, "")}&charthour=${at.slice(11, 13)}` : "";
   const h = day ? await get(`https://music.bugs.co.kr/chart/track/day/total?chartdate=${day.replace(/-/g, "")}`, "https://music.bugs.co.kr/chart")
     : await get("https://music.bugs.co.kr/chart/track/realtime/total" + q + (q ? "&" : "?") + "_t=" + Date.now(), "https://music.bugs.co.kr/chart");   // _t: 중간(Worker)에서 예전 페이지를 다시 주지 않게
   const rows = [];
