@@ -67,7 +67,7 @@
     var hc = db.charts && db.charts.hot100, hotH = "", gH = hr(gn && gn.checked), bH = hr(bg && bg.checked), fH = hr(fl && fl.checked);
     Object.keys((hc && hc.history) || {}).forEach(function (id) { Object.keys(hc.history[id] || {}).forEach(function (k) { if (k.length === 13 && k > hotH) hotH = k; }); });
     var ref = [topH, gH, bH, fH].sort().pop() || now;
-    var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref, flo: !fH || fH < ref };   // 그 시간을 못 가져온 차트
+    var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref, flo: !fH || fH < minus1(ref) };   // 플로는 정각보다 늦게 갱신돼서 1시간 전 기준까지는 정상으로 봐요   // 그 시간을 못 가져온 차트
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
       if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now), lastBefore(s.history, now)) };
@@ -78,7 +78,7 @@
       add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: h ? pk(r.rank, best(h, now), lastBefore(h, now)) : "" };
     });
     [["genie", gn, gH], ["bugs", bg, bH], ["flo", fl, fH]].forEach(function (x) {
-      if (!x[2] || x[2] < ref) return;
+      if (!x[2] || x[2] < (x[0] === "flo" ? minus1(ref) : ref)) return;
       ((x[1] && x[1].songs) || []).forEach(function (r) { add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2]), r.prev) : "" }; });
     });
     var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs", "flo"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
