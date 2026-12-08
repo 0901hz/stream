@@ -26,12 +26,19 @@ async function get(url, ref) {
 }
 const img = (s) => { const m = s.match(/<img[^>]+src="([^"]+)"/i); return m ? (m[1].startsWith("//") ? "https:" + m[1] : m[1]) : ""; };
 
+// 차트 페이지에 적힌 "2026.12.08 21:00" 을 읽어서 몇 시 차트인지 알아내요 (정각 직후엔 아직 이전 시간 차트일 수 있어요)
+function pageHour(h) {
+  const m = String(h).match(/(20\d\d)\.(\d\d)\.(\d\d)\s*(?:<[^>]+>\s*)*(\d\d):00/);
+  return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}` : "";
+}
+
 async function genie(hr, day) {
   if (hr) return [];   // 지니는 지난 시간 실시간 차트를 주지 않아요 (시간을 넣으면 일간 차트가 와요)
   const rows = [];
   for (let pg = 1; pg <= 4; pg++) {
     const q = day ? `ymd=${day.replace(/-/g, "")}&rtm=N` : hr ? `ymd=${hr.slice(0, 10).replace(/-/g, "")}&hh=${hr.slice(11, 13)}&rtm=N` : "rtm=Y";
     const h = await get(`https://www.genie.co.kr/chart/top200?ditc=D&${q}&pg=${pg}`, "https://www.genie.co.kr/chart/top200");
+    if (pg === 1 && !day && !hr) rows.basis = pageHour(h);
     h.split(/<tr class="list"/i).slice(1).forEach((s) => {
       const rk = s.match(/<td class="number">\s*(\d+)/i);
       const t = s.match(/class="title ellipsis"[^>]*>([\s\S]*?)<\/a>/i);
@@ -50,6 +57,7 @@ async function bugs(hr, day) {
   const h = day ? await get(`https://music.bugs.co.kr/chart/track/day/total?chartdate=${day.replace(/-/g, "")}`, "https://music.bugs.co.kr/chart")
     : await get("https://music.bugs.co.kr/chart/track/realtime/total" + q, "https://music.bugs.co.kr/chart");
   const rows = [];
+  if (!hr && !day) rows.basis = pageHour(h);
   let parts = h.split(/<tr\s+rowType="track"/i).slice(1);
   if (!parts.length) parts = h.split(/<tr\b(?=[^>]*trackid=)/i).slice(1);   // 모양이 바뀌었을 때 대비
   if (!parts.length) {
@@ -74,7 +82,7 @@ async function flo(hr, day) {
   if (hr || day) return [];   // 지난 시간·일간은 없어요
   const j = JSON.parse(await get("https://api.music-flo.com/display/v1/browser/chart/1/track/list?size=100", "https://www.music-flo.com/"));
   // 플로는 정각보다 늦게 갱신돼요. "24시간 집계 (21시 기준)" 에서 몇 시 차트인지 읽어요
-  const bh = String((j.data && j.data.basedOnUpdate) || "").match(/(\d{1,2})\s*시/);
+  const bh = String((j.data && j.data.basedOnUpdate) || "").match(/(\d{1,2})\s*시\s*기준/);   // "24시간"의 24 말고 "21시 기준"의 21
   const rows = ((j.data && j.data.trackList) || []).map((t, i) => ({
     id: String(t.id || ""), rank: i + 1, title: t.name || "",
     artist: (t.artistList || []).map((a) => a.name).join(", ") || (t.representationArtist || {}).name || "",
@@ -155,20 +163,26 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
 
     let rows = [], skip = false;
     out.basis = old.basis || "";
-    const done = name === "flo" ? out.basis === NOW : out.hours.includes(NOW);   // 플로는 "몇 시 기준" 차트를 실제로 받았을 때만 끝난 걸로 봐요
+    const done = out.basis ? out.basis === NOW : out.hours.includes(NOW);   // 차트에 적힌 시각이 이번 시간일 때만 끝난 걸로 봐요
     if (done && !BACK.length) { console.log(name, "이번 시간은 이미 저장했어요 (요청 안 함)"); skip = true; }   // 한 시간에 한 번만 요청해서 차단을 줄여요
     if (!skip) try { rows = await fn(); } catch (e) { console.log(name, "지금 차트 실패:", e.message); }
     if (!skip) console.log(name, "차트 줄 수:", rows.length);
-    if (rows.length >= 50 && name === "flo" && rows.basisHour) {
-      // 플로: 차트에 적힌 기준 시각으로 저장해요 (아직 이번 시간 차트가 안 나왔으면 이전 시간으로 저장하고 다음 실행 때 다시 받아요)
+    if (rows.length >= 50 && rows.basisHour && !rows.basis) {   // 플로는 "21시 기준" 처럼 시만 알려 줘요
       let hk = NOW.slice(0, 11) + rows.basisHour;
       if (hk > NOW) hk = prevHour(NOW.slice(0, 11) + "00").slice(0, 11) + rows.basisHour;   // 자정 넘어 전날 23시 기준인 경우
+      rows.basis = hk;
+    }
+    if (rows.basis && rows.basis !== NOW && rows.basis !== prevHour(NOW)) { console.log(name, "차트 시각을 알 수 없어요:", rows.basis); rows.basis = ""; }   // 지니 새벽 동결 등은 예전처럼 저장
+    if (rows.length >= 50 && rows.basis) {
+      // 차트에 적힌 기준 시각으로 저장해요 (아직 이번 시간 차트가 안 나왔으면 이전 시간으로 저장하고 다음 실행 때 다시 받아요)
+      const hk = rows.basis;
       console.log(name, "차트 기준 시각:", hk + "시", hk === NOW ? "" : "(아직 이번 시간 갱신 전)");
       out.basis = hk;
       out.checked = hk + ":00";
       out.songs = rows.filter(isJK);
       keep(hk, out.songs);
     } else if (rows.length >= 50) {
+      out.basis = NOW;
       out.checked = kst();
       out.songs = rows.filter(isJK);
       keep(NOW, out.songs);
