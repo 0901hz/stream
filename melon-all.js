@@ -67,7 +67,7 @@
     if (!list.length) return '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
     return list.map(function (s) {
       return '<div class="ma-card" data-id="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.title) + ' 순위 그래프 보기"><h3>' + esc(s.title) + '</h3><p>' + esc(s.artist) + '</p><div class="ma-grid">' +
-        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r ? chgOf(k, s.id, cs[k], r.rank) : ""); }).join("") + '</div></div>';
+        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r ? chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank) : ""); }).join("") + '</div></div>';
     }).join("");
   }
 
@@ -98,6 +98,26 @@
     return d2 > 0 ? '<span class="mc-chg up">▲' + d2 + '</span>' : d2 < 0 ? '<span class="mc-chg down">▼' + (-d2) + '</span>' : '<span class="mc-chg same">유지</span>';
   }
 
+  // 피크 표시: 홈 카드와 같은 규칙 (지금까지 최고보다 높으면 피크, 떨어졌다가 최고와 같아지면 재피크, 그대로 유지면 없음)
+  function hbest(h, now) { var v = Object.keys(h || {}).filter(function (x) { return x.slice(0, 13) < now; }).map(function (x) { return h[x]; }).filter(function (x) { return typeof x === "number"; }); return v.length ? Math.min.apply(null, v) : 0; }
+  function hlast(h, now) { var ks = Object.keys(h || {}).filter(function (x) { return x.length === 13 && x < now; }).sort(); return ks.length ? h[ks[ks.length - 1]] : undefined; }
+  function pkOf(k, id, ch, rank) {
+    var h, now, p;
+    if (EXT[k] !== undefined) {
+      var e = EXT[k] || {}, r0 = ch.ranks[id];
+      if (!e.history || !r0) return "";
+      h = e.history[r0.title]; now = String(e.checked || "").slice(0, 13); p = r0.prev;
+    } else if (k === "top" || k === "hot100") {
+      now = String(db.checked || "").slice(0, 13);
+      h = k === "top" ? (db.songs[id] || {}).history : db.charts && db.charts.hot100 && db.charts.hot100.history && db.charts.hot100.history[id];
+      if (!h) return "";
+      p = hlast(h, now);
+    } else return "";
+    var b = hbest(h, now);
+    var t = !b || rank < b ? "피크" : rank === b && p != null && p > b ? "재피크" : "";
+    return t ? '<em class="nc-pk ma-pk">' + t + "</em>" : "";
+  }
+
   function byChart(cs) {
     return KEYS.map(function (k) {
       var ch = cs[k], ids = Object.keys(ch.ranks).sort(function (a, b) { return ch.ranks[a].rank - ch.ranks[b].rank; });
@@ -107,7 +127,7 @@
       return h + '<div class="mc-list' + (like ? "" : " nolike") + '"><div class="mc-hd"><span class="h-rk">순위</span><span class="h-tx">곡정보</span><span class="h-al">앨범</span>' + (like ? '<span class="h-lk">좋아요</span>' : "") + '</div>' + ids.map(function (id) {
         var r = ch.ranks[id], s = (db.songs || {})[id] || {}, img = r.img || s.img || "";
         return '<div class="mc-row" data-id="' + esc(id) + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + ' tabindex="0" role="button" aria-label="' + esc(r.title) + ' 순위 기록 보기">' +
-          '<span class="mc-rk">' + r.rank + '</span><span class="mc-cg">' + chgOf(k, id, ch, r.rank) + '</span>' +
+          '<span class="mc-rk">' + r.rank + '</span><span class="mc-cg">' + chgOf(k, id, ch, r.rank) + pkOf(k, id, ch, r.rank) + '</span>' +
           (img ? '<img class="mc-th" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="mc-th"></span>') +
           '<div class="mc-tx"><h3>' + esc(r.title) + '</h3><p>' + esc(ar(r.artist)) + '</p></div>' +
           '<span class="mc-al">' + esc(s.album || "") + '</span>' +
