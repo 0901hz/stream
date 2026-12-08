@@ -163,7 +163,7 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
 
     let rows = [], skip = false;
     out.basis = old.basis || "";
-    const done = out.basis ? out.basis === NOW : out.hours.includes(NOW);   // 차트에 적힌 시각이 이번 시간일 때만 끝난 걸로 봐요
+    const done = out.basis === NOW;   // 차트에 적힌 시각이 이번 시간일 때만 끝난 걸로 봐요 (예전 기록엔 basis 가 없어서 한 번은 다시 받아요)
     if (done && !BACK.length) { console.log(name, "이번 시간은 이미 저장했어요 (요청 안 함)"); skip = true; }   // 한 시간에 한 번만 요청해서 차단을 줄여요
     if (!skip) try { rows = await fn(); } catch (e) { console.log(name, "지금 차트 실패:", e.message); }
     if (!skip) console.log(name, "차트 줄 수:", rows.length);
