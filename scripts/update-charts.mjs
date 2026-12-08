@@ -55,7 +55,7 @@ async function genie(hr, day) {
 async function bugs(hr, day) {
   const q = hr ? `?chartdate=${hr.slice(0, 10).replace(/-/g, "")}&charthour=${hr.slice(11, 13)}` : "";
   const h = day ? await get(`https://music.bugs.co.kr/chart/track/day/total?chartdate=${day.replace(/-/g, "")}`, "https://music.bugs.co.kr/chart")
-    : await get("https://music.bugs.co.kr/chart/track/realtime/total" + q, "https://music.bugs.co.kr/chart");
+    : await get("https://music.bugs.co.kr/chart/track/realtime/total" + q + (q ? "&" : "?") + "_t=" + Date.now(), "https://music.bugs.co.kr/chart");   // _t: 중간(Worker)에서 예전 페이지를 다시 주지 않게
   const rows = [];
   if (!hr && !day) rows.basis = pageHour(h);
   let parts = h.split(/<tr\s+rowType="track"/i).slice(1);
