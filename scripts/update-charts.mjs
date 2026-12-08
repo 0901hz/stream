@@ -73,11 +73,15 @@ async function bugs(hr, day) {
 async function flo(hr, day) {
   if (hr || day) return [];   // 지난 시간·일간은 없어요
   const j = JSON.parse(await get("https://api.music-flo.com/display/v1/browser/chart/1/track/list?size=100", "https://www.music-flo.com/"));
-  return ((j.data && j.data.trackList) || []).map((t, i) => ({
+  // 플로는 정각보다 늦게 갱신돼요. "24시간 집계 (21시 기준)" 에서 몇 시 차트인지 읽어요
+  const bh = String((j.data && j.data.basedOnUpdate) || "").match(/(\d{1,2})\s*시/);
+  const rows = ((j.data && j.data.trackList) || []).map((t, i) => ({
     id: String(t.id || ""), rank: i + 1, title: t.name || "",
     artist: (t.artistList || []).map((a) => a.name).join(", ") || (t.representationArtist || {}).name || "",
     album: (t.album || {}).title || "", img: (((t.album || {}).imgList || [])[0] || {}).url || "",
   }));
+  if (bh) rows.basisHour = bh[1].padStart(2, "0");
+  return rows;
 }
 
 // 지난 시간 채우기: Actions 실행 때 "지난 시간" 칸에 19 또는 18,19 처럼 적으면 오늘 그 시간 순위를 가져와요
@@ -150,10 +154,21 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
     while (dk.length > 60) delete out.daily[dk.shift()];   // 최근 60일만 보관
 
     let rows = [], skip = false;
-    if (out.hours.includes(NOW) && !BACK.length) { console.log(name, "이번 시간은 이미 저장했어요 (요청 안 함)"); skip = true; }   // 한 시간에 한 번만 요청해서 차단을 줄여요
+    out.basis = old.basis || "";
+    const done = name === "flo" ? out.basis === NOW : out.hours.includes(NOW);   // 플로는 "몇 시 기준" 차트를 실제로 받았을 때만 끝난 걸로 봐요
+    if (done && !BACK.length) { console.log(name, "이번 시간은 이미 저장했어요 (요청 안 함)"); skip = true; }   // 한 시간에 한 번만 요청해서 차단을 줄여요
     if (!skip) try { rows = await fn(); } catch (e) { console.log(name, "지금 차트 실패:", e.message); }
     if (!skip) console.log(name, "차트 줄 수:", rows.length);
-    if (rows.length >= 50) {
+    if (rows.length >= 50 && name === "flo" && rows.basisHour) {
+      // 플로: 차트에 적힌 기준 시각으로 저장해요 (아직 이번 시간 차트가 안 나왔으면 이전 시간으로 저장하고 다음 실행 때 다시 받아요)
+      let hk = NOW.slice(0, 11) + rows.basisHour;
+      if (hk > NOW) hk = prevHour(NOW.slice(0, 11) + "00").slice(0, 11) + rows.basisHour;   // 자정 넘어 전날 23시 기준인 경우
+      console.log(name, "차트 기준 시각:", hk + "시", hk === NOW ? "" : "(아직 이번 시간 갱신 전)");
+      out.basis = hk;
+      out.checked = hk + ":00";
+      out.songs = rows.filter(isJK);
+      keep(hk, out.songs);
+    } else if (rows.length >= 50) {
       out.checked = kst();
       out.songs = rows.filter(isJK);
       keep(NOW, out.songs);
