@@ -1,9 +1,9 @@
 {
-  "checked": "2026-12-08 11:00",
+  "checked": "2026-12-08 12:00",
   "songs": [
     {
       "id": "6520369",
-      "rank": 5,
+      "rank": 8,
       "title": "Love is Blind (Feat. Jung Kook of BTS)",
       "artist": "코드 쿤스트",
       "album": "Prankstar",
@@ -125,7 +125,8 @@
     "2026-12-08 08",
     "2026-12-08 09",
     "2026-12-08 10",
-    "2026-12-08 11"
+    "2026-12-08 11",
+    "2026-12-08 12"
   ],
   "history": {
     "Love is Blind (Feat. Jung Kook of BTS)": {
@@ -241,7 +242,8 @@
       "2026-12-08 08": 5,
       "2026-12-08 09": 5,
       "2026-12-08 10": 5,
-      "2026-12-08 11": 5
+      "2026-12-08 11": 5,
+      "2026-12-08 12": 8
     },
     "Seven (feat. Latto) - Clean Ver.": {
       "2026-12-03 23": 96,
@@ -260,6 +262,9 @@
     },
     "2026-12-06": {
       "Love is Blind (Feat. Jung Kook of BTS)": 11
+    },
+    "2026-12-07": {
+      "Love is Blind (Feat. Jung Kook of BTS)": 6
     }
   },
   "miss": {}
