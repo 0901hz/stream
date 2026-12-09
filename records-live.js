@@ -456,32 +456,6 @@
       [].forEach.call(ov.querySelectorAll('[data-w="' + w + '"] .dt-dp'), function (b) { b.classList.toggle("on", SEL[w].indexOf(b.dataset.d) >= 0); });
       [].forEach.call(ov.querySelectorAll('[data-p="' + w + '"] .dt-h tr[data-day]'), function (tr) { tr.classList.toggle("sel", SEL[w].indexOf(tr.dataset.day) >= 0); });
       [].forEach.call(ov.querySelectorAll('[data-p="' + w + '"] .hg-pill'), function (b) { b.classList.toggle("g", SEL[w].indexOf(b.dataset.day) >= 0); });
-      lens(box, m, p === NV.slice(0, 10) ? NV : p + " 23");
-    }
-    // 그래프를 손가락으로 밀면 유리 돋보기가 따라가며 그 시각 순위를 보여 줘요
-    function lens(box, m, end) {
-      var svg = box.querySelector(".dt-svg"); if (!svg) return;
-      var vb = svg.viewBox.baseVal, W = vb.width, H = vb.height, mob = W < 400, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
-      var day = end.slice(0, 10), nowH = +end.slice(11, 13), pts = [];
-      for (var hh = 0; hh <= nowH; hh++) { var r = m[day + " " + pad(hh)]; if (typeof r === "number") pts.push([hh, r]); }
-      if (!pts.length) return;
-      box.style.position = "relative";
-      var ln = document.createElement("i"), tp = document.createElement("b");
-      ln.className = "hgr-lens"; tp.className = "hgr-tip"; box.appendChild(ln); box.appendChild(tp);
-      function at(p) {
-        var sx = svg.getBoundingClientRect(), bx = box.getBoundingClientRect(), k = sx.width / W;
-        var x = (L + P + p[0] / 23 * (W - L - R - P)) * k + sx.left - bx.left, y = (T + (p[1] - 1) / 99 * (H - T - B)) * k + sx.top - bx.top;
-        ln.style.left = tp.style.left = x + "px"; ln.style.top = y + "px"; tp.style.top = (y - 18) + "px";
-        tp.textContent = p[0] + "시 " + p[1] + "위";
-      }
-      function near(cx) {
-        var sx = svg.getBoundingClientRect(), i = ((cx - sx.left) / (sx.width / W) - L - P) / (W - L - R - P) * 23, best = pts[0];
-        pts.forEach(function (q) { if (Math.abs(q[0] - i) < Math.abs(best[0] - i)) best = q; }); return best;
-      }
-      function mv(e) { at(near((e.touches ? e.touches[0] : e).clientX)); }
-      svg.addEventListener("pointerdown", mv); svg.addEventListener("pointermove", function (e) { if (e.buttons || e.pointerType !== "mouse") mv(e); else mv(e); });
-      svg.addEventListener("touchmove", mv, { passive: true });
-      requestAnimationFrame(function () { at(pts[pts.length - 1]); });   // 처음엔 지금 시각에
     }
     function setCmp(d, w) {
       var t = NV.slice(0, 10); w = w || "top";
@@ -595,5 +569,4 @@
   }).catch(function () {
     box.innerHTML = '<p class="lv-empty">실시간 순위 기록은 자동 수집이 시작되면 이곳에 표시돼요.</p>';
   });
-
 })();
