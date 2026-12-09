@@ -369,3 +369,4 @@ body .lv-chg.same { color: var(--dim); }
 .ptr.ready { color: #0b0b0d; background: #ececee; }
 .ptr.spin svg { animation: ptrSpin .7s linear infinite; }
 @keyframes ptrSpin { to { transform: rotate(360deg); } }
+.share-toast.tap { border: 0; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }

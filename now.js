@@ -89,6 +89,9 @@
     var box = document.createElement("div"); box.className = "share-menu"; box.setAttribute("role", "menu");
     box.innerHTML = '<button type="button" data-k="img">순위 이미지 저장</button><button type="button" data-k="copy">글 복사</button><button type="button" data-k="x">X에 올리기</button>';
     document.body.appendChild(box);
+    var made = null, wait = [];   // 메뉴가 열리면 이미지를 미리 만들어 둬요 (누르자마자 공유 창이 뜨게)
+    shareCard(m, NAME, ref, function (b, name) { made = [b, name]; wait.splice(0).forEach(function (f) { f(b, name); }); });
+    function img(f) { if (made) f(made[0], made[1]); else wait.push(f); }
     var r = btn.getBoundingClientRect();
     box.style.top = (r.bottom + scrollY + 6) + "px"; box.style.right = Math.max(10, innerWidth - r.right - 4) + "px";
     function close() { box.remove(); document.removeEventListener("click", out, true); }
@@ -98,18 +101,15 @@
       var k = e.target.getAttribute("data-k"); if (!k) return;
       close();
       var txt = shareText(m, ref);
-      if (k === "img") shareCard(m, NAME, ref);
-      else if (k === "copy") {
-        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast("복사했어요"); }, function () {
-          var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("복사했어요"); } catch (er) {} ta.remove();
-        });
-      } else open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt), "_blank", "noopener");
+      if (k === "img") img(saveImg);
+      else if (k === "copy") copyText(txt, function () { toast("복사했어요"); });
+      else img(function (b, name) { postX(b, name, txt); });
     });
   }
   // 순위 이미지 만들기 (1080×1350) → 폰은 공유 창, PC는 내려받기
-  function shareCard(m, NAME, ref) {
+  function shareCard(m, NAME, ref, cb) {
     var im = new Image(); im.crossOrigin = "anonymous";
-    var done = false; function go(ok) { if (done) return; done = true; var f = document.fonts && document.fonts.ready; (f || Promise.resolve()).then(function () { draw(m, NAME, ref, ok ? im : null); }); }
+    var done = false; function go(ok) { if (done) return; done = true; var f = document.fonts && document.fonts.ready; (f || Promise.resolve()).then(function () { draw(m, NAME, ref, ok ? im : null, cb); }); }
     im.onload = function () { go(true); }; im.onerror = function () { go(false); };
     // 앨범 사진: 사이트에 있는 앨범 이미지(albums-data.js)를 먼저 써요 (멜론 이미지는 저장이 막힐 수 있어요)
     var k = base(m.title), own = "";
@@ -121,7 +121,7 @@
     var src = own || m.img;
     if (src) { im.src = src; setTimeout(function () { go(false); }, 2500); } else go(false);
   }
-  function draw(m, NAME, ref, art) {
+  function draw(m, NAME, ref, art, cb) {
     var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
     var x = c.getContext("2d"), F = getComputedStyle(document.body).fontFamily;
     function t(s, X, Y, size, w, col, al, sp) { x.font = w + " " + size + "px " + F; x.fillStyle = col; x.textAlign = al || "left"; if ("letterSpacing" in x) x.letterSpacing = (sp || 0) + "px"; x.fillText(s, X, Y); if ("letterSpacing" in x) x.letterSpacing = "0px"; }
@@ -173,13 +173,35 @@
     t("정국 음원정보팀", W / 2, cy + ch + 110, 30, "700", "rgba(255,255,255,0.85)", "center");
     t("0901hz.github.io/stream", W / 2, cy + ch + 156, 26, "500", "rgba(255,255,255,0.45)", "center", 1);
     try {
-      c.toBlob(function (b) {
-        var name = "jk-chart-" + ref.replace(/\D/g, "").slice(0, 10) + ".png", f = new File([b], name, { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
-        var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-      }, "image/png");
-    } catch (e) { if (art) draw(m, NAME, ref, null); }
+      c.toBlob(function (b) { cb(b, "jk-chart-" + ref.replace(/\D/g, "").slice(0, 10) + ".png"); }, "image/png");
+    } catch (e) { if (art) draw(m, NAME, ref, null, cb); }
+  }
+  function saveImg(b, name) {
+    var f = new File([b], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function copyText(txt, ok) {
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(ok, function () {
+      var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (er) {} ta.remove();
+    });
+  }
+  // X에 올리기: 폰은 공유 창에 이미지+글을 같이 넘겨요 (X 고르면 사진 붙은 채로 열림). PC는 이미지 저장 + 글 넣은 트윗 창
+  function postX(b, name, txt) {
+    var f = new File([b], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f], text: txt })) {
+      navigator.share({ files: [f], text: txt }).catch(function (e) { if (e && e.name === "NotAllowedError") tapToShare(f, txt); });
+      return;
+    }
+    saveImg(b, name);
+    open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt), "_blank", "noopener");
+    toast("이미지를 저장했어요 · 트윗에 첨부해 주세요");
+  }
+  function tapToShare(f, txt) {   // 이미지 만드는 사이 공유 권한이 풀리면 한 번 더 눌러서 열어요
+    var bt = document.createElement("button"); bt.type = "button"; bt.className = "share-toast tap"; bt.textContent = "눌러서 X에 공유하기";
+    bt.onclick = function () { bt.remove(); navigator.share({ files: [f], text: txt }).catch(function () {}); };
+    document.body.appendChild(bt); setTimeout(function () { bt.remove(); }, 6000);
   }
   function getJ(u) { return fetch(u + "?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; }); }
   function base(t) { return String(t || "").replace(/\s*[\(\[-].*$/, "").toLowerCase().replace(/[^0-9a-z가-힣]/g, ""); }
