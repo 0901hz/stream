@@ -34,7 +34,9 @@
     touch.href = k === "basic" ? "apple-touch-icon.png" : "icon-" + k + ".png";
     var mf = document.head.querySelector('link[rel="manifest"]');
     if (mf) mf.href = k === "basic" ? "manifest.webmanifest" : "manifest-" + k + ".webmanifest";
-    var pv = document.getElementById("ipPrev"); if (pv) pv.src = k === "basic" ? "icon-512.png" : "icon-" + k + ".png";
+    var src = k === "basic" ? "icon-512.png" : "icon-" + k + ".png";
+    var pv = document.getElementById("ipPrev"); if (pv) pv.src = src;
+    var bg = document.getElementById("ipBg"); if (bg) bg.style.backgroundImage = "url(" + src + ")";   // 미리보기 배경도 고른 앨범 분위기로
     [].forEach.call(document.querySelectorAll("#iconPick .ip-o"), function (b) { b.classList.toggle("on", b.dataset.ic === k); b.setAttribute("aria-pressed", b.dataset.ic === k ? "true" : "false"); });
   }
   var myIc = "basic"; try { myIc = localStorage.getItem("jkIcon") || "basic"; } catch (e) {}

@@ -93,7 +93,12 @@
   function shareMenu(btn, m, NAME, ref) {
     var old = document.querySelector(".share-menu"); if (old) { old.remove(); return; }
     var box = document.createElement("div"); box.className = "share-menu"; box.setAttribute("role", "menu");
-    box.innerHTML = '<small>이미지 저장</small><button type="button" data-k="img">지금 순위</button><button type="button" data-k="same">동시간 대비</button><hr><button type="button" data-k="copy">글 복사</button><button type="button" data-k="x">X에 올리기</button>';
+    function page(h) { box.innerHTML = '<div class="sm-pg">' + h + "</div>"; }
+    var HOME = '<button type="button" class="sub" data-go="now">지금 순위</button><button type="button" class="sub" data-go="same">동시간 대비</button><hr><button type="button" data-k="copy">글 복사</button>';
+    var SUB = { now: '<button type="button" class="sm-back" data-go="home">‹ 지금 순위</button><button type="button" data-k="img">이미지 저장</button><button type="button" data-k="x">X에 올리기</button>',
+                same: '<button type="button" class="sm-back" data-go="home">‹ 동시간 대비</button><button type="button" data-k="same">이미지 저장</button><button type="button" data-k="xsame">X에 올리기</button>' };
+    box.innerHTML = HOME;
+    box.addEventListener("click", function (e) { var g = e.target.getAttribute("data-go"); if (!g) return; e.stopPropagation(); page(g === "home" ? HOME : SUB[g]); });
     document.body.appendChild(box);
     var made = null, wait = [];   // 메뉴가 열리면 이미지를 미리 만들어 둬요 (누르자마자 공유 창이 뜨게)
     shareCard(m, NAME, ref, function (b, name) { made = [b, name]; wait.splice(0).forEach(function (f) { f(b, name); }); });
@@ -110,6 +115,7 @@
       if (k === "img") img(saveImg);
       else if (k === "same") withArt(m, function (art) { drawSame(m, NAME, ref, art, saveImg); });
       else if (k === "copy") copyText(txt, function () { toast("복사했어요"); });
+      else if (k === "xsame") withArt(m, function (art) { drawSame(m, NAME, ref, art, function (b, name) { postX(b, name, txt); }); });
       else img(function (b, name) { postX(b, name, txt); });
     });
   }

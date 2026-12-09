@@ -155,7 +155,7 @@
           <button type="button" class="rm-hd"><span><b>사이트 홈 화면에 추가</b><small>아이콘 고르고 앱처럼 바로 열기</small></span><i>›</i></button>
           <div class="rm-body">
             <p>고르면 내 폰 홈 화면에 이렇게 보여요. 이미 추가했다면 지우고 다시 추가해 주세요.</p>
-            <div class="ip-ph" aria-hidden="true"><div class="ip-gr"><div class="ap"><i></i><span>사진</span></div><div class="ap"><i></i><span>카메라</span></div><div class="ap"><i></i><span>멜론</span></div><div class="ap"><i></i><span>X</span></div><div class="ap"><i></i><span>위버스</span></div><div class="ap"><img id="ipPrev" src="icon-512.png" alt=""><span>정국음원정보팀</span></div><div class="ap"><i></i><span>스포티파이</span></div><div class="ap"><i></i><span>설정</span></div><div class="ap"><i></i><span>메시지</span></div><div class="ap"><i></i><span>지도</span></div><div class="ap"><i></i><span>날씨</span></div><div class="ap"><i></i><span>시계</span></div></div></div>
+            <div class="ip-ph" aria-hidden="true"><div class="ip-bg" id="ipBg"></div><div class="ip-gr"><div class="ap"><i></i><span>사진</span></div><div class="ap"><i></i><span>카메라</span></div><div class="ap"><i></i><span>멜론</span></div><div class="ap"><i></i><span>X</span></div><div class="ap"><i></i><span>위버스</span></div><div class="ap"><img id="ipPrev" src="icon-512.png" alt=""><span>정국음원정보팀</span></div><div class="ap"><i></i><span>스포티파이</span></div><div class="ap"><i></i><span>설정</span></div><div class="ap"><i></i><span>메시지</span></div><div class="ap"><i></i><span>지도</span></div><div class="ap"><i></i><span>날씨</span></div><div class="ap"><i></i><span>시계</span></div></div></div>
             <div class="ip" id="iconPick"><button type="button" class="ip-o" data-ic="basic"><img src="icon-512.png" alt="" loading="lazy" width="56" height="56"><span>기본</span></button><button type="button" class="ip-o" data-ic="golden"><img src="icon-golden.png" alt="" loading="lazy" width="56" height="56"><span>GOLDEN</span></button><button type="button" class="ip-o" data-ic="seven"><img src="icon-seven.png" alt="" loading="lazy" width="56" height="56"><span>SEVEN</span></button><button type="button" class="ip-o" data-ic="3d"><img src="icon-3d.png" alt="" loading="lazy" width="56" height="56"><span>3D</span></button><button type="button" class="ip-o" data-ic="neverletgo"><img src="icon-neverletgo.png" alt="" loading="lazy" width="56" height="56"><span>Never Let Go</span></button><button type="button" class="ip-o" data-ic="prankstar"><img src="icon-prankstar.png" alt="" loading="lazy" width="56" height="56"><span>Love is Blind</span></button></div>
             <p class="ip-tip">고른 뒤 <b>사파리 공유 버튼 → 홈 화면에 추가</b><br>안드로이드는 크롬 ⋮ → 홈 화면에 추가</p>
             <button type="button" class="rm-ok">했어요</button>
@@ -291,8 +291,8 @@
   (function () {
     var KEY = "guideRoadmap", st = [].slice.call(document.querySelectorAll(".rm-st"));
     if (!st.length) return;
-    var done = st.map(function () { return 0; });
-    try { var v = JSON.parse(localStorage.getItem(KEY) || "[]"); if (v.length === done.length) done = v; } catch (e) {}
+    var done = st.map(function () { return 0; });   // 단계가 늘어도 예전 체크는 유지해요
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "[]"); if (v.length && v.length <= done.length) v.forEach(function (x, i) { done[i] = x; }); } catch (e) {}
     function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
     function draw() {
       var n = done.filter(Boolean).length, nx = done.indexOf(0);
@@ -309,9 +309,10 @@
     st.forEach(function (e, i) {
       e.querySelector(".rm-hd").addEventListener("click", function () { e.classList.toggle("op"); });
       e.querySelector(".rm-ok").addEventListener("click", function () {
-        done[i] = done[i] ? 0 : 1; save();
-        if (done[i]) openOnly(done.indexOf(0));
-        draw();
+        var b = this;
+        if (done[i] || matchMedia("(prefers-reduced-motion: reduce)").matches) { done[i] = done[i] ? 0 : 1; save(); if (done[i]) openOnly(done.indexOf(0)); draw(); return; }
+        b.classList.add("yes"); b.textContent = "✓ 완료";   // 눌렀다가 초록 체크로 바뀐 뒤 다음 단계로
+        setTimeout(function () { b.classList.remove("yes"); done[i] = 1; save(); openOnly(done.indexOf(0)); draw(); }, 700);
       });
     });
     document.getElementById("rmReset").addEventListener("click", function () { done = done.map(function () { return 0; }); save(); openOnly(-1); draw(); });
