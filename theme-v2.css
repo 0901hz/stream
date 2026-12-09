@@ -366,8 +366,12 @@ body .lv-chg.same { color: var(--dim); }
 
 /* 당겨서 새로고침 (홈 화면 앱) */
 .ptr { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; z-index: 200; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: #ececee; background: rgba(28, 28, 34, 0.9); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 50%; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); opacity: 0; transform: translate(-50%, -50px); transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), opacity .25s; pointer-events: none; }
-.ptr.ready { color: #0b0b0d; background: #ececee; }
-.ptr.spin svg { animation: ptrSpin .7s linear infinite; }
+.ptr { width: 40px; height: 40px; }
+.ptr img { display: block; width: 28px; height: 28px; }
+.ptr.ready { background: rgba(232, 193, 112, 0.28); border-color: rgba(232, 193, 112, 0.7); }
+.ptr.ready img { animation: ptrHop .45s cubic-bezier(.34, 1.56, .64, 1); }
+.ptr.spin img { animation: ptrSpin .8s cubic-bezier(.5, 0, .5, 1) infinite; }
+@keyframes ptrHop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-8px) scale(1.12); } 100% { transform: translateY(0) scale(1); } }
 @keyframes ptrSpin { to { transform: rotate(360deg); } }
 .share-toast.tap { border: 0; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .share-menu small { padding: 8px 14px 2px; font-size: 11.5px; font-weight: 600; color: var(--dim); }
@@ -376,3 +380,7 @@ body .lv-chg.same { color: var(--dim); }
 .dt-sec2 { display: flex; align-items: center; }
 .hg-share { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 600; color: #c8c8ce; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 99px; cursor: pointer; }
 .hg-share:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+
+/* 사이트 이름 앞 토끼 */
+.logo.has-bun { display: inline-flex; align-items: center; gap: 5px; padding-left: 4px; }
+.logo.has-bun img { width: 20px; height: 20px; flex: none; }

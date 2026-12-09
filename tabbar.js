@@ -26,6 +26,10 @@
     document.head.appendChild(el);
   });
 
+  // 사이트 이름 앞에 금색 토끼
+  var logo = document.querySelector("header .logo");
+  if (logo && !logo.querySelector("img")) { logo.classList.add("has-bun"); logo.insertAdjacentHTML("afterbegin", '<img src="ptr-bunny.png" alt="" width="20" height="20">'); }
+
   var vp = document.querySelector('meta[name="viewport"]');
   if (vp && !/viewport-fit/.test(vp.content)) vp.content += ", viewport-fit=cover";
 
@@ -164,7 +168,7 @@
   if (!app) return;   // 브라우저에서는 브라우저 새로고침을 써요
   var ind = document.createElement("div");
   ind.className = "ptr"; ind.setAttribute("aria-hidden", "true");
-  ind.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+  ind.innerHTML = '<img src="ptr-bunny.png" alt="" width="34" height="34">';   // 금색 토끼
   document.body.appendChild(ind);
   var y0 = null, d = 0, MAX = 90, GO = 64;
   addEventListener("touchstart", function (e) { y0 = scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; d = 0; }, { passive: true });
@@ -173,7 +177,7 @@
     d = Math.max(0, Math.min(MAX, (e.touches[0].clientY - y0) * 0.5));
     if (d <= 0) return;
     ind.style.transition = "none";
-    ind.style.transform = "translate(-50%," + (d - 50) + "px) rotate(" + d * 4 + "deg)";
+    ind.style.transform = "translate(-50%," + (d - 50) + "px) rotate(" + Math.sin(d / 9) * 10 + "deg)";   // 당기는 동안 살랑살랑
     ind.style.opacity = Math.min(1, d / GO);
     ind.classList.toggle("ready", d >= GO);
   }, { passive: true });

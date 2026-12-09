@@ -335,6 +335,7 @@
   }
 
 
+  var BUN2 = new Image(); BUN2.src = "ptr-bunny.png";
   // ── 시간별 순위 이미지 (사이트 칸 색 그대로) ──
   function shareGrid(s, chartName, day, grid) {
     if (!grid) return;
@@ -374,7 +375,9 @@
         if (d.u) t(d.u, X + cwid / 2, Y + 128, 22, "800", d.uc, "center");
       });
       t("▲▼ 어제 같은 시간 대비", gx, gy + 3 * (chh + gap) + 34, 22, "500", "rgba(255,255,255,0.45)");
-      t("정국 음원정보팀", W / 2, cy + ch + 70, 28, "700", "rgba(255,255,255,0.85)", "center");
+      var bn = BUN2, bs = 45; x.font = "700 28px " + F; var tw = x.measureText("정국 음원정보팀").width, ok = bn.complete && bn.naturalWidth, sx = W / 2 - ((ok ? bs + 10 : 0) + tw) / 2;
+      if (ok) { x.drawImage(bn, sx, cy + ch + 70 - bs * 0.78, bs, bs); sx += bs + 10; }
+      t("정국 음원정보팀", sx, cy + ch + 70, 28, "700", "rgba(255,255,255,0.85)");
       t("0901hz.github.io/stream", W / 2, cy + ch + 112, 24, "500", "rgba(255,255,255,0.45)", "center", 1);
       c.toBlob(function (bl) {
         var name = "jk-hourly-" + day.replace(/\D/g, "") + ".png", f = new File([bl], name, { type: "image/png" });
