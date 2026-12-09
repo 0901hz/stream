@@ -17,7 +17,7 @@
    ["meta", { name: "apple-mobile-web-app-capable", content: "yes" }],
    ["meta", { name: "mobile-web-app-capable", content: "yes" }],
    ["meta", { name: "apple-mobile-web-app-status-bar-style", content: "black" }],
-   ["meta", { name: "apple-mobile-web-app-title", content: "정국음원" }],
+   ["meta", { name: "apple-mobile-web-app-title", content: "정국음원정보팀" }],
    ["meta", { name: "theme-color", content: "#0b0b0d" }]].forEach(function (x) {
     var k = x[1].rel ? 'link[rel="' + x[1].rel + '"]' : 'meta[name="' + x[1].name + '"]';
     if (document.head.querySelector(k)) return;
