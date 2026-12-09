@@ -26,6 +26,24 @@
     document.head.appendChild(el);
   });
 
+  // 홈 화면 아이콘: 스밍준비 8단계에서 고른 아이콘으로 (이 폰에만 기억)
+  var IC = ["basic", "golden", "seven", "3d", "neverletgo", "prankstar"];
+  function setIcon(k) {
+    if (IC.indexOf(k) < 0) k = "basic";
+    var touch = document.head.querySelector('link[rel="apple-touch-icon"]') || document.head.appendChild(Object.assign(document.createElement("link"), { rel: "apple-touch-icon" }));
+    touch.href = k === "basic" ? "apple-touch-icon.png" : "icon-" + k + ".png";
+    var mf = document.head.querySelector('link[rel="manifest"]');
+    if (mf) mf.href = k === "basic" ? "manifest.webmanifest" : "manifest-" + k + ".webmanifest";
+    [].forEach.call(document.querySelectorAll("#iconPick .ip-o"), function (b) { b.classList.toggle("on", b.dataset.ic === k); b.setAttribute("aria-pressed", b.dataset.ic === k ? "true" : "false"); });
+  }
+  var myIc = "basic"; try { myIc = localStorage.getItem("jkIcon") || "basic"; } catch (e) {}
+  setTimeout(function () { setIcon(myIc); }, 0);   // manifest 줄이 만들어진 다음에
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("#iconPick .ip-o"); if (!b) return;
+    try { localStorage.setItem("jkIcon", b.dataset.ic); } catch (er) {}
+    setIcon(b.dataset.ic);
+  });
+
   // 사이트 이름 앞에 금색 토끼
   var logo = document.querySelector("header .logo");
   if (logo && !logo.querySelector("img")) { logo.classList.add("has-bun"); logo.insertAdjacentHTML("afterbegin", '<img src="ptr-bunny.png" alt="" width="20" height="20">'); }

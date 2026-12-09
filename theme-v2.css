@@ -384,3 +384,11 @@ body .lv-chg.same { color: var(--dim); }
 /* 사이트 이름 앞 토끼 */
 .logo.has-bun { display: inline-flex; align-items: center; gap: 5px; padding-left: 4px; }
 .logo.has-bun img { width: 20px; height: 20px; flex: none; }
+
+/* 스밍준비 8단계: 홈 화면 아이콘 고르기 */
+.ip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; margin: 12px 0 6px; }
+.ip-o { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; font: inherit; font-size: 12px; color: #c8c8ce; background: none; border: 0; cursor: pointer; }
+.ip-o img { width: 72px; height: 72px; border-radius: 17px; border: 2px solid transparent; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), border-color .2s; }
+.ip-o:active img { transform: scale(.92); }
+.ip-o.on { color: #fff; font-weight: 700; }
+.ip-o.on img { border-color: #e8c170; box-shadow: 0 0 0 3px rgba(232, 193, 112, 0.25); }
