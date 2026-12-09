@@ -334,6 +334,56 @@
       '<div class="dt-vert">' + pills + grids + '<p class="hg-note">▲▼ 어제 같은 시간 대비 · 파란 점 = 그래프 표시</p></div>';
   }
 
+
+  // ── 시간별 순위 이미지 (사이트 칸 색 그대로) ──
+  function shareGrid(s, chartName, day, grid) {
+    if (!grid) return;
+    var F = getComputedStyle(document.body).fontFamily, B = function (t) { return String(t || "").replace(/\s*[\(\[-].*$/, "").toLowerCase().replace(/[^0-9a-z가-힣]/g, ""); };
+    var own = ""; (typeof ALBUMS !== "undefined" ? ALBUMS : []).some(function (al) { var hit = B(al.title) === B(s.title) || (al.tracks || []).some(function (t) { return B(t) === B(s.title); }); if (hit && al.image) own = al.image; return hit && own; });
+    var cells = [].map.call(grid.querySelectorAll(".hc"), function (c) {
+      var cs = getComputedStyle(c), b = c.querySelector("b"), u = c.querySelector("u"), sm = c.querySelector("small");
+      return { bg: cs.backgroundColor, fz: c.classList.contains("fz"), now: c.classList.contains("now"), h: sm.textContent, v: b.textContent.trim(), vc: getComputedStyle(b).color, sc: getComputedStyle(sm).color, u: u ? u.textContent.trim() : "", uc: u ? getComputedStyle(u).color : "" };
+    });
+    var im = new Image(), done = false; im.crossOrigin = "anonymous";
+    function go(ok) { if (done) return; done = true; (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { paint(ok ? im : null); }); }
+    im.onload = function () { go(true); }; im.onerror = function () { go(false); };
+    var src = own || s.img; if (src) { im.src = src; setTimeout(function () { go(false); }, 2500); } else go(false);
+    function paint(art) {
+      var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+      function t(str, X, Y, size, w, col, al, sp) { x.font = w + " " + size + "px " + F; x.fillStyle = col; x.textAlign = al || "left"; if ("letterSpacing" in x) x.letterSpacing = (sp || 0) + "px"; x.fillText(str, X, Y); if ("letterSpacing" in x) x.letterSpacing = "0px"; }
+      function rr(X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+      if (art) { x.filter = "blur(60px) saturate(140%)"; x.drawImage(art, -200, -200, W + 400, H + 400); x.filter = "none"; x.fillStyle = "rgba(8,8,12,0.62)"; x.fillRect(0, 0, W, H); }
+      else { var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2a2236"); g.addColorStop(0.5, "#141419"); g.addColorStop(1, "#1d2230"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+      var cy = 170, ch = 920, cx = 70, cw = W - 140, px = cx + 56;
+      x.save(); x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 80; x.shadowOffsetY = 30; rr(cx, cy, cw, ch, 52); x.fillStyle = "rgba(22,22,28,0.85)"; x.fill(); x.restore();
+      x.strokeStyle = "rgba(255,255,255,0.12)"; x.lineWidth = 2; rr(cx, cy, cw, ch, 52); x.stroke();
+      t("HOURLY CHART · " + chartName.toUpperCase(), px, cy + 86, 26, "700", "rgba(255,255,255,0.55)", "left", 3);
+      t(day.slice(5).replace("-", "."), cx + cw - 56, cy + 86, 28, "700", "rgba(255,255,255,0.6)", "right");
+      var A = 120, ay = cy + 120;
+      x.save(); rr(px, ay, A, A, 18); x.clip(); if (art) x.drawImage(art, px, ay, A, A); else { x.fillStyle = "#33303d"; x.fillRect(px, ay, A, A); } x.restore();
+      t(String(s.title).replace(/\s*\((feat|with)[^)]*\)/i, "").trim(), px + A + 32, ay + 62, 52, "800", "#fff", "left", -1);
+      t(String(s.artist || "").replace(/&nbsp;/g, " ").replace(/\s*\(.*?\)/g, ""), px + A + 32, ay + 104, 28, "500", "rgba(255,255,255,0.55)");
+      var gx = px, gw = cw - 112, gap = 12, cwid = (gw - gap * 7) / 8, chh = 150, gy = ay + A + 60;
+      cells.forEach(function (d, i) {
+        var X = gx + (i % 8) * (cwid + gap), Y = gy + Math.floor(i / 8) * (chh + gap);
+        x.fillStyle = d.bg; rr(X, Y, cwid, chh, 14); x.fill();
+        if (d.fz) { x.setLineDash([8, 6]); x.strokeStyle = "#3a3a42"; x.lineWidth = 2; rr(X + 1, Y + 1, cwid - 2, chh - 2, 13); x.stroke(); x.setLineDash([]); }
+        if (d.now) { x.strokeStyle = "#dcdce1"; x.lineWidth = 4; rr(X + 2, Y + 2, cwid - 4, chh - 4, 12); x.stroke(); }
+        t(d.h, X + cwid / 2, Y + 36, 22, "500", d.sc, "center");
+        if (d.v) t(d.v, X + cwid / 2, Y + 90, 40, "800", d.vc, "center");
+        if (d.u) t(d.u, X + cwid / 2, Y + 128, 22, "800", d.uc, "center");
+      });
+      t("▲▼ 어제 같은 시간 대비", gx, gy + 3 * (chh + gap) + 34, 22, "500", "rgba(255,255,255,0.45)");
+      t("정국 음원정보팀", W / 2, cy + ch + 70, 28, "700", "rgba(255,255,255,0.85)", "center");
+      t("0901hz.github.io/stream", W / 2, cy + ch + 112, 24, "500", "rgba(255,255,255,0.45)", "center", 1);
+      c.toBlob(function (bl) {
+        var name = "jk-hourly-" + day.replace(/\D/g, "") + ".png", f = new File([bl], name, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }, "image/png");
+    }
+  }
   var SONGS = {}, NOW = "", DB = null, EXT = {};
   var EXTN = { genie: "지니", bugs: "벅스", flo: "플로" };
   function bkey(t) { return String(t || "").toLowerCase().replace(/\s*[\(\[].*$/, "").replace(/\s+/g, " ").trim(); }
@@ -463,6 +513,17 @@
     ov.addEventListener("mouseover", tip); ov.addEventListener("click", tip);
     ov.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest(".dt-hit")) { var t = ov.querySelector(".dt-tip"); if (t && e.pointerType !== "touch") t.hidden = true; } });
     document.body.appendChild(ov);
+    // 시간별 순위 칸을 이미지로 공유 (제목 옆 버튼)
+    [].forEach.call(ov.querySelectorAll(".dt-pane .dt-sec2"), function (hd) {
+      if (!hd.closest(".dt-pane").querySelector(".hg")) return;
+      hd.insertAdjacentHTML("beforeend", '<button type="button" class="hg-share" aria-label="시간별 순위 이미지 공유"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button>');
+    });
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".hg-share"); if (!b) return;
+      var pane = b.closest(".dt-pane"), tabB = ov.querySelector('.dt-tabs button[data-t="' + pane.dataset.p + '"]');
+      var pill = pane.querySelector(".hg-pill.on") || pane.querySelector(".hg-pill"), gi = pill ? +pill.dataset.i : 0;
+      shareGrid(s, (tabB ? tabB.textContent : "").replace(/^TOP100$/, "멜론 TOP100").replace(/^HOT100$/, "멜론 HOT100"), pill ? pill.dataset.day : NV.slice(0, 10), pane.querySelectorAll(".hg")[gi]);
+    });
     Object.keys(M).forEach(draw);
     try { if (localStorage.getItem("dtOrd") === "asc") [].forEach.call(ov.querySelectorAll(".dt-ord"), function (b) { flip(b, true); }); } catch (er) {}
     showTab(tab);
