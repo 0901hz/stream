@@ -283,7 +283,7 @@ body .lv-chg.same { color: var(--dim); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
 
 /* 숫자 굴러가기 */
-.od { display: inline-flex; height: 1.15em; line-height: 1.15em; overflow: hidden; vertical-align: bottom; }
+.od { display: inline-flex; height: 1.15em; line-height: 1.15em; overflow: hidden; vertical-align: -0.22em; }
 .od-c { display: flex; flex-direction: column; transition: transform .7s cubic-bezier(.22, 1.2, .36, 1); }
 .od-c > span { flex: none; height: 1.15em; }
 
@@ -327,4 +327,19 @@ body .lv-chg.same { color: var(--dim); }
   .od-c, .gt-pill, .ma-card, .now-box, .st-row, .nc { transition: none; }
   .now-wait.sk, .lv-empty.sk, .ci-ov, .ci-box { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
+
+/* 홈 차트 카드: "3분 전" · 순위 이미지 저장 버튼 */
+.now-ago { color: #8fd19e; }
+.now-ago.old { color: #8a8a92; }
+.nc-share { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -6px -6px -6px 4px; color: #b8b8c2; border-radius: 99px; cursor: pointer; }
+.nc-share:hover, .nc-share:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.08); outline: none; }
+
+/* 하단 탭: 더보기 없이 전부 한 줄 · 옆으로 밀기 */
+@media (max-width: 600px) {
+  .tabbar.scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .tabbar.scroll::-webkit-scrollbar { display: none; }
+  .tabbar.scroll .tb-i { flex: 0 0 68px; }
+  .tabbar.scroll .tb-pill { width: 68px; transform: none; transition: left .42s cubic-bezier(.34, 1.56, .64, 1), width .42s cubic-bezier(.34, 1.56, .64, 1); }
+  .tabbar.scroll.end { -webkit-mask-image: none; mask-image: none; }
 }

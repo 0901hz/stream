@@ -37,6 +37,92 @@
     a.className = "now-box now-m"; a.href = "streams.html#melon"; a.innerHTML = html;
     cells[0].replaceWith(a);
   }
+  // 갱신 시각 옆 "3분 전" (1분마다 다시 계산)
+  function ago() {
+    document.querySelectorAll(".now-ago").forEach(function (el) {
+      var t = Date.parse(el.getAttribute("data-at"));
+      if (!t) { el.textContent = ""; return; }
+      var m = Math.max(0, Math.floor((Date.now() - t) / 60000));
+      el.textContent = " · " + (m < 1 ? "방금" : m < 60 ? m + "분 전" : Math.floor(m / 60) + "시간 전");
+      el.classList.toggle("old", m >= 60);
+    });
+  }
+  setInterval(ago, 60000);
+
+  // 순위 이미지 만들기 (1080×1350) → 폰은 공유 창, PC는 내려받기
+  function shareCard(m, NAME, ref) {
+    var im = new Image(); im.crossOrigin = "anonymous";
+    var done = false; function go(ok) { if (done) return; done = true; var f = document.fonts && document.fonts.ready; (f || Promise.resolve()).then(function () { draw(m, NAME, ref, ok ? im : null); }); }
+    im.onload = function () { go(true); }; im.onerror = function () { go(false); };
+    // 앨범 사진: 사이트에 있는 앨범 이미지(albums-data.js)를 먼저 써요 (멜론 이미지는 저장이 막힐 수 있어요)
+    var k = base(m.title), own = "";
+    (typeof ALBUMS !== "undefined" ? ALBUMS : []).some(function (al) {
+      var hit = base(al.title) === k || (al.tracks || []).some(function (tr) { return base(tr) === k; });
+      if (hit && al.image) own = al.image;
+      return hit && own;
+    });
+    var src = own || m.img;
+    if (src) { im.src = src; setTimeout(function () { go(false); }, 2500); } else go(false);
+  }
+  function draw(m, NAME, ref, art) {
+    var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    var x = c.getContext("2d"), F = getComputedStyle(document.body).fontFamily;
+    function t(s, X, Y, size, w, col, al, sp) { x.font = w + " " + size + "px " + F; x.fillStyle = col; x.textAlign = al || "left"; if ("letterSpacing" in x) x.letterSpacing = (sp || 0) + "px"; x.fillText(s, X, Y); if ("letterSpacing" in x) x.letterSpacing = "0px"; }
+    function rr(X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+    // 배경: 앨범 사진을 크게 흐려서 깔고 어둡게 (사진이 없으면 차분한 그라데이션)
+    if (art) { x.filter = "blur(60px) saturate(140%)"; x.drawImage(art, -200, -200, W + 400, H + 400); x.filter = "none"; x.fillStyle = "rgba(8,8,12,0.55)"; x.fillRect(0, 0, W, H); }
+    else { var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2a2236"); g.addColorStop(0.5, "#141419"); g.addColorStop(1, "#1d2230"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    // 카드
+    var cx = 90, cy = 240, cw = W - 180, ch = 800;
+    x.save(); x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 80; x.shadowOffsetY = 30; rr(cx, cy, cw, ch, 56); x.fillStyle = "rgba(22,22,28,0.82)"; x.fill(); x.restore();
+    x.strokeStyle = "rgba(255,255,255,0.12)"; x.lineWidth = 2; rr(cx, cy, cw, ch, 56); x.stroke();
+    var hl = x.createLinearGradient(0, cy, 0, cy + 200); hl.addColorStop(0, "rgba(255,255,255,0.07)"); hl.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = hl; rr(cx, cy, cw, 200, 56); x.fill();
+    var px = cx + 70;
+    // 카드 위: 라벨 · 시각
+    t("REAL-TIME CHART", px, cy + 100, 26, "700", "rgba(255,255,255,0.5)", "left", 4);
+    t(ref.slice(0, 10).replace(/-/g, ".") + "  " + ref.slice(11, 13) + ":00", cx + cw - 70, cy + 100, 26, "600", "rgba(255,255,255,0.5)", "right", 1);
+    // 앨범 + 제목
+    var A = 230, ay = cy + 150;
+    x.save(); rr(px, ay, A, A, 28); x.clip();
+    if (art) x.drawImage(art, px, ay, A, A);
+    else { var g2 = x.createLinearGradient(px, ay, px + A, ay + A); g2.addColorStop(0, "#3a3446"); g2.addColorStop(1, "#22222a"); x.fillStyle = g2; x.fillRect(px, ay, A, A); t("♪", px + A / 2, ay + A / 2 + 36, 100, "600", "rgba(255,255,255,0.35)", "center"); }
+    x.restore();
+    x.strokeStyle = "rgba(255,255,255,0.1)"; rr(px, ay, A, A, 28); x.stroke();
+    var title = String(m.title).replace(/\s*\((feat|with)[^)]*\)/i, "").trim(), tx = px + A + 48, tw = cx + cw - 70 - tx, size = 64;
+    x.font = "800 " + size + "px " + F;
+    var lines = [""]; title.split(" ").forEach(function (w) { var n = (lines[lines.length - 1] + " " + w).trim(); if (x.measureText(n).width > tw && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = n; });
+    if (lines.length > 2) { size = 48; lines = lines.slice(0, 2); }
+    var ty = ay + A / 2 - (lines.length - 1) * (size / 2 + 4);
+    lines.forEach(function (l, i) { t(l, tx, ty + i * (size + 8), size, "800", "#fff", "left", -1); });
+    t(String(m.artist || "").replace(/&nbsp;/g, " ").replace(/\s*\(.*?\)/g, ""), tx, ty + (lines.length - 1) * (size + 8) + 58, 30, "500", "rgba(255,255,255,0.55)");
+    // 구분선
+    var ly = ay + A + 70; x.fillStyle = "rgba(255,255,255,0.1)"; x.fillRect(px, ly, cw - 140, 2);
+    // 순위: 5칸 한 줄 (가장 높은 순위만 금색 숫자)
+    var best = 999; NAME.forEach(function (n) { var r = m.c[n[0]]; if (r && r.rank < best) best = r.rank; });
+    var colW = (cw - 140) / NAME.length, ry = ly + 70;
+    NAME.forEach(function (n, i) {
+      var r = m.c[n[0]], mx = px + colW * i + colW / 2, top = r && r.rank === best;
+      if (i) { x.fillStyle = "rgba(255,255,255,0.08)"; x.fillRect(px + colW * i, ry - 10, 2, 220); }
+      t(n[1], mx, ry + 30, 24, "500", "rgba(255,255,255,0.5)", "center", 1);
+      if (!r) { t("–", mx, ry + 128, 56, "300", "rgba(255,255,255,0.25)", "center"); return; }
+      t(String(r.rank), mx, ry + 132, 88, "300", top ? "#fff" : "rgba(255,255,255,0.82)", "center", -3);
+      var chg = String(r.chg || "").replace(/<[^>]+>/g, "").trim();
+      if (chg) t(chg.replace("▲", "↑ ").replace("▼", "↓ "), mx, ry + 184, 24, "600", /▲|NEW/.test(chg) ? "#ff8fa3" : /▼/.test(chg) ? "#8fb8ff" : "rgba(255,255,255,0.35)", "center", 1);
+      var pk = String(r.pk || "").replace(/<[^>]+>/g, "").trim();
+      if (pk) t(pk.toUpperCase() === pk ? pk : pk, mx, ry + 224, 20, "700", "#e8c170", "center", 2);
+    });
+    // 카드 밖 아래: 사이트
+    t("정국 음원정보팀", W / 2, cy + ch + 110, 30, "700", "rgba(255,255,255,0.85)", "center");
+    t("0901hz.github.io/stream", W / 2, cy + ch + 156, 26, "500", "rgba(255,255,255,0.45)", "center", 1);
+    try {
+      c.toBlob(function (b) {
+        var name = "jk-chart-" + ref.replace(/\D/g, "").slice(0, 10) + ".png", f = new File([b], name, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }, "image/png");
+    } catch (e) { if (art) draw(m, NAME, ref, null); }
+  }
   function getJ(u) { return fetch(u + "?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; }); }
   function base(t) { return String(t || "").replace(/\s*[\(\[-].*$/, "").toLowerCase().replace(/[^0-9a-z가-힣]/g, ""); }
   function sign(p, r) {
@@ -70,7 +156,7 @@
     var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref, flo: !fH || fH < ref };   // 그 시간을 못 가져온 차트
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
-      if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now), lastBefore(s.history, now)) };
+      if (s.rank) { var e0 = add(s.title, s.artist); if (s.img && !e0.img) e0.img = s.img; } if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now), lastBefore(s.history, now)) };
     });
     var hp = hc && hc.periods ? hc.periods[Object.keys(hc.periods).sort().pop()] || {} : {};
     if (!bad.hot) Object.keys(hp).forEach(function (id) {
@@ -83,7 +169,8 @@
     });
     var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs", "flo"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
       .sort(function (x, y) { return x.best - y.best; });
-    var lb = '<p class="now-lb"><i class="' + (list.length ? "live" : "") + '"></i>차트 실시간<em>' + esc(ref.slice(11, 13)) + ":00 기준</em></p>";
+    var share = list.length ? '<span class="nc-share" role="button" tabindex="0" aria-label="순위 이미지 저장"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>' : "";
+    var lb = '<p class="now-lb"><i class="' + (list.length ? "live" : "") + '"></i>차트 실시간<em>' + esc(ref.slice(11, 13)) + ':00 기준<span class="now-ago" data-at="' + esc(db.checkedAt || "") + '"></span></em>' + share + "</p>";
     if (!list.length) {
       melonCell(lb + '<div class="now-list"><div class="now-item"><div class="now-rk"><b>-</b></div><div class="now-t"><b>지금 실시간 차트에 없어요</b><span>같이 스밍해서 다시 올려 봐요!</span></div></div></div>');
       return;
@@ -97,6 +184,13 @@
           return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : bad[n[0]] ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + "</div>";
         }).join("") + "</div></div>";
     }).join("") + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
+    ago();
+    var sb = document.querySelector(".nc-share"), top = show[0];
+    if (sb) {
+      var go = function (e) { e.preventDefault(); e.stopPropagation(); shareCard(top, NAME, ref); };
+      sb.addEventListener("click", go);
+      sb.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") go(e); });
+    }
   }).catch(function () {
     melonCell('<p class="now-lb">차트 실시간</p><p class="now-wait">실시간 순위는 자동 수집이 시작되면 보여요.</p>');
   });

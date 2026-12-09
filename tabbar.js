@@ -2,8 +2,7 @@
   var nav = document.querySelector("header nav");
   if (!nav || document.querySelector(".tabbar")) return;
 
-  var MAIN = ["index.html", "guide.html", "streams.html", "radio.html"];   // 하단 4칸 (유튜브는 더보기로)
-
+  
   // 라디오 신청 페이지: 모든 페이지 메뉴(PC 위쪽 메뉴 · 모바일 더보기)에 넣어요
   if (!nav.querySelector('a[href="radio.html"]')) {
     var ra = document.createElement("a");
@@ -13,6 +12,20 @@
     if (ch && ch.nextSibling) nav.insertBefore(ra, ch.nextSibling); else nav.appendChild(ra);
   }
 
+  // 홈 화면에 추가하면 주소창 없이 앱처럼 열려요
+  [["link", { rel: "manifest", href: "manifest.webmanifest" }],
+   ["meta", { name: "apple-mobile-web-app-capable", content: "yes" }],
+   ["meta", { name: "mobile-web-app-capable", content: "yes" }],
+   ["meta", { name: "apple-mobile-web-app-status-bar-style", content: "black" }],
+   ["meta", { name: "apple-mobile-web-app-title", content: "정국음원" }],
+   ["meta", { name: "theme-color", content: "#0b0b0d" }]].forEach(function (x) {
+    var k = x[1].rel ? 'link[rel="' + x[1].rel + '"]' : 'meta[name="' + x[1].name + '"]';
+    if (document.head.querySelector(k)) return;
+    var el = document.createElement(x[0]);
+    Object.keys(x[1]).forEach(function (a) { el.setAttribute(a, x[1][a]); });
+    document.head.appendChild(el);
+  });
+
   var vp = document.querySelector('meta[name="viewport"]');
   if (vp && !/viewport-fit/.test(vp.content)) vp.content += ", viewport-fit=cover";
 
@@ -20,62 +33,47 @@
   function label(a) { return (a.firstChild && a.firstChild.nodeType === 3 ? a.firstChild.textContent : a.textContent).trim(); }
   function icon(a) { var s = a.querySelector("svg"); return s ? s.outerHTML : ""; }
 
+  // 하단 탭: 메뉴 전부를 한 줄에 두고 옆으로 밀어서 봐요 (더보기 없음)
   var links = [].slice.call(nav.querySelectorAll("a"));
-  var main = MAIN.map(function (f) { return links.filter(function (a) { return file(a) === f; })[0]; }).filter(Boolean);
-  var more = links.filter(function (a) { return main.indexOf(a) < 0; });
-  var moreOn = more.some(function (a) { return a.classList.contains("on"); });
 
   var bar = document.createElement("div");
-  bar.className = "tabbar";
+  bar.className = "tabbar scroll";
   bar.setAttribute("role", "navigation");
   bar.setAttribute("aria-label", "하단 메뉴");
-  bar.innerHTML = main.map(function (a) {
+  bar.innerHTML = '<i class="tb-pill" aria-hidden="true"></i>' + links.map(function (a) {
     var on = a.classList.contains("on");
     return '<a class="tb-i' + (on ? " on" : "") + '" href="' + a.getAttribute("href") + '"' + (on ? ' aria-current="page"' : "") + ">" + icon(a) + "<span>" + label(a) + "</span></a>";
-  }).join("") +
-    '<button type="button" class="tb-i' + (moreOn ? " on" : "") + '" aria-haspopup="true" aria-expanded="false" aria-controls="tbSheet">' +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg><span>더보기</span></button>';
-
-  var sheet = document.createElement("div");
-  sheet.className = "tb-sheet";
-  sheet.id = "tbSheet";
-  sheet.innerHTML = more.map(function (a) {
-    return '<a href="' + a.getAttribute("href") + '"' + (a.classList.contains("on") ? ' class="on" aria-current="page"' : "") + ">" + icon(a) + label(a) + "</a>";
   }).join("");
-
-  document.body.appendChild(sheet);
   document.body.appendChild(bar);
 
   // 유리 알약: 지금 탭 자리에 두고, 다른 탭을 누르면 그 칸으로 튕기며 이동한 뒤 페이지를 열어요
-  var items = [].slice.call(bar.querySelectorAll(".tb-i"));
-  var pill = document.createElement("i");
-  pill.className = "tb-pill";
-  pill.setAttribute("aria-hidden", "true");
-  bar.style.setProperty("--n", items.length);
-  function place(i) { bar.style.setProperty("--i", i); bar.classList.toggle("has-pill", i >= 0); }
-  place(items.findIndex(function (b) { return b.classList.contains("on"); }));
-  bar.insertBefore(pill, bar.firstChild);
-  items.forEach(function (it, i) {
+  var items = [].slice.call(bar.querySelectorAll(".tb-i")), pill = bar.querySelector(".tb-pill");
+  function place(it) {
+    bar.classList.toggle("has-pill", !!it);
+    if (it) { pill.style.left = it.offsetLeft + "px"; pill.style.width = it.offsetWidth + "px"; }
+  }
+  var cur = items.filter(function (b) { return b.classList.contains("on"); })[0];
+  try { bar.scrollLeft = +sessionStorage.getItem("tbX") || 0; } catch (e) {}
+  if (cur) {
+    pill.style.transition = "none"; place(cur); void pill.offsetWidth; pill.style.transition = "";
+    var l = cur.offsetLeft, r = l + cur.offsetWidth;
+    if (l < bar.scrollLeft + 20 || r > bar.scrollLeft + bar.clientWidth - 20) bar.scrollLeft = l - (bar.clientWidth - cur.offsetWidth) / 2;
+  }
+  function edge() { bar.classList.toggle("end", bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 4); }
+  edge();
+  bar.addEventListener("scroll", function () { edge(); try { sessionStorage.setItem("tbX", bar.scrollLeft); } catch (e) {} }, { passive: true });
+  addEventListener("resize", function () { place(bar.querySelector(".tb-i.on")); });
+  items.forEach(function (it) {
     it.addEventListener("pointerdown", function () { it.classList.remove("pop"); void it.offsetWidth; it.classList.add("pop"); });
-    if (it.tagName !== "A") return;
     it.addEventListener("click", function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || it.classList.contains("on")) return;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       e.preventDefault();
       items.forEach(function (b) { b.classList.toggle("on", b === it); });
-      place(i);
+      place(it);
       setTimeout(function () { location.href = it.href; }, 280);
     });
   });
-
-  var btn = bar.querySelector("button");
-  function set(open) {
-    sheet.classList.toggle("open", open);
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-  btn.addEventListener("click", function (e) { e.stopPropagation(); set(!sheet.classList.contains("open")); });
-  document.addEventListener("click", function (e) { if (!sheet.contains(e.target)) set(false); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
 })();
 
 
