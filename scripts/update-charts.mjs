@@ -106,6 +106,8 @@ const DAILY_FROM = "2026-12-03";   // 일간 기록을 채우기 시작할 날 (
 function prevHour(hk) { const d = new Date(hk.replace(" ", "T") + ":00:00Z"); d.setUTCHours(d.getUTCHours() - 1); return d.toISOString().slice(0, 13).replace("T", " "); }
 
 for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
+  const NOH = (hk) => { const h = +hk.slice(11, 13); return h >= 2 && h <= 6; };   // 벅스는 2~6시 실시간 차트가 없어요
+  if (name === "bugs" && NOH(NOW) && !BACK.length) { console.log("벅스는 2~6시 실시간 차트가 없어요 (건너뜀)"); continue; }
   const FILE = `data/${name}.json`;
   const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { songs: [] };
   const out = { checked: old.checked || "", songs: old.songs || [], hours: old.hours || [], history: old.history || {}, daily: old.daily || {} };
@@ -114,6 +116,7 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
   const keep = (hk, rows) => { if (!out.hours.includes(hk)) out.hours.push(hk); rows.forEach((r) => { (out.history[r.title] ||= {})[hk] = r.rank; }); };
   try {
     for (const hk of BACK) {
+      if (name === "bugs" && NOH(hk)) { console.log("벅스", hk + "시는 실시간 차트가 없어요"); continue; }
       try {
         const rows = await fn(hk);
         console.log(name, hk + "시 줄 수:", rows.length);
@@ -123,6 +126,10 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
     }
     // 빠진 시간 자동 채우기 (지니·벅스): 발매 후 최근 14일 중 비어 있는 시간을 한 번에 최대 3개씩 가져와요 (같은 시간은 3번까지만 시도)
     out.miss = old.miss || {};
+    if (name === "bugs") {   // 벅스 2~6시는 실시간 차트가 없어서 예전에 잘못 들어간 값을 지워요
+      out.hours = out.hours.filter((x) => !NOH(x)); Object.values(out.history).forEach((h) => { Object.keys(h).forEach((x) => { if (NOH(x)) delete h[x]; }); });
+      Object.keys(out.miss).forEach((x) => { if (NOH(x)) delete out.miss[x]; });
+    }
     if (name === "genie") {   // 빈 칸 채우기 때 잘못 들어간 지니 값(일간 순위) 고치기
       out.hours = out.hours.filter((x) => x !== "2026-12-03 18"); Object.values(out.history).forEach((h) => { delete h["2026-12-03 18"]; });
       // 12/5 1~4시: 지니 새벽 점검으로 스트리밍이 멈춰서 봇이 못 가져온 시간이에요. 채워 넣었던 값을 지우고 비워 둬요
@@ -134,7 +141,7 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
       for (let i = KEEP; i >= 1; i--) {
         const d = new Date(NOW.replace(" ", "T") + ":00:00Z"); d.setUTCHours(d.getUTCHours() - i);
         const hk = d.toISOString().slice(0, 13).replace("T", " ");
-        if (hk >= DAILY_FROM + " 18" && !out.hours.includes(hk) && (out.miss[hk] || 0) < 3) gaps.push(hk);
+        if (hk >= DAILY_FROM + " 18" && !NOH(hk) && !out.hours.includes(hk) && (out.miss[hk] || 0) < 3) gaps.push(hk);
       }
       if (gaps.length) console.log(name, "빈 시간", gaps.length + "개 남음");
       for (const hk of gaps.slice(-3)) {   // 최근 빈 시간부터
