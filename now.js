@@ -7,15 +7,30 @@
   // 공지: NOTICE 하나 또는 [ {...}, {...} ] 처럼 여러 개 (위에서부터 순서대로 보여요)
   var NL = typeof NOTICE === "undefined" ? [] : [].concat(NOTICE).filter(function (n) { return n && n.text; });
   NL = NL.filter(function (n) { return n.hot; }).concat(NL.filter(function (n) { return !n.hot; }));   // 중요(hot) 공지는 항상 맨 위로
-  NL.slice().reverse().forEach(function (N, i) {
-    var ann = document.createElement(N.link ? "a" : "p");   // 링크가 있으면 공지 줄 전체를 누를 수 있어요
-    ann.className = "now-ann";
-    if (i) ann.style.marginBottom = "8px";   // 공지끼리는 간격을 좁게
-    if (N.link) { ann.href = N.link; if (/^https?:/.test(N.link)) { ann.target = "_blank"; ann.rel = "noopener"; } }
-    if (N.hot) { ann.style.borderColor = "#ff5a5f"; ann.style.background = "rgba(255,90,95,.12)"; }   // hot: true 면 빨간 테두리로 강조
-    ann.innerHTML = (N.hot ? '<b style="background:#ff5a5f;color:#fff">● 중요</b>' : "<b>공지</b>") + "<span>" + esc(N.text).replace(/\n/g, "<br>") + "</span>" + (N.link ? '<em class="more">자세히 ›</em>' : "");
-    box.insertBefore(ann, box.firstChild);
-  });
+  // 공지는 맨 위 한 줄로 모아서, 여러 개면 몇 초마다 위로 넘어가요
+  if (NL.length) {
+    var tk = document.createElement("div");
+    tk.className = "now-tick" + (NL[0].hot ? " hot" : "");
+    tk.setAttribute("role", "region"); tk.setAttribute("aria-label", "공지");
+    tk.innerHTML = '<div class="tk-roll">' + NL.map(function (N) {
+      var ext = N.link && /^https?:/.test(N.link);
+      return (N.link ? '<a class="tk-i' + (N.hot ? " hot" : "") + '" href="' + esc(N.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" : '<p class="tk-i' + (N.hot ? " hot" : "") + '">') +
+        "<b>" + (N.hot ? "중요" : "공지") + "</b><span>" + esc(N.text).replace(/\n/g, " ") + "</span>" + (N.link ? "<em>›</em></a>" : "</p>");
+    }).join("") + "</div>" + (NL.length > 1 ? '<i class="tk-n">1/' + NL.length + "</i>" : "");
+    var hero = document.querySelector(".home-hero");
+    (hero ? hero.parentNode : box.parentNode).insertBefore(tk, hero || box);
+    if (NL.length > 1) {
+      var roll = tk.firstChild, n = tk.querySelector(".tk-n"), at = 0, stop = false;
+      tk.addEventListener("pointerenter", function () { stop = true; }); tk.addEventListener("pointerleave", function () { stop = false; });
+      setInterval(function () {
+        if (stop || document.hidden) return;
+        at = (at + 1) % NL.length;
+        roll.style.transform = "translateY(" + -at * 100 + "%)";
+        tk.classList.toggle("hot", !!NL[at].hot);
+        n.textContent = at + 1 + "/" + NL.length;
+      }, 3500);
+    }
+  }
 
   function topRank(s) {
     var base = String(s.title || "").replace(/\s+-\s+.*$/, "");

@@ -156,3 +156,31 @@
   }
   scan();
 })();
+
+
+// ── 홈 화면 앱으로 열었을 때: 맨 위에서 아래로 당기면 새로고침 ──
+(function () {
+  var app = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  if (!app) return;   // 브라우저에서는 브라우저 새로고침을 써요
+  var ind = document.createElement("div");
+  ind.className = "ptr"; ind.setAttribute("aria-hidden", "true");
+  ind.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+  document.body.appendChild(ind);
+  var y0 = null, d = 0, MAX = 90, GO = 64;
+  addEventListener("touchstart", function (e) { y0 = scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; d = 0; }, { passive: true });
+  addEventListener("touchmove", function (e) {
+    if (y0 === null) return;
+    d = Math.max(0, Math.min(MAX, (e.touches[0].clientY - y0) * 0.5));
+    if (d <= 0) return;
+    ind.style.transition = "none";
+    ind.style.transform = "translate(-50%," + (d - 50) + "px) rotate(" + d * 4 + "deg)";
+    ind.style.opacity = Math.min(1, d / GO);
+    ind.classList.toggle("ready", d >= GO);
+  }, { passive: true });
+  addEventListener("touchend", function () {
+    if (y0 === null) return;
+    y0 = null; ind.style.transition = "";
+    if (d >= GO) { ind.classList.add("spin"); ind.style.transform = "translate(-50%,24px)"; setTimeout(function () { location.reload(); }, 250); }
+    else { ind.style.transform = "translate(-50%,-50px)"; ind.style.opacity = 0; }
+  }, { passive: true });
+})();
