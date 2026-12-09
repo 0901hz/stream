@@ -385,10 +385,20 @@ body .lv-chg.same { color: var(--dim); }
 .logo.has-bun { display: inline-flex; align-items: center; gap: 5px; padding-left: 4px; }
 .logo.has-bun img { width: 20px; height: 20px; flex: none; }
 
-/* 스밍준비 8단계: 홈 화면 아이콘 고르기 */
-.ip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; margin: 12px 0 6px; }
-.ip-o { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; font: inherit; font-size: 12px; color: #c8c8ce; background: none; border: 0; cursor: pointer; }
-.ip-o img { width: 72px; height: 72px; border-radius: 17px; border: 2px solid transparent; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), border-color .2s; }
-.ip-o:active img { transform: scale(.92); }
+/* 스밍준비 8단계: 홈 화면 아이콘 고르기 (폰 미리보기 + 옆으로 밀어 고르기) */
+.ip-ph { position: relative; width: 230px; max-width: 100%; height: 232px; margin: 14px auto 12px; padding: 34px 16px 0; overflow: hidden; background: linear-gradient(160deg, #4a3a70, #1b1726 55%, #3a2430); border: 3px solid #2c2c33; border-bottom: 0; border-radius: 30px 30px 0 0; box-sizing: border-box; }
+.ip-ph::before { content: ""; position: absolute; top: 10px; left: 50%; width: 70px; height: 18px; margin-left: -35px; background: #000; border-radius: 10px; }
+.ip-gr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
+.ip-gr .ap { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.ip-gr .ap span { max-width: 100%; overflow: hidden; font-size: 9px; color: #fff; white-space: nowrap; text-overflow: ellipsis; }
+.ip-gr .ap i { display: block; width: 40px; height: 40px; background: rgba(255, 255, 255, 0.18); border-radius: 10px; }
+.ip-gr .ap img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 0 2px rgba(232, 193, 112, 0.8), 0 6px 16px rgba(0, 0, 0, 0.5); }
+.ip { display: flex; gap: 10px; margin: 0 -4px; padding: 6px 4px 4px; overflow-x: auto; scrollbar-width: none; }
+.ip::-webkit-scrollbar { display: none; }
+.ip-o { flex: none; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 74px; padding: 0; font: inherit; font-size: 10.5px; color: #a8a8b0; background: none; border: 0; cursor: pointer; }
+.ip-o span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ip-o img { width: 56px; height: 56px; border-radius: 14px; opacity: .72; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), opacity .2s; }
+.ip-o:active img { transform: scale(.9); }
 .ip-o.on { color: #fff; font-weight: 700; }
-.ip-o.on img { border-color: #e8c170; box-shadow: 0 0 0 3px rgba(232, 193, 112, 0.25); }
+.ip-o.on img { opacity: 1; outline: 2px solid #e8c170; outline-offset: 2px; }
+.ip-tip { margin: 12px 0 4px; padding: 10px 12px; font-size: 12px; line-height: 1.6; color: #c8c8ce; background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
