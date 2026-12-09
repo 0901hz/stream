@@ -87,7 +87,7 @@
   function shareMenu(btn, m, NAME, ref) {
     var old = document.querySelector(".share-menu"); if (old) { old.remove(); return; }
     var box = document.createElement("div"); box.className = "share-menu"; box.setAttribute("role", "menu");
-    box.innerHTML = '<button type="button" data-k="img">순위 이미지 저장</button><button type="button" data-k="copy">글 복사</button><button type="button" data-k="x">X에 올리기</button>';
+    box.innerHTML = '<small>이미지 저장</small><button type="button" data-k="img">지금 순위</button><button type="button" data-k="same">동시간 대비</button><hr><button type="button" data-k="copy">글 복사</button><button type="button" data-k="x">X에 올리기</button>';
     document.body.appendChild(box);
     var made = null, wait = [];   // 메뉴가 열리면 이미지를 미리 만들어 둬요 (누르자마자 공유 창이 뜨게)
     shareCard(m, NAME, ref, function (b, name) { made = [b, name]; wait.splice(0).forEach(function (f) { f(b, name); }); });
@@ -102,10 +102,134 @@
       close();
       var txt = shareText(m, ref);
       if (k === "img") img(saveImg);
+      else if (k === "same") withArt(m, function (art) { drawSame(m, NAME, ref, art, saveImg); });
       else if (k === "copy") copyText(txt, function () { toast("복사했어요"); });
       else img(function (b, name) { postX(b, name, txt); });
     });
   }
+
+  // ── 시간별 순위 이미지 (그래프 · 표) ──
+  var HCOL = { top: "#3fd17a", hot: "#a6e3b8", bugs: "#ff6b5e", genie: "#4aa3ff", flo: "#b48cff" };
+  function hrs(ref, n) { var a = [], d = new Date(ref.replace(" ", "T") + ":00:00Z"); for (var i = n - 1; i >= 0; i--) { var t = new Date(d - i * 36e5); a.push(t.toISOString().slice(0, 13).replace("T", " ")); } return a; }
+  function hLabel(k) { var h = +k.slice(11, 13); return h < 12 ? h + "AM" : h === 12 ? "12PM" : h - 12 + "PM"; }
+  function canvasBase(art, F) {
+    var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    var x = c.getContext("2d");
+    if (art) { x.filter = "blur(60px) saturate(140%)"; x.drawImage(art, -200, -200, W + 400, H + 400); x.filter = "none"; x.fillStyle = "rgba(8,8,12,0.62)"; x.fillRect(0, 0, W, H); }
+    else { var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2a2236"); g.addColorStop(0.5, "#141419"); g.addColorStop(1, "#1d2230"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    var t = function (s, X, Y, size, w, col, al, sp) { x.font = w + " " + size + "px " + F; x.fillStyle = col; x.textAlign = al || "left"; if ("letterSpacing" in x) x.letterSpacing = (sp || 0) + "px"; x.fillText(s, X, Y); if ("letterSpacing" in x) x.letterSpacing = "0px"; };
+    var rr = function (X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+    return { c: c, x: x, t: t, rr: rr, W: W, H: H };
+  }
+  function cardHead(o, m, ref, art, label, cy) {
+    var x = o.x, t = o.t, rr = o.rr, cx = 70, cw = o.W - 140, px = cx + 56;
+    t(label, px, cy + 86, 26, "700", "rgba(255,255,255,0.55)", "left", 4);
+    t(stamp(ref), cx + cw - 56, cy + 86, 28, "700", "rgba(255,255,255,0.6)", "right");
+    var A = 120, ay = cy + 120;
+    x.save(); rr(px, ay, A, A, 18); x.clip(); if (art) x.drawImage(art, px, ay, A, A); else { x.fillStyle = "#33303d"; x.fillRect(px, ay, A, A); } x.restore();
+    var title = String(m.title).replace(/\s*\((feat|with)[^)]*\)/i, "").trim();
+    t(title, px + A + 32, ay + 62, 52, "800", "#fff", "left", -1);
+    t(String(m.artist || "").replace(/&nbsp;/g, " ").replace(/\s*\(.*?\)/g, ""), px + A + 32, ay + 104, 28, "500", "rgba(255,255,255,0.55)");
+    return ay + A + 50;
+  }
+  function cardShell(o, cy, ch) {
+    var x = o.x, rr = o.rr;
+    x.save(); x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 80; x.shadowOffsetY = 30; rr(70, cy, o.W - 140, ch, 52); x.fillStyle = "rgba(22,22,28,0.85)"; x.fill(); x.restore();
+    x.strokeStyle = "rgba(255,255,255,0.12)"; x.lineWidth = 2; rr(70, cy, o.W - 140, ch, 52); x.stroke();
+  }
+  function cardFoot(o, y) { o.t("정국 음원정보팀", o.W / 2, y, 28, "700", "rgba(255,255,255,0.85)", "center"); o.t("0901hz.github.io/stream", o.W / 2, y + 42, 24, "500", "rgba(255,255,255,0.45)", "center", 1); }
+  function drawGraph(m, NAME, ref, art, cb) {
+    var F = getComputedStyle(document.body).fontFamily, o = canvasBase(art, F), x = o.x, t = o.t;
+    var cy = 110, ch = 1050; cardShell(o, cy, ch);
+    var top = cardHead(o, m, ref, art, "24H CHART", cy);
+    var ks = hrs(ref, 24), keys = ORDER.filter(function (k) { return m.h && m.h[k]; });
+    var all = []; keys.forEach(function (k) { ks.forEach(function (h) { var v = m.h[k][h]; if (v) all.push(v); }); });
+    var lo = Math.max(1, Math.min.apply(null, all.concat([999])) - 3), hi = Math.max.apply(null, all.concat([1])) + 3;
+    var gx = 126, gw = o.W - 126 - 190, gy = top + 70, gh = 560;
+    // 눈금
+    x.font = "500 22px " + F;
+    for (var i = 0; i <= 4; i++) { var v = Math.round(lo + (hi - lo) * i / 4), y = gy + gh * i / 4; x.fillStyle = "rgba(255,255,255,0.07)"; x.fillRect(gx, y, gw, 2); t(v + "위", gx - 14, y + 8, 22, "500", "rgba(255,255,255,0.4)", "right"); }
+    ks.forEach(function (h, i) { if (i % 6 === 0 || i === ks.length - 1) t(hLabel(h), gx + gw * i / (ks.length - 1), gy + gh + 44, 22, "600", "rgba(255,255,255,0.45)", "center"); });
+    function X(i) { return gx + gw * i / (ks.length - 1); } function Y(v) { return gy + gh * (v - lo) / (hi - lo); }
+    var ends = [];
+    keys.forEach(function (k) {
+      var hs = m.h[k]; x.strokeStyle = HCOL[k]; x.lineWidth = 6; x.lineJoin = "round"; x.lineCap = "round";
+      x.beginPath(); var on = false, last = null;
+      ks.forEach(function (h, i) { var v = hs[h]; if (!v) { on = false; return; } if (on) x.lineTo(X(i), Y(v)); else x.moveTo(X(i), Y(v)); on = true; last = [i, v]; });
+      x.stroke();
+      if (last) { x.fillStyle = HCOL[k]; x.beginPath(); x.arc(X(last[0]), Y(last[1]), 9, 0, 7); x.fill(); ends.push([k, last[1], Y(last[1])]); }
+    });
+    // 오른쪽 끝 이름표 (겹치지 않게)
+    ends.sort(function (a, b) { return a[2] - b[2]; }); var prev = -99;
+    ends.forEach(function (e) { var y = Math.max(e[2], prev + 40); prev = y; t(e[1] + "위", gx + gw + 26, y + 9, 26, "800", HCOL[e[0]]); t(LONG[e[0]].replace("멜론 ", "").replace("100", ""), gx + gw + 92, y + 9, 20, "600", "rgba(255,255,255,0.55)"); });
+    // 범례
+    var lx = 126, ly = gy + gh + 104;
+    keys.forEach(function (k) { x.fillStyle = HCOL[k]; o.rr(lx, ly - 14, 34, 10, 5); x.fill(); t(LONG[k], lx + 44, ly, 24, "600", "rgba(255,255,255,0.75)"); x.font = "600 24px " + F; lx += 44 + x.measureText(LONG[k]).width + 30; });
+    cardFoot(o, cy + ch + 70);
+    o.c.toBlob(function (b) { cb(b, "jk-24h-" + ref.replace(/\D/g, "").slice(0, 10) + ".png"); }, "image/png");
+  }
+  function drawTable(m, NAME, ref, art, cb) {
+    var F = getComputedStyle(document.body).fontFamily, o = canvasBase(art, F), x = o.x, t = o.t;
+    var cy = 80, ch = 1140; cardShell(o, cy, ch);
+    var top = cardHead(o, m, ref, art, "HOURLY CHART", cy);
+    var ks = hrs(ref, 12).reverse(), keys = ORDER;
+    var tx = 126, tw = o.W - 252, cw0 = 150, cw = (tw - cw0) / keys.length, ty = top + 10, rh = 60;
+    t("시간", tx, ty + 30, 22, "600", "rgba(255,255,255,0.45)");
+    keys.forEach(function (k, j) { t(LONG[k].replace("100", ""), tx + cw0 + cw * j + cw / 2, ty + 30, 22, "700", HCOL[k], "center"); });
+    ks.forEach(function (h, i) {
+      var y = ty + 56 + i * rh;
+      if (i === 0) { x.fillStyle = "rgba(255,255,255,0.07)"; o.rr(tx - 16, y, tw + 32, rh, 14); x.fill(); }
+      else { x.fillStyle = "rgba(255,255,255,0.06)"; x.fillRect(tx, y, tw, 2); }
+      t(hLabel(h), tx, y + 42, 26, i === 0 ? "800" : "600", i === 0 ? "#fff" : "rgba(255,255,255,0.6)");
+      keys.forEach(function (k, j) {
+        var hs = m.h && m.h[k], v = hs && hs[h], pv = hs && hs[ks[i + 1]], mx = tx + cw0 + cw * j + cw / 2;
+        if (!v) { t("-", mx, y + 42, 26, "500", "rgba(255,255,255,0.25)", "center"); return; }
+        var col = i === 0 ? "#fff" : "rgba(255,255,255,0.85)";
+        t(String(v), mx - 8, y + 43, 30, "800", col, "center");
+        if (pv && pv !== v) t(pv > v ? "▲" : "▼", mx + 24, y + 40, 16, "800", pv > v ? "#ff5a7a" : "#4aa3ff");
+      });
+    });
+    cardFoot(o, cy + ch + 70);
+    o.c.toBlob(function (b) { cb(b, "jk-hourly-" + ref.replace(/\D/g, "").slice(0, 10) + ".png"); }, "image/png");
+  }
+
+  // 동시간 대비: 같은 시각의 순위를 최근 7일 비교
+  function drawSame(m, NAME, ref, art, cb) {
+    var F = getComputedStyle(document.body).fontFamily, o = canvasBase(art, F), x = o.x, t = o.t;
+    var cy = 110, ch = 1050; cardShell(o, cy, ch);
+    var top = cardHead(o, m, ref, art, "SAME-TIME CHART", cy);
+    var d0 = new Date(ref.replace(" ", "T") + ":00:00Z"), days = [];
+    for (var i = 0; i < 7; i++) days.push(new Date(d0 - i * 864e5).toISOString().slice(0, 13).replace("T", " "));
+    days = days.filter(function (h, i) { return i === 0 || ORDER.some(function (k) { return m.h && m.h[k] && m.h[k][h]; }); }).slice(0, 6);   // 기록 없는 날(발매 전)은 빼요
+    var keys = ORDER, tx = 126, tw = o.W - 252, cw0 = 170, cw = (tw - cw0) / keys.length, ty = top + 10, rh = 96;
+    t(hLabel(ref) + " 기준", tx, ty + 30, 22, "700", "rgba(255,255,255,0.55)");
+    keys.forEach(function (k, j) { t(LONG[k].replace("100", ""), tx + cw0 + cw * j + cw / 2, ty + 30, 22, "700", HCOL[k], "center"); });
+    days.forEach(function (h, i) {
+      var y = ty + 56 + i * rh;
+      if (i === 0) { x.fillStyle = "rgba(255,255,255,0.08)"; o.rr(tx - 16, y, tw + 32, rh, 16); x.fill(); }
+      else { x.fillStyle = "rgba(255,255,255,0.06)"; x.fillRect(tx, y, tw, 2); }
+      var dl = h.slice(5, 10).replace("-", "."), wd = "일월화수목금토"[new Date(h.slice(0, 10) + "T00:00:00Z").getUTCDay()];
+      t(i === 0 ? "오늘" : i === 1 ? "어제" : dl, tx, y + 44, 28, i === 0 ? "800" : "600", i === 0 ? "#fff" : "rgba(255,255,255,0.7)");
+      t(i < 2 ? dl + " (" + wd + ")" : "(" + wd + ")", tx, y + 74, 20, "500", "rgba(255,255,255,0.4)");
+      keys.forEach(function (k, j) {
+        var hs = m.h && m.h[k], v = hs && hs[h], mx = tx + cw0 + cw * j + cw / 2;
+        if (!v) { t("-", mx, y + 56, 28, "500", "rgba(255,255,255,0.25)", "center"); return; }
+        t(String(v), mx, y + 58, i === 0 ? 40 : 32, "800", i === 0 ? "#fff" : "rgba(255,255,255,0.82)", "center");
+        if (i === 0) { var pv = hs[days[1]]; if (pv) { var d = pv - v; t(d > 0 ? "▲" + d : d < 0 ? "▼" + -d : "=", mx, y + 84, 20, "800", d > 0 ? "#ff5a7a" : d < 0 ? "#4aa3ff" : "rgba(255,255,255,0.45)", "center"); } }
+      });
+    });
+    t("오늘 아래 ▲▼ 는 어제 같은 시각과 비교", tx, ty + 56 + days.length * rh + 46, 20, "500", "rgba(255,255,255,0.4)");
+    cardFoot(o, cy + ch + 70);
+    o.c.toBlob(function (b) { cb(b, "jk-sametime-" + ref.replace(/\D/g, "").slice(0, 10) + ".png"); }, "image/png");
+  }
+  function withArt(m, f) {
+    var im = new Image(), done = false, k = base(m.title), own = "";
+    (typeof ALBUMS !== "undefined" ? ALBUMS : []).some(function (al) { var hit = base(al.title) === k || (al.tracks || []).some(function (tr) { return base(tr) === k; }); if (hit && al.image) own = al.image; return hit && own; });
+    function go(ok) { if (done) return; done = true; (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { f(ok ? im : null); }); }
+    im.crossOrigin = "anonymous"; im.onload = function () { go(true); }; im.onerror = function () { go(false); };
+    var src = own || m.img; if (src) { im.src = src; setTimeout(function () { go(false); }, 2500); } else go(false);
+  }
+  window.__hourly = function (kind, cb) { var m = window.__top; withArt(m, function (art) { ({ graph: drawGraph, table: drawTable, same: drawSame })[kind](m, null, window.__ref, art, cb); }); };
   // 순위 이미지 만들기 (1080×1350) → 폰은 공유 창, PC는 내려받기
   function shareCard(m, NAME, ref, cb) {
     var im = new Image(); im.crossOrigin = "anonymous";
@@ -236,16 +360,17 @@
     var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref, flo: !fH || fH < ref };   // 그 시간을 못 가져온 차트
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
-      if (s.rank) { var e0 = add(s.title, s.artist); if (s.img && !e0.img) e0.img = s.img; } if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now), lastBefore(s.history, now)) };
+      if (s.rank) { var e0 = add(s.title, s.artist); if (s.img && !e0.img) e0.img = s.img; } if (s.rank) { var e1 = add(s.title, s.artist); (e1.h = e1.h || {}).top = s.history; } if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now), lastBefore(s.history, now)) };
     });
     var hp = hc && hc.periods ? hc.periods[Object.keys(hc.periods).sort().pop()] || {} : {};
     if (!bad.hot) Object.keys(hp).forEach(function (id) {
       var r = hp[id], h = hc.history && hc.history[id];
+      var e2 = add(r.title, r.artist); (e2.h = e2.h || {}).hot = h;
       add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: h ? pk(r.rank, best(h, now), lastBefore(h, now)) : "" };
     });
     [["genie", gn, gH], ["bugs", bg, bH], ["flo", fl, fH]].forEach(function (x) {
       if (!x[2] || x[2] < ref) return;
-      ((x[1] && x[1].songs) || []).forEach(function (r) { add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2]), r.prev) : "" }; });
+      ((x[1] && x[1].songs) || []).forEach(function (r) { var e3 = add(r.title, r.artist); (e3.h = e3.h || {})[x[0]] = x[1].history && x[1].history[r.title]; add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2]), r.prev) : "" }; });
     });
     var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs", "flo"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
       .sort(function (x, y) { return x.best - y.best; });
@@ -265,7 +390,7 @@
         }).join("") + "</div></div>";
     }).join("") + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
     ago();
-    var sb = document.querySelector(".nc-share"), top = show[0];
+    var sb = document.querySelector(".nc-share"), top = show[0]; window.__top = top; window.__ref = ref;
     if (sb) {
       var go = function (e) { e.preventDefault(); e.stopPropagation(); shareMenu(sb, top, NAME, ref); };
       sb.addEventListener("click", go);
