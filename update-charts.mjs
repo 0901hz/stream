@@ -126,6 +126,10 @@ for (const [name, fn] of [["genie", genie], ["bugs", bugs], ["flo", flo]]) {
     }
     // 빠진 시간 자동 채우기 (지니·벅스): 발매 후 최근 14일 중 비어 있는 시간을 한 번에 최대 3개씩 가져와요 (같은 시간은 3번까지만 시도)
     out.miss = old.miss || {};
+    if (name === "bugs") {   // 벅스 2~6시는 실시간 차트가 없어서 예전에 잘못 들어간 값을 지워요
+      out.hours = out.hours.filter((x) => !NOH(x)); Object.values(out.history).forEach((h) => { Object.keys(h).forEach((x) => { if (NOH(x)) delete h[x]; }); });
+      Object.keys(out.miss).forEach((x) => { if (NOH(x)) delete out.miss[x]; });
+    }
     if (name === "genie") {   // 빈 칸 채우기 때 잘못 들어간 지니 값(일간 순위) 고치기
       out.hours = out.hours.filter((x) => x !== "2026-12-03 18"); Object.values(out.history).forEach((h) => { delete h["2026-12-03 18"]; });
       // 12/5 1~4시: 지니 새벽 점검으로 스트리밍이 멈춰서 봇이 못 가져온 시간이에요. 채워 넣었던 값을 지우고 비워 둬요
