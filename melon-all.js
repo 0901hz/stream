@@ -67,7 +67,7 @@
     if (!list.length) return '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
     return list.map(function (s) {
       return '<div class="ma-card" data-id="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.title) + ' 순위 그래프 보기"><h3>' + esc(s.title) + '</h3><p>' + esc(s.artist) + '</p><div class="ma-grid">' +
-        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r ? chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank) : "", cs[k].err); }).join("") + '</div></div>';
+        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r ? (cs[k].old ? '<span class="mc-chg" style="color:#8a8a92;font-size:.85em">1시 기준</span>' : chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank)) : "", cs[k].err); }).join("") + '</div></div>';
     }).join("");
   }
 
@@ -121,7 +121,7 @@
   function byChart(cs) {
     return KEYS.map(function (k) {
       var ch = cs[k], ids = Object.keys(ch.ranks).sort(function (a, b) { return ch.ranks[a].rank - ch.ranks[b].rank; });
-      var h = '<h3 class="rec-h">' + (EXT[k] !== undefined ? "" : "멜론 ") + TITLE[k] + ' <span class="lv-hint">' + esc(nice(k, ch)) + '</span></h3>';
+      var h = '<h3 class="rec-h">' + (EXT[k] !== undefined ? "" : "멜론 ") + TITLE[k] + ' <span class="lv-hint">' + esc(nice(k, ch) + (ch.old ? " · 2~6시는 벅스 집계 없음" : "")) + '</span></h3>';
       if (ch.err) return h + '<p class="lv-empty"><b class="ma-err">ERROR</b> 아직 이번 시간 차트를 못 가져왔어요.</p>';
       if (!ids.length) return h + '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
       var like = k === "top";
@@ -145,7 +145,13 @@
     // 지니·벅스·플로가 아직 이번 시간 차트를 못 가져왔으면 그 차트는 ERROR (홈과 같아요)
     var hr = function (x) { return String(x || "").slice(0, 13); }, ref = hr(db.checked);
     KEYS.forEach(function (k) { if (EXT[k] !== undefined && hr(cs[k].at) > ref) ref = hr(cs[k].at); });
-    KEYS.forEach(function (k) { if (EXT[k] !== undefined && (!cs[k].at || hr(cs[k].at) < ref)) { cs[k].err = true; cs[k].ranks = {}; } });
+    var rh = +ref.slice(11, 13);
+    KEYS.forEach(function (k) {
+      if (EXT[k] === undefined) return;
+      var at = hr(cs[k].at);
+      if (k === "bugs" && at && at < ref && rh >= 2 && rh <= 6 && at >= ref.slice(0, 11) + "01") { cs[k].old = true; return; }   // 벅스는 2~6시 실시간 차트가 없어요 → 1시 순위
+      if (!at || at < ref) { cs[k].err = true; cs[k].ranks = {}; }
+    });
     box.innerHTML = (view === "song" ? bySong(cs) : byChart(cs));
     if (dateEl) dateEl.textContent = nice("top", cs.top);
   }

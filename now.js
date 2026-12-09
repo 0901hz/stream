@@ -363,7 +363,8 @@
     var hc = db.charts && db.charts.hot100, hotH = "", gH = hr(gn && gn.checked), bH = hr(bg && bg.checked), fH = hr(fl && fl.checked);
     Object.keys((hc && hc.history) || {}).forEach(function (id) { Object.keys(hc.history[id] || {}).forEach(function (k) { if (k.length === 13 && k > hotH) hotH = k; }); });
     var ref = [topH, gH, bH, fH].sort().pop() || now;
-    var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref, flo: !fH || fH < ref };   // 그 시간을 못 가져온 차트
+    var rh = +ref.slice(11, 13), bOld = rh >= 2 && rh <= 6 && bH && bH < ref && bH >= ref.slice(0, 11) + "01";   // 벅스는 2~6시 실시간 차트가 없어서 1시 순위를 보여 줘요
+    var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || (bH < ref && !bOld), flo: !fH || fH < ref };   // 그 시간을 못 가져온 차트
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
       if (s.rank) { var e0 = add(s.title, s.artist); if (s.img && !e0.img) e0.img = s.img; } if (s.rank) { var e1 = add(s.title, s.artist); (e1.h = e1.h || {}).top = s.history; } if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: pk(s.rank, best(s.history, now), lastBefore(s.history, now)) };
@@ -375,8 +376,9 @@
       add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: h ? pk(r.rank, best(h, now), lastBefore(h, now)) : "" };
     });
     [["genie", gn, gH], ["bugs", bg, bH], ["flo", fl, fH]].forEach(function (x) {
-      if (!x[2] || x[2] < ref) return;
-      ((x[1] && x[1].songs) || []).forEach(function (r) { var e3 = add(r.title, r.artist); (e3.h = e3.h || {})[x[0]] = x[1].history && x[1].history[r.title]; add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2]), r.prev) : "" }; });
+      var old = x[0] === "bugs" && bOld;
+      if (!x[2] || (x[2] < ref && !old)) return;
+      ((x[1] && x[1].songs) || []).forEach(function (r) { var e3 = add(r.title, r.artist); (e3.h = e3.h || {})[x[0]] = x[1].history && x[1].history[r.title]; add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: old ? '<span style="color:#8a8a92;font-size:.85em">1시 기준</span>' : "prev" in r ? sign(r.prev, r.rank) : "", pk: old ? "" : x[1].history ? pk(r.rank, best(x[1].history[r.title], x[2]), r.prev) : "" }; });
     });
     var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs", "flo"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
       .sort(function (x, y) { return x.best - y.best; });
