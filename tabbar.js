@@ -56,8 +56,9 @@
   try { bar.scrollLeft = +sessionStorage.getItem("tbX") || 0; } catch (e) {}
   if (cur) {
     pill.style.transition = "none"; place(cur); void pill.offsetWidth; pill.style.transition = "";
-    var l = cur.offsetLeft, r = l + cur.offsetWidth;
-    if (l < bar.scrollLeft + 20 || r > bar.scrollLeft + bar.clientWidth - 20) bar.scrollLeft = l - (bar.clientWidth - cur.offsetWidth) / 2;
+    // 지금 탭이 가운데 오도록 한 칸씩 부드럽게 밀어 줘요 (가이드 위쪽 탭처럼)
+    var want = Math.max(0, Math.min(bar.scrollWidth - bar.clientWidth, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2));
+    if (Math.abs(want - bar.scrollLeft) > 2) requestAnimationFrame(function () { bar.scrollTo({ left: want, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
   }
   function edge() { bar.classList.toggle("end", bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 4); }
   edge();
@@ -71,6 +72,9 @@
       e.preventDefault();
       items.forEach(function (b) { b.classList.toggle("on", b === it); });
       place(it);
+      var w2 = Math.max(0, Math.min(bar.scrollWidth - bar.clientWidth, it.offsetLeft - (bar.clientWidth - it.offsetWidth) / 2));
+      bar.scrollTo({ left: w2, behavior: "smooth" });
+      try { sessionStorage.setItem("tbX", w2); } catch (er) {}
       setTimeout(function () { location.href = it.href; }, 280);
     });
   });

@@ -49,6 +49,48 @@
   }
   setInterval(ago, 60000);
 
+  // "12.09 10AM" 형식 (자정은 0AM)
+  function stamp(ref) {
+    var h = +ref.slice(11, 13), d = ref.slice(5, 10).replace("-", ".");
+    return d + " " + (h < 12 ? h + "AM" : h === 12 ? "12PM" : h - 12 + "PM");
+  }
+  // 트위터용 글: 'Love is Blind' 음원차트 — 12.09 10AM
+  var ORDER = ["top", "hot", "bugs", "genie", "flo"], LONG = { top: "멜론 TOP100", hot: "멜론 HOT100", bugs: "벅스", genie: "지니", flo: "플로" };
+  function shareText(m, ref) {
+    var title = String(m.title).replace(/\s*\((feat|with)[^)]*\)/i, "").trim();
+    return "‘" + title + "’ 음원차트 — " + stamp(ref) + "\n\n" + ORDER.filter(function (k) { return m.c[k]; }).map(function (k) {
+      var r = m.c[k], ch = String(r.chg || "").replace(/<[^>]+>/g, "").trim(), pk = String(r.pk || "").replace(/<[^>]+>/g, "").trim();
+      var d = /▲\s*(\d+)/.test(ch) ? "+" + RegExp.$1 : /▼\s*(\d+)/.test(ch) ? "-" + RegExp.$1 : /NEW/i.test(ch) ? "NEW" : "=";
+      return "• " + LONG[k] + " — " + r.rank + "위 (" + d + ")" + (pk === "피크" ? " *NEW PEAK" : pk ? " *PEAK" : "");
+    }).join("\n");
+  }
+  function toast(msg) {
+    var el = document.createElement("div"); el.className = "share-toast"; el.textContent = msg; document.body.appendChild(el);
+    setTimeout(function () { el.classList.add("out"); }, 1400); setTimeout(function () { el.remove(); }, 1800);
+  }
+  // 공유 버튼: 이미지 저장 · 글 복사 · X에 올리기
+  function shareMenu(btn, m, NAME, ref) {
+    var old = document.querySelector(".share-menu"); if (old) { old.remove(); return; }
+    var box = document.createElement("div"); box.className = "share-menu"; box.setAttribute("role", "menu");
+    box.innerHTML = '<button type="button" data-k="img">순위 이미지 저장</button><button type="button" data-k="copy">글 복사</button><button type="button" data-k="x">X에 올리기</button>';
+    document.body.appendChild(box);
+    var r = btn.getBoundingClientRect();
+    box.style.top = (r.bottom + scrollY + 6) + "px"; box.style.right = Math.max(10, innerWidth - r.right - 4) + "px";
+    function close() { box.remove(); document.removeEventListener("click", out, true); }
+    function out(e) { if (!box.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); }
+    setTimeout(function () { document.addEventListener("click", out, true); }, 0);
+    box.addEventListener("click", function (e) {
+      var k = e.target.getAttribute("data-k"); if (!k) return;
+      close();
+      var txt = shareText(m, ref);
+      if (k === "img") shareCard(m, NAME, ref);
+      else if (k === "copy") {
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast("복사했어요"); }, function () {
+          var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("복사했어요"); } catch (er) {} ta.remove();
+        });
+      } else open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt), "_blank", "noopener");
+    });
+  }
   // 순위 이미지 만들기 (1080×1350) → 폰은 공유 창, PC는 내려받기
   function shareCard(m, NAME, ref) {
     var im = new Image(); im.crossOrigin = "anonymous";
@@ -79,8 +121,8 @@
     var hl = x.createLinearGradient(0, cy, 0, cy + 200); hl.addColorStop(0, "rgba(255,255,255,0.07)"); hl.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = hl; rr(cx, cy, cw, 200, 56); x.fill();
     var px = cx + 70;
     // 카드 위: 라벨 · 시각
-    t("REAL-TIME CHART", px, cy + 100, 26, "700", "rgba(255,255,255,0.5)", "left", 4);
-    t(ref.slice(0, 10).replace(/-/g, ".") + "  " + ref.slice(11, 13) + ":00", cx + cw - 70, cy + 100, 26, "600", "rgba(255,255,255,0.5)", "right", 1);
+    t("REAL-TIME CHART", px, cy + 100, 26, "700", "rgba(255,255,255,0.55)", "left", 4);
+    t(stamp(ref), cx + cw - 70, cy + 100, 30, "700", "rgba(255,255,255,0.6)", "right");
     // 앨범 + 제목
     var A = 230, ay = cy + 150;
     x.save(); rr(px, ay, A, A, 28); x.clip();
@@ -97,19 +139,20 @@
     t(String(m.artist || "").replace(/&nbsp;/g, " ").replace(/\s*\(.*?\)/g, ""), tx, ty + (lines.length - 1) * (size + 8) + 58, 30, "500", "rgba(255,255,255,0.55)");
     // 구분선
     var ly = ay + A + 70; x.fillStyle = "rgba(255,255,255,0.1)"; x.fillRect(px, ly, cw - 140, 2);
-    // 순위: 5칸 한 줄 (가장 높은 순위만 금색 숫자)
-    var best = 999; NAME.forEach(function (n) { var r = m.c[n[0]]; if (r && r.rank < best) best = r.rank; });
-    var colW = (cw - 140) / NAME.length, ry = ly + 70;
+    // 순위: 사이트 카드와 똑같은 칸 (차트 이름 · 굵은 순위+위 · 변동)
+    var gap = 16, bw = (cw - 140 - gap * (NAME.length - 1)) / NAME.length, bh = 210, by = ly + 60;
     NAME.forEach(function (n, i) {
-      var r = m.c[n[0]], mx = px + colW * i + colW / 2, top = r && r.rank === best;
-      if (i) { x.fillStyle = "rgba(255,255,255,0.08)"; x.fillRect(px + colW * i, ry - 10, 2, 220); }
-      t(n[1], mx, ry + 30, 24, "500", "rgba(255,255,255,0.5)", "center", 1);
-      if (!r) { t("–", mx, ry + 128, 56, "300", "rgba(255,255,255,0.25)", "center"); return; }
-      t(String(r.rank), mx, ry + 132, 88, "300", top ? "#fff" : "rgba(255,255,255,0.82)", "center", -3);
+      var r = m.c[n[0]], bx = px + (bw + gap) * i, lx = bx + 20;
+      x.fillStyle = "#0c0c0f"; rr(bx, by, bw, bh, 22); x.fill();
+      x.lineWidth = 2.5; x.strokeStyle = r ? "rgba(255,255,255,0.38)" : "rgba(255,255,255,0.14)"; rr(bx, by, bw, bh, 22); x.stroke();
+      x.font = "500 25px " + F; var lab = n[1], ls = 25; while (x.measureText(lab).width > bw - 32 && ls > 18) { ls--; x.font = "500 " + ls + "px " + F; }
+      t(lab, lx, by + 50, ls, "500", "#9a9aa2");
+      if (!r) { t("-", lx, by + 118, 34, "500", "#5c5c64"); return; }
+      t(String(r.rank), lx, by + 122, 50, "800", "#ececee", "left", -0.5);
+      x.font = "800 50px " + F; var nw = x.measureText(String(r.rank)).width;
+      t("위", lx + nw + 5, by + 120, 27, "500", "#c8c8ce");
       var chg = String(r.chg || "").replace(/<[^>]+>/g, "").trim();
-      if (chg) t(chg.replace("▲", "↑ ").replace("▼", "↓ "), mx, ry + 184, 24, "600", /▲|NEW/.test(chg) ? "#ff8fa3" : /▼/.test(chg) ? "#8fb8ff" : "rgba(255,255,255,0.35)", "center", 1);
-      var pk = String(r.pk || "").replace(/<[^>]+>/g, "").trim();
-      if (pk) t(pk.toUpperCase() === pk ? pk : pk, mx, ry + 224, 20, "700", "#e8c170", "center", 2);
+      if (chg) t(chg, lx, by + 178, 32, chg === "유지" ? "600" : "700", /▲|NEW/.test(chg) ? "#ff5a7a" : /▼/.test(chg) ? "#4aa3ff" : "#9a9aa2");
     });
     // 카드 밖 아래: 사이트
     t("정국 음원정보팀", W / 2, cy + ch + 110, 30, "700", "rgba(255,255,255,0.85)", "center");
@@ -169,7 +212,7 @@
     });
     var list = Object.keys(map).map(function (k) { var m = map[k], b = 999; ["top", "hot", "genie", "bugs", "flo"].forEach(function (c) { if (m.c[c] && m.c[c].rank < b) b = m.c[c].rank; }); m.best = b; return m; })
       .sort(function (x, y) { return x.best - y.best; });
-    var share = list.length ? '<span class="nc-share" role="button" tabindex="0" aria-label="순위 이미지 저장"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>' : "";
+    var share = list.length ? '<span class="nc-share" role="button" tabindex="0" aria-label="순위 공유" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>' : "";
     var lb = '<p class="now-lb"><i class="' + (list.length ? "live" : "") + '"></i>차트 실시간<em>' + esc(ref.slice(11, 13)) + ':00 기준<span class="now-ago" data-at="' + esc(db.checkedAt || "") + '"></span></em>' + share + "</p>";
     if (!list.length) {
       melonCell(lb + '<div class="now-list"><div class="now-item"><div class="now-rk"><b>-</b></div><div class="now-t"><b>지금 실시간 차트에 없어요</b><span>같이 스밍해서 다시 올려 봐요!</span></div></div></div>');
@@ -187,7 +230,7 @@
     ago();
     var sb = document.querySelector(".nc-share"), top = show[0];
     if (sb) {
-      var go = function (e) { e.preventDefault(); e.stopPropagation(); shareCard(top, NAME, ref); };
+      var go = function (e) { e.preventDefault(); e.stopPropagation(); shareMenu(sb, top, NAME, ref); };
       sb.addEventListener("click", go);
       sb.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") go(e); });
     }
