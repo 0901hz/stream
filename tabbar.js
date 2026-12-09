@@ -77,3 +77,73 @@
   document.addEventListener("click", function (e) { if (!sheet.contains(e.target)) set(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
 })();
+
+
+// ── 사이트 다듬기: 숫자 굴러가기 · 로딩 막대 · 차트 종류 탭 알약 ──
+(function () {
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 1) 순위 숫자 굴러가기: 처음 보일 때(이전 순위 → 지금)와 순위가 바뀐 칸만
+  var seen = {};
+  function prevOf(cell, now) {
+    var t = (cell.querySelector("span") || {}).textContent || "";
+    var m = t.match(/([▲▼])\s*(\d+)/);
+    return m ? now + (m[1] === "▲" ? +m[2] : -m[2]) : now;
+  }
+  function col(d) { return d === "" ? 0 : +d + 1; }
+  function roll(b) {
+    var cell = b.parentNode, tn = b.firstChild;
+    if (!tn || tn.nodeType !== 3 || !/^\d+$/.test(tn.textContent.trim())) return;
+    var now = +tn.textContent.trim();
+    var card = cell.closest(".ma-card, .nc-song");
+    var key = (card ? (card.querySelector("h3, .nc-t, b") || card).textContent : "") + "|" + ((cell.querySelector("small") || {}).textContent || "");
+    var from = key in seen ? seen[key] : prevOf(cell, now);
+    seen[key] = now;
+    if (from === now || from < 1) return;
+    var a = String(now), p = String(from);
+    if (p.length > a.length) p = "1".repeat(a.length);
+    while (p.length < a.length) p = " " + p;
+    var od = document.createElement("span");
+    od.className = "od";
+    od.setAttribute("aria-label", a);
+    od.innerHTML = a.split("").map(function (d, i) {
+      return '<span class="od-c" data-a="' + col(p[i].trim()) + '" data-b="' + col(d) + '"><span></span>' + "0123456789".split("").map(function (n) { return "<span>" + n + "</span>"; }).join("") + "</span>";
+    }).join("");
+    tn.replaceWith(od);
+    var cs = od.querySelectorAll(".od-c");
+    cs.forEach(function (c) { c.style.transform = "translateY(" + -c.dataset.a * 1.15 + "em)"; });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      cs.forEach(function (c, i) { c.style.transitionDelay = i * 60 + "ms"; c.style.transform = "translateY(" + -c.dataset.b * 1.15 + "em)"; });
+    }); });
+  }
+
+  // 2) "불러오는 중..." 글자 → 반짝이는 막대 (글자가 바뀌면 막대도 사라져요)
+  function skel() {
+    document.querySelectorAll(".now-wait, .lv-empty").forEach(function (el) {
+      el.classList.toggle("sk", /^불러오는/.test(el.textContent.trim()));
+    });
+  }
+
+  var busy = false;
+  function scan() {
+    busy = false;
+    skel();
+    if (!calm) document.querySelectorAll(".ma-c.on > b:not([data-od]), .nc.on > b:not([data-od])").forEach(function (b) { b.setAttribute("data-od", ""); roll(b); });
+    pillGo();
+  }
+  new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(scan); } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-current"] });
+
+  // 3) 차트 페이지 위쪽 실시간·일간·스트리밍: 유리 알약이 미끄러져 이동
+  var gt = document.getElementById("stTabs"), pill = null;
+  if (gt) { pill = document.createElement("div"); pill.className = "gt-pill"; pill.setAttribute("aria-hidden", "true"); gt.classList.add("glass"); gt.insertBefore(pill, gt.firstChild); addEventListener("resize", pillGo); }
+  function pillGo() {
+    if (!pill) return;
+    var a = gt.querySelector('a[aria-current="page"]');
+    pill.style.opacity = a ? 1 : 0;
+    if (!a) return;
+    pill.style.left = a.offsetLeft + "px"; pill.style.top = a.offsetTop + "px";
+    pill.style.width = a.offsetWidth + "px"; pill.style.height = a.offsetHeight + "px";
+  }
+  scan();
+})();

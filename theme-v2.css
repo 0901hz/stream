@@ -275,3 +275,54 @@ body .lv-chg.same { color: var(--dim); }
 }
 @keyframes tbPop { 0% { transform: scale(1); } 35% { transform: scale(.82); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .tb-pill, .tb-i svg { transition: none; } .tb-i.pop svg { animation: none; } }
+
+/* ── 사이트 다듬기 ── */
+/* 페이지 전환: 깜빡임 없이 겹쳐 바뀌고, 하단 탭바는 그 자리에 */
+@view-transition { navigation: auto; }
+.tabbar { view-transition-name: tabbar; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+
+/* 숫자 굴러가기 */
+.od { display: inline-flex; height: 1.15em; line-height: 1.15em; overflow: hidden; vertical-align: bottom; }
+.od-c { display: flex; flex-direction: column; transition: transform .7s cubic-bezier(.22, 1.2, .36, 1); }
+.od-c > span { flex: none; height: 1.15em; }
+
+/* 로딩 막대 */
+.now-wait.sk, .lv-empty.sk {
+  height: 34px; margin-top: 8px; font-size: 0; color: transparent; border-radius: 8px;
+  background: linear-gradient(90deg, #202026 25%, #2f2f37 45%, #202026 65%); background-size: 300% 100%;
+  animation: skShine 1.3s linear infinite;
+}
+.lv-empty.sk { height: 120px; border-radius: 12px; }
+@keyframes skShine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* 차트 종류 탭 유리 알약 */
+.gt.glass { position: relative; display: inline-flex; flex-wrap: nowrap; gap: 0; padding: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
+.gt.glass a, .gt.glass a:hover, .gt.glass a[aria-current="page"] { position: relative; z-index: 1; background: none; border-color: transparent; }
+.gt.glass a[aria-current="page"] b { color: #fff; }
+.gt.glass a[aria-current="page"] i { background: var(--c); }
+.gt-pill {
+  position: absolute; z-index: 0; border-radius: 99px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: left .45s cubic-bezier(.34, 1.56, .64, 1), width .45s cubic-bezier(.34, 1.56, .64, 1), opacity .2s;
+}
+
+/* 차트 안내: 폰에서는 아래에서 올라오는 시트 */
+@media (max-width: 600px) {
+  .ci-ov { align-items: flex-end; padding: 0; animation: ciFade .25s ease; }
+  .ci-box { max-width: none; max-height: 82vh; padding-bottom: calc(24px + var(--safe-b)); border-radius: 22px 22px 0 0; border-bottom: 0; animation: ciUp .45s cubic-bezier(.32, 1.25, .5, 1); }
+  .ci-box::before { content: ""; display: block; width: 38px; height: 5px; margin: -6px auto 12px; border-radius: 3px; background: rgba(255, 255, 255, 0.22); }
+}
+@keyframes ciUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ciFade { from { background: rgba(0, 0, 0, 0); } }
+
+/* 카드 누를 때 살짝 눌림 */
+.ma-card, .now-box, .st-row, .nc { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), filter .2s; }
+.ma-card:active, a.now-box:active, .st-row:active, .nc:active { transform: scale(.97); filter: brightness(1.12); transition-duration: .1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .od-c, .gt-pill, .ma-card, .now-box, .st-row, .nc { transition: none; }
+  .now-wait.sk, .lv-empty.sk, .ci-ov, .ci-box { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
