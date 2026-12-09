@@ -132,18 +132,25 @@
     pillGo();
   }
   new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(scan); } })
-    .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-current"] });
+    .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-current", "hidden"] });
 
-  // 3) 차트 페이지 위쪽 실시간·일간·스트리밍: 유리 알약이 미끄러져 이동
-  var gt = document.getElementById("stTabs"), pill = null;
-  if (gt) { pill = document.createElement("div"); pill.className = "gt-pill"; pill.setAttribute("aria-hidden", "true"); gt.classList.add("glass"); gt.insertBefore(pill, gt.firstChild); addEventListener("resize", pillGo); }
+  // 3) 위쪽 분류 탭(차트 종류 · 가이드 · 앨범 · 기록 · 무대): 유리 알약이 미끄러져 이동
+  var gts = [].slice.call(document.querySelectorAll(".gt:not(.gt-svc)"));
+  gts.forEach(function (g) { g.classList.add("glass"); });
+  if (gts.length) addEventListener("resize", pillGo);
   function pillGo() {
-    if (!pill) return;
-    var a = gt.querySelector('a[aria-current="page"]');
-    pill.style.opacity = a ? 1 : 0;
-    if (!a) return;
-    pill.style.left = a.offsetLeft + "px"; pill.style.top = a.offsetTop + "px";
-    pill.style.width = a.offsetWidth + "px"; pill.style.height = a.offsetHeight + "px";
+    gts.forEach(function (g) {
+      var p = g.querySelector(":scope > .gt-pill");
+      if (!p) { p = document.createElement("div"); p.className = "gt-pill"; p.setAttribute("aria-hidden", "true"); g.insertBefore(p, g.firstChild); }
+      var a = g.querySelector('a[aria-current="page"]');
+      p.style.opacity = a ? 1 : 0;
+      if (!a || !a.offsetWidth) return;
+      var moved = p.dataset.at !== a.getAttribute("href");
+      p.dataset.at = a.getAttribute("href");
+      p.style.left = a.offsetLeft + "px"; p.style.top = a.offsetTop + "px";
+      p.style.width = a.offsetWidth + "px"; p.style.height = a.offsetHeight + "px";
+      if (moved && g.scrollWidth > g.clientWidth) g.scrollTo({ left: a.offsetLeft - 24, behavior: calm ? "auto" : "smooth" });
+    });
   }
   scan();
 })();

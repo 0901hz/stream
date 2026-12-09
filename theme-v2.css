@@ -296,8 +296,10 @@ body .lv-chg.same { color: var(--dim); }
 .lv-empty.sk { height: 120px; border-radius: 12px; }
 @keyframes skShine { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* 차트 종류 탭 유리 알약 */
-.gt.glass { position: relative; display: inline-flex; flex-wrap: nowrap; gap: 0; padding: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
+/* 위쪽 분류 탭 유리 알약 */
+.gt.glass::-webkit-scrollbar { display: none; }
+.gt.glass[hidden] { display: none; }
+.gt.glass { position: relative; display: flex; flex-wrap: nowrap; gap: 0; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
 .gt.glass a, .gt.glass a:hover, .gt.glass a[aria-current="page"] { position: relative; z-index: 1; background: none; border-color: transparent; }
 .gt.glass a[aria-current="page"] b { color: #fff; }
 .gt.glass a[aria-current="page"] i { background: var(--c); }
