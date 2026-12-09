@@ -46,6 +46,28 @@
   document.body.appendChild(sheet);
   document.body.appendChild(bar);
 
+  // 유리 알약: 지금 탭 자리에 두고, 다른 탭을 누르면 그 칸으로 튕기며 이동한 뒤 페이지를 열어요
+  var items = [].slice.call(bar.querySelectorAll(".tb-i"));
+  var pill = document.createElement("i");
+  pill.className = "tb-pill";
+  pill.setAttribute("aria-hidden", "true");
+  bar.style.setProperty("--n", items.length);
+  function place(i) { bar.style.setProperty("--i", i); bar.classList.toggle("has-pill", i >= 0); }
+  place(items.findIndex(function (b) { return b.classList.contains("on"); }));
+  bar.insertBefore(pill, bar.firstChild);
+  items.forEach(function (it, i) {
+    it.addEventListener("pointerdown", function () { it.classList.remove("pop"); void it.offsetWidth; it.classList.add("pop"); });
+    if (it.tagName !== "A") return;
+    it.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || it.classList.contains("on")) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      e.preventDefault();
+      items.forEach(function (b) { b.classList.toggle("on", b === it); });
+      place(i);
+      setTimeout(function () { location.href = it.href; }, 280);
+    });
+  });
+
   var btn = bar.querySelector("button");
   function set(open) {
     sheet.classList.toggle("open", open);
