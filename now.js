@@ -197,7 +197,7 @@
   function drawSame(m, NAME, ref, art, cb) {
     var F = getComputedStyle(document.body).fontFamily, o = canvasBase(art, F), x = o.x, t = o.t;
     var cy = 110, ch = 1050; cardShell(o, cy, ch);
-    var top = cardHead(o, m, ref, art, "SAME-TIME CHART", cy);
+    var top = cardHead(o, m, ref, art, "DAY-OVER-DAY · " + hLabel(ref), cy);
     var d0 = new Date(ref.replace(" ", "T") + ":00:00Z"), days = [];
     for (var i = 0; i < 7; i++) days.push(new Date(d0 - i * 864e5).toISOString().slice(0, 13).replace("T", " "));
     days = days.filter(function (h, i) { return i === 0 || ORDER.some(function (k) { return m.h && m.h[k] && m.h[k][h]; }); }).slice(0, 6);   // 기록 없는 날(발매 전)은 빼요
