@@ -77,6 +77,12 @@
   function span(p) { return DN[p.from[0]] + " " + p.from[1] + " ~ " + DN[p.to[0]] + " " + p.to[1]; }
   function openNow(p, now) { var end = nextAt(now, p.to[0], p.to[1]), st = nextAt(new Date(end.getTime() - 7 * 864e5), p.from[0], p.from[1]); return st <= now ? end : null; }
   function left(ms) { var m = Math.max(0, Math.floor(ms / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return (d ? d + "일 " : "") + h + "시간" + (d ? "" : " " + (m % 60) + "분"); }
+  function appsOf(s) {   // 이 방송에서 쓰는 투표 앱 이름 (문자·홈페이지 제외)
+    var seen = {}, out = [];
+    s.pre.concat(s.live).forEach(function (p) { var m = p.app.match(/\(([^)]+)\)/), n = (m ? m[1] : p.app).trim();
+      if (/문자|홈페이지|위원회/.test(p.app) || seen[n]) return; seen[n] = 1; out.push(n + " 앱"); });
+    return out.join(" · ");
+  }
   function isVote(n) { return /투표/.test(n); }
 
   var today = kst().toISOString().slice(0, 10), done = {}, TK = "voteTodo";
@@ -135,7 +141,7 @@
     return '<div class="vt-p" role="tabpanel"><div class="vt-ph"><b>' + esc(s.name) + "</b><small>" + esc(s.ch) + " · 매주 " + DN[s.day] + "요일 " + esc(s.time) + "</small></div>" +
       '<div class="vt-sec"><h4>사전투표</h4>' + rows(s.pre) + "</div>" +
       '<div class="vt-sec"><h4>생방송 투표<em>1위 후보일 때만</em></h4>' + (s.live.length ? rows(s.live, true) : '<p class="vt-empty">생방송 투표가 없어요.</p>') + "</div>" +
-      '<div class="vt-sec"><h4>투표 아이템 모으기' + (s.coin.length ? '<em>투표할 때 쓰는 앱 속 아이템</em>' : "") + '</h4>' + (s.where ? '<p class="vt-where">모으는 곳 · ' + esc(s.where) + "</p>" : "") + (s.coin.length ? '<div class="vt-coin">' + s.coin.map(function (c) {
+      '<div class="vt-sec"><h4>투표 아이템 모으기' + (s.coin.length ? '<em>' + appsOf(s) + '</em>' : "") + '</h4>' + (s.where ? '<p class="vt-where">모으는 곳 · ' + esc(s.where) + "</p>" : "") + (s.coin.length ? '<div class="vt-coin">' + s.coin.map(function (c) {
         return "<div><b>" + esc(c.name) + '</b><i class="' + (/무료/.test(c.type) ? "f" : "") + '">' + esc(c.type) + "</i><p>" + esc(c.how) + (c.exp ? " · " + (/소멸/.test(c.exp) ? "" : "소멸 ") + esc(c.exp) : "") + "</p></div>"; }).join("") + "</div>" : "") +
         (s.week ? '<p class="vt-tip">일주일에 필요한 양 · ' + esc(s.week) + "</p>" : "") + (s.note ? '<p class="vt-tip">' + esc(s.note) + "</p>" : "") + "</div>" +
       '<div class="vt-sec"><h4>1위 점수 구성<em>팬 투표 ' + fan + "%</em></h4>" +
