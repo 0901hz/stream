@@ -139,7 +139,7 @@
     var list = ev.length ? '<div class="td-l">' + ev.map(function (e) {
       return '<a class="td-e ' + e.k + '" href="#' + e.id + '" data-tab="' + e.id + '"><em>' + e.lb + "</em><b>" + (e.t && e.k !== "on" ? '<span class="tm">' + e.t + "</span>" : "") + esc(e.nm) + "</b><small>" + esc(e.sub) + "</small></a>"; }).join("") + "</div>"
       : '<p class="vt-empty">오늘은 열려 있는 투표가 없어요.</p>';
-    return '<h2 class="vt-h" style="margin-top:6px">오늘의 투표</h2><p class="vt-sub">' + (now.getUTCMonth() + 1) + "월 " + now.getUTCDate() + "일 " + DN[d] + "요일 · 정국 곡이 후보에 오른 방송에서 투표해요</p>" + list;
+    return '<h2 class="vt-h" style="margin-top:6px">오늘의 투표</h2><p class="vt-sub">' + (now.getUTCMonth() + 1) + "월 " + now.getUTCDate() + "일 " + DN[d] + "요일 · 투표 아이템을 모아 두었다가, 정국 곡이 투표 목록에 오르면 투표해요</p>" + list;
   }
   // ② 한 주 일정표 (오늘부터 7일)
   function week(now) {
