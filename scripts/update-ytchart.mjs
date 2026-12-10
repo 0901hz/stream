@@ -15,13 +15,13 @@ const API = (home.match(/"INNERTUBE_API_KEY"\s*:\s*"([^"]+)"/) || [])[1];
 const VER = (home.match(/"INNERTUBE_CLIENT_VERSION"\s*:\s*"([^"]+)"/) || [])[1] || "2.0";
 const CN = (home.match(/"INNERTUBE_CLIENT_NAME"\s*:\s*"([^"]+)"/) || [])[1] || "WEB_MUSIC_ANALYTICS";
 console.log("접속 정보:", API ? "키 있음" : "키 없음", CN, VER, "· 페이지 길이", home.length);
-if (!API) { console.log("키를 못 찾아서 멈춰요"); process.exit(0); }
+// 요즘 유튜브는 키 없이도 받아 줘서, 키가 없으면 키 없이 요청해요
 
 async function chart(cc) {
   const body = { context: { client: { clientName: CN, clientVersion: VER, hl: "en", gl: "US", theme: "MUSIC" }, capabilities: {}, request: { internalExperimentFlags: [] } },
     browseId: "FEmusic_analytics_charts_home", query: `perspective=CHART_DETAILS&chart_params_country_code=${cc}&chart_params_chart_type=TRACKS&chart_params_period_type=DAILY` };
-  const r = await fetch(`https://charts.youtube.com/youtubei/v1/browse?alt=json&key=${API}`, { method: "POST", headers: { "user-agent": UA, "content-type": "application/json", origin: "https://charts.youtube.com", referer: "https://charts.youtube.com/" }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error("HTTP " + r.status);
+  const r = await fetch(`https://charts.youtube.com/youtubei/v1/browse?alt=json${API ? "&key=" + API : ""}&prettyPrint=false`, { method: "POST", headers: { "user-agent": UA, "content-type": "application/json", "x-youtube-client-name": "31", "x-youtube-client-version": VER, origin: "https://charts.youtube.com", referer: "https://charts.youtube.com/" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0, 150).replace(/\s+/g, " "));
   const d = await r.json(), rows = [], dates = [];
   const walk = (o) => {
     if (!o || typeof o !== "object") return;
@@ -30,6 +30,7 @@ async function chart(cc) {
     for (const v of Object.values(o)) walk(v);
   };
   walk(d);
+  if (!rows.length && cc === "global") console.log("응답 앞부분:", JSON.stringify(d).slice(0, 300));
   return { rows: rows.filter((x) => x.rank > 0), date: dates.sort().pop() || "" };
 }
 
