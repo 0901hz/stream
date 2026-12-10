@@ -65,6 +65,12 @@
     ".vt-how li::before{content:counter(h) '. ';color:var(--gold);font-weight:800}",
     ".vt-how li + li{margin-left:14px;position:relative}.vt-how li + li::after{content:'›';position:absolute;left:-12px;top:4px;color:var(--muted)}",
     ".vt-where{margin:0 0 8px;font-size:12.5px;color:#cfd3dd}",
+    ".td-l{display:flex;flex-direction:column;gap:6px}",
+    ".td-e{display:grid;grid-template-columns:62px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:11px 14px;border-radius:13px;background:var(--surface);border:1px solid rgba(255,255,255,.07);text-decoration:none;color:inherit}",
+    ".td-e em{grid-row:1/3;font-style:normal;font-size:11.5px;font-weight:800;text-align:center;padding:5px 0;border-radius:8px;background:rgba(255,255,255,.08);color:var(--accent2)}",
+    ".td-e b{font-size:14px;font-weight:700}.td-e .tm{color:var(--gold);margin-right:6px}.td-e small{font-size:12px;color:var(--muted)}",
+    ".td-e.end em{background:#3a1d1f;color:#ff8a8a}.td-e.start em{background:var(--gold-soft);color:var(--gold)}.td-e.live em{background:var(--gold);color:var(--gold-ink)}",
+    ".td-e.done{opacity:.5}",
     ".vt-note{margin:0;padding:14px 16px 14px 32px;border-radius:14px;background:var(--surface);color:#cfd3dd;font-size:13px;line-height:1.75}",
     ".vt-tb{width:100%;border-collapse:collapse;font-size:13px}.vt-tb th,.vt-tb td{padding:10px 6px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}.vt-tb th{color:var(--muted);font-weight:600;font-size:12px}.vt-tb td.w{color:var(--gold);font-weight:800}"
   ].join("\n");
@@ -113,6 +119,28 @@
       (td ? '<h2 class="vt-h">오늘 할 일</h2><p class="vt-sub">' + today.replace(/-/g, ".") + " · 매일 자정에 다시 비워져요</p>" + td : "");
   }
 
+  // ①-2 오늘의 투표: 오늘 시작·마감·진행 중·생방송 (요일·시간으로 자동)
+  function short(t) { return String(t || "").replace(/\s*\(.*\)/, "").replace(/^한 번에 /, ""); }   // 괄호 설명은 빼고 짧게
+  function todayList(now) {
+    var d = now.getUTCDay(), hm = ("0" + now.getUTCHours()).slice(-2) + ":" + ("0" + now.getUTCMinutes()).slice(-2), ev = [];
+    S.forEach(function (s) {
+      s.pre.forEach(function (p) {
+        if (/위원회/.test(p.app)) return;
+        var nm = s.name + " · " + p.app.replace(/\s*\(.*\)/, ""), open = openNow(p, now);
+        if (p.from[0] === d) ev.push({ t: p.from[1], k: p.from[1] <= hm ? "on" : "start", lb: p.from[1] <= hm ? "시작됨" : "시작", nm: nm, id: s.id, sub: "사전투표 · " + short(p.limit) + " · " + DN[p.to[0]] + " " + p.to[1] + " 마감" });
+        else if (p.to[0] === d) ev.push({ t: p.to[1], k: p.to[1] < hm ? "done" : "end", lb: p.to[1] < hm ? "마감됨" : "마감", nm: nm, id: s.id, sub: "사전투표" + (p.to[1] < hm ? "" : " · " + short(p.limit) + " · 오늘 " + p.to[1] + "까지") });
+        else if (open) ev.push({ t: "", k: "on", lb: "진행 중", nm: nm, id: s.id, sub: "사전투표 · " + short(p.limit) + " · " + DN[p.to[0]] + " " + p.to[1] + " 마감" });
+      });
+      var lend = ("0" + (+s.time.slice(0, 2) + 2)).slice(-2) + s.time.slice(2);   // 방송 시작 2시간 뒤면 끝난 걸로 봐요
+      if (s.live.length && s.day === d) ev.push({ t: s.time, k: hm > lend ? "done" : "live", lb: hm > lend ? "방송 끝" : "생방송", nm: s.name + " · " + s.live.map(function (l) { return l.app.replace(/\s*\(.*\)/, ""); }).join(" · "), id: s.id, sub: "1위 후보일 때만 · " + short(s.live[0].limit) + " · 방송 중 투표" });
+    });
+    var ord = { end: 0, start: 1, live: 2, on: 3, done: 4 };
+    ev.sort(function (a, b) { return ord[a.k] - ord[b.k] || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0); });
+    var list = ev.length ? '<div class="td-l">' + ev.map(function (e) {
+      return '<a class="td-e ' + e.k + '" href="#' + e.id + '" data-tab="' + e.id + '"><em>' + e.lb + "</em><b>" + (e.t && e.k !== "on" ? '<span class="tm">' + e.t + "</span>" : "") + esc(e.nm) + "</b><small>" + esc(e.sub) + "</small></a>"; }).join("") + "</div>"
+      : '<p class="vt-empty">오늘은 열려 있는 투표가 없어요.</p>';
+    return '<h2 class="vt-h" style="margin-top:6px">오늘의 투표</h2><p class="vt-sub">' + (now.getUTCMonth() + 1) + "월 " + now.getUTCDate() + "일 " + DN[d] + "요일 · 정국 곡이 후보에 오른 방송에서 투표해요</p>" + list;
+  }
   // ② 한 주 일정표 (오늘부터 7일)
   function week(now) {
     var t0 = now.getUTCDay(), COL = function (d) { return (d - t0 + 7) % 7; };
@@ -166,7 +194,7 @@
   function draw() {
     var now = kst(), cur = S.filter(function (s) { return s.id === sel; })[0] || S[0];
     var rs = typeof VOTE_RESULTS === "undefined" ? [] : VOTE_RESULTS;
-    box.innerHTML = guide() + top(now) + week(now) +
+    box.innerHTML = guide() + todayList(now) + week(now) +
       '<h2 class="vt-h">방송별 투표 방법</h2><p class="vt-sub">모든 방송 여러 계정으로 투표할 수 있어요 · 무료 아이템부터 쓰세요</p>' +
       '<div class="vt-tabs" role="tablist">' + S.map(function (s) { return '<button type="button" role="tab" data-tab="' + s.id + '" aria-selected="' + (s.id === cur.id) + '">' + esc(s.name) + "<small>" + DN[s.day] + " " + esc(s.time) + "</small></button>"; }).join("") + "</div>" +
       panel(cur) +
