@@ -56,7 +56,7 @@
     ".vt-guide{margin:4px 0 14px;border-radius:16px;background:var(--surface);border:1px solid rgba(255,255,255,.1);overflow:hidden}",
     ".vt-guide summary{padding:15px 16px;font-size:15px;font-weight:800;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.vt-guide summary::-webkit-details-marker{display:none}",
     ".vt-guide summary small{font-size:11px;font-weight:700;color:var(--gold-ink);background:var(--gold);padding:2px 7px;border-radius:99px}",
-    ".vt-guide summary::after{content:'▾';margin-left:auto;color:var(--muted)}.vt-guide[open] summary::after{content:'▴'}",
+    ".vt-guide summary::after{content:'펼치기 ▾';margin-left:auto;font-size:12px;font-weight:700;color:var(--gold);padding:4px 10px;border-radius:99px;border:1px solid var(--gold-line)}.vt-guide[open] summary::after{content:'접기 ▴';color:var(--muted);border-color:rgba(255,255,255,.12)}",
     ".vt-guide ol{margin:0;padding:0 16px 16px;list-style:none;counter-reset:g;display:grid;gap:12px}",
     ".vt-guide li{counter-increment:g;position:relative;padding-left:34px}.vt-guide li::before{content:counter(g);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--gold);font-size:12px;font-weight:800;display:grid;place-items:center}",
     ".vt-guide li > b{font-size:14px}.vt-guide li p{margin:3px 0 0;font-size:13px;line-height:1.6;color:#cfd3dd}.vt-guide li p b{color:var(--gold);font-weight:700}",
@@ -179,7 +179,7 @@
   }
 
   // 처음 온 사람을 위한 안내 (한 번 닫으면 다음부터 접혀 있어요)
-  var gOpen = true; try { gOpen = localStorage.getItem("voteGuide") !== "0"; } catch (e) {}
+  var gOpen = false;   // 처음엔 접혀 있고, 누르면 펼쳐져요
   function guide() {
     var st = [
       ["1위는 이렇게 정해져요", "음원 · 음반 · 방송 출연 점수에 <b>팬 투표</b>를 더해요. 이 중 팬이 바로 보탤 수 있는 게 투표예요."],
@@ -207,7 +207,7 @@
     history.replaceState(null, "", "#" + sel); draw();
     if (t.tagName === "A" || t.classList.contains("wk-n")) document.querySelector(".vt-tabs").scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  box.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("vt-guide")) { gOpen = e.target.open; try { localStorage.setItem("voteGuide", gOpen ? "1" : "0"); } catch (x) {} } }, true);
+  box.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("vt-guide")) gOpen = e.target.open; }, true);
   box.addEventListener("change", function (e) { var c = e.target.closest("input[data-k]"); if (!c) return; done[c.dataset.k] = c.checked; save(); draw(); });
   draw(); setInterval(draw, 60000);
 })();
