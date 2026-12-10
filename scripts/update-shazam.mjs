@@ -19,16 +19,32 @@ const gid = (g.top && g.top.listid) || g.listid || ((g.genres || []).find((x) =>
 if (gid) lists.global = gid;
 console.log("차트", Object.keys(lists).length + "개", gid ? "(글로벌 포함)" : "(글로벌 id 못 찾음: " + JSON.stringify(g).slice(0, 200) + ")");
 
-// 2) 차트 읽기 (애플 뮤직 형식, 페이지 넘김)
-async function chart(cc, id) {
-  const store = cc === "global" ? "us" : cc;
-  let u = `https://www.shazam.com/services/amapi/v1/catalog/${store}/playlists/${id}/tracks?limit=100&l=en-US`, out = [];
-  for (let i = 0; u && i < 3; i++) {
+// 2) 차트 읽기: 샤잠 주소가 자주 바뀌어서 여러 방식을 차례로 시도하고, 되는 방식을 계속 써요
+console.log("나라 예시:", JSON.stringify((loc.countries || [])[0] || {}).slice(0, 300));
+const pick = (d) => (d.data || d.tracks || (d.chart && d.chart.tracks) || []).map((t) => { const a = t.attributes || t; return { title: a.name || a.title || a.heading?.title || "", artist: a.artistName || a.subtitle || a.heading?.subtitle || "" }; });
+const WAYS = [
+  ["v3", (cc, id) => [`https://www.shazam.com/shazam/v3/en-US/${cc === "global" ? "GB" : cc.toUpperCase()}/web/-/tracks/${id}?pageSize=200&startFrom=0`]],
+  ["amapi", (cc, id) => [0, 100].map((o) => `https://www.shazam.com/services/amapi/v1/catalog/${cc === "global" ? "us" : cc}/playlists/${id}/tracks?limit=100&offset=${o}&l=en-US`)],
+  ["amapi2", (cc, id) => [`https://www.shazam.com/services/amapi/v1/catalog/${cc === "global" ? "us" : cc}/playlists/${id}?l=en-US&include=tracks`]],
+];
+let way = -1;
+async function tryWay(i, cc, id) {
+  let out = [];
+  for (const u of WAYS[i][1](cc, id)) {
     const d = await json(u);
-    (d.data || []).forEach((t) => { const a = t.attributes || {}; out.push({ title: a.name || "", artist: a.artistName || "" }); });
-    u = d.next && out.length < 200 ? "https://www.shazam.com/services/amapi" + d.next + (d.next.includes("l=") ? "" : "&l=en-US") : "";
+    const rows = pick(d.data && d.data[0] && d.data[0].relationships ? d.data[0].relationships.tracks || {} : d);
+    out = out.concat(rows);
+    if (rows.length < 100) break;
   }
   return out;
+}
+async function chart(cc, id) {
+  if (way >= 0) return tryWay(way, cc, id);
+  for (let i = 0; i < WAYS.length; i++) {
+    try { const r = await tryWay(i, cc, id); console.log("방식", WAYS[i][0], "→", r.length + "줄"); if (r.length >= 20) { way = i; return r; } }
+    catch (e) { console.log("방식", WAYS[i][0], "실패:", e.message); }
+  }
+  throw new Error("모든 방식 실패");
 }
 
 const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : {};
@@ -47,7 +63,7 @@ for (const [cc, id] of Object.entries(lists)) {
       const p = s.peak[cc]; if (!p || i + 1 < p.rank) s.peak[cc] = { rank: i + 1, date: DAY };
       console.log("  ", cc, i + 1 + "위", r.title, "-", r.artist);
     });
-  } catch (e) { console.log(cc, "실패:", e.message); }
+  } catch (e) { console.log(cc, "실패:", e.message); if (way < 0 && ok === 0 && Object.keys(lists).indexOf(cc) >= 2) { console.log("세 나라 연속 실패라 멈춰요"); break; } }
   await wait(800);
 }
 console.log(`shazam ${ok}/${Object.keys(lists).length}개 읽음 · 정국 진입 ${found}건`);
