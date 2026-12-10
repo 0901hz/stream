@@ -1,0 +1,24 @@
+name: update-ytchart
+on:
+  schedule:
+    - cron: "20 1,13 * * *"   # 한국 시간 10:20 · 22:20
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-push
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/update-ytchart.mjs
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/ytchart.json
+          git commit -m "update ytchart" || exit 0
+          git pull --rebase -X theirs
+          git push
