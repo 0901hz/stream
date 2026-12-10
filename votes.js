@@ -127,7 +127,7 @@
     var rows = function (list, live) {
       return list.map(function (p) {
         return '<div class="vt-row"><div class="a"><b>' + esc(p.app) + "</b><span>" + (live ? esc(p.when) : span(p)) + "</span></div>" +
-          '<dl class="vt-kv"><dt>투표 수</dt><dd>' + esc(p.limit) + "</dd>" + (p.cost && p.cost !== "-" ? "<dt>필요 재화</dt><dd>" + (/필요 없음/.test(p.cost) ? "없어요 · 그냥 투표하면 돼요" : "1표에 " + esc(p.cost)) + "</dd>" : "") + "</dl>" +
+          '<dl class="vt-kv"><dt>투표 수</dt><dd>' + esc(p.limit) + "</dd>" + (p.cost && p.cost !== "-" ? "<dt>1표에</dt><dd>" + (/필요 없음/.test(p.cost) ? "필요 없어요" : esc(p.cost)) + "</dd>" : "") + "</dl>" +
           (p.how ? '<ol class="vt-how">' + p.how.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "") + "</div>";
       }).join("");
     };
@@ -135,7 +135,7 @@
     return '<div class="vt-p" role="tabpanel"><div class="vt-ph"><b>' + esc(s.name) + "</b><small>" + esc(s.ch) + " · 매주 " + DN[s.day] + "요일 " + esc(s.time) + "</small></div>" +
       '<div class="vt-sec"><h4>사전투표</h4>' + rows(s.pre) + "</div>" +
       '<div class="vt-sec"><h4>생방송 투표<em>1위 후보일 때만</em></h4>' + (s.live.length ? rows(s.live, true) : '<p class="vt-empty">생방송 투표가 없어요.</p>') + "</div>" +
-      '<div class="vt-sec"><h4>재화 모으기' + (s.coin.length ? '<em>투표에 쓰는 앱 속 포인트</em>' : "") + '</h4>' + (s.where ? '<p class="vt-where">모으는 곳 · ' + esc(s.where) + "</p>" : "") + (s.coin.length ? '<div class="vt-coin">' + s.coin.map(function (c) {
+      '<div class="vt-sec"><h4>투표 아이템 모으기' + (s.coin.length ? '<em>투표할 때 쓰는 앱 속 아이템</em>' : "") + '</h4>' + (s.where ? '<p class="vt-where">모으는 곳 · ' + esc(s.where) + "</p>" : "") + (s.coin.length ? '<div class="vt-coin">' + s.coin.map(function (c) {
         return "<div><b>" + esc(c.name) + '</b><i class="' + (/무료/.test(c.type) ? "f" : "") + '">' + esc(c.type) + "</i><p>" + esc(c.how) + (c.exp ? " · " + (/소멸/.test(c.exp) ? "" : "소멸 ") + esc(c.exp) : "") + "</p></div>"; }).join("") + "</div>" : "") +
         (s.week ? '<p class="vt-tip">일주일에 필요한 양 · ' + esc(s.week) + "</p>" : "") + (s.note ? '<p class="vt-tip">' + esc(s.note) + "</p>" : "") + "</div>" +
       '<div class="vt-sec"><h4>1위 점수 구성<em>팬 투표 ' + fan + "%</em></h4>" +
@@ -151,7 +151,7 @@
       ["1위는 이렇게 정해져요", "음원 · 음반 · 방송 출연 점수에 <b>팬 투표</b>를 더해요. 이 중 팬이 바로 보탤 수 있는 게 투표예요."],
       ["투표는 두 가지예요", "<b>사전투표</b>는 방송 며칠 전부터 앱에서 누구나 해요. <b>생방송 투표</b>는 방송 중에, 1위 후보에 오른 곡에만 해요."],
       ["방송마다 앱이 달라요", "아래 '방송별 투표 방법'에서 방송을 누르면 어떤 앱을 쓰는지 나와요. 앱을 받아서 가입해 두세요."],
-      ["대부분 '재화'가 필요해요", "재화는 투표할 때 쓰는 앱 속 포인트예요. 출석체크 · 광고 보기로 무료로 모을 수 있어요. 기한이 있으니 미리 조금씩 모아 두세요."],
+      ["대부분 '투표 아이템'이 필요해요", "앱마다 하트, 젬, 루비처럼 이름은 다르지만 모두 투표할 때 쓰는 앱 속 아이템이에요. 출석체크 · 광고 보기로 무료로 모을 수 있어요. 기한이 있으니 미리 조금씩 모아 두세요."],
       ["이렇게 투표해요", "<b>한 주 투표 일정</b>에서 지금 열린 투표를 보고 → 방송을 눌러 <b>따라하기</b> 순서대로 앱을 열고 → 정국 곡을 골라 투표해요."]
     ];
     return '<details class="vt-guide"' + (gOpen ? " open" : "") + '><summary>처음이라면 여기부터 읽어 보세요<small>1분</small></summary><ol>' +
@@ -161,11 +161,11 @@
     var now = kst(), cur = S.filter(function (s) { return s.id === sel; })[0] || S[0];
     var rs = typeof VOTE_RESULTS === "undefined" ? [] : VOTE_RESULTS;
     box.innerHTML = guide() + top(now) + week(now) +
-      '<h2 class="vt-h">방송별 투표 방법</h2><p class="vt-sub">모든 방송 여러 계정으로 투표할 수 있어요 · 무료 재화부터 쓰세요</p>' +
+      '<h2 class="vt-h">방송별 투표 방법</h2><p class="vt-sub">모든 방송 여러 계정으로 투표할 수 있어요 · 무료 아이템부터 쓰세요</p>' +
       '<div class="vt-tabs" role="tablist">' + S.map(function (s) { return '<button type="button" role="tab" data-tab="' + s.id + '" aria-selected="' + (s.id === cur.id) + '">' + esc(s.name) + "<small>" + DN[s.day] + " " + esc(s.time) + "</small></button>"; }).join("") + "</div>" +
       panel(cur) +
       (rs.length ? '<h2 class="vt-h">지난 결과</h2><table class="vt-tb"><tr><th>날짜</th><th>방송</th><th>곡</th><th>결과</th></tr>' + rs.map(function (r) { return "<tr><td>" + esc(r.date) + "</td><td>" + esc(r.show) + "</td><td>" + esc(r.song) + '</td><td class="' + (r.result === "1위" ? "w" : "") + '">' + esc(r.result) + (r.score ? " · " + esc(r.score) : "") + "</td></tr>"; }).join("") + "</table>" : "") +
-      '<h2 class="vt-h">꼭 지켜 주세요</h2><ul class="vt-note"><li>공식 앱과 사이트에서만 투표해요.</li><li>재화는 소멸 기한이 있으니 무료 재화부터 쓰세요.</li><li>투표 방법은 방송사 사정으로 바뀔 수 있어요. 바뀐 걸 알게 되면 알려 주세요.</li></ul>';
+      '<h2 class="vt-h">꼭 지켜 주세요</h2><ul class="vt-note"><li>공식 앱과 사이트에서만 투표해요.</li><li>투표 아이템은 소멸 기한이 있으니 무료 아이템부터 쓰세요.</li><li>투표 방법은 방송사 사정으로 바뀔 수 있어요. 바뀐 걸 알게 되면 알려 주세요.</li></ul>';
   }
   box.addEventListener("click", function (e) {
     var t = e.target.closest("[data-tab]"); if (!t) return;
