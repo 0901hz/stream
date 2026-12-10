@@ -1,4 +1,4 @@
-// 샤잠 Top 200 (나라별 + 글로벌, 일간)에서 정국 곡 순위를 모아 data/shazam.json에 쌓아요. 하루 2번 실행.
+// 샤잠 Top 200 (애플 뮤직 페이지에는 보통 앞 100곡만 나와요) (나라별 + 글로벌, 일간)에서 정국 곡 순위를 모아 data/shazam.json에 쌓아요. 하루 2번 실행.
 import fs from "fs";
 const FILE = "data/shazam.json";
 const JK = /jung\s?kook|정국/i;
@@ -19,33 +19,40 @@ const gid = (g.top && g.top.listid) || g.listid || ((g.genres || []).find((x) =>
 if (gid) lists.global = gid;
 console.log("차트", Object.keys(lists).length + "개", gid ? "(글로벌 포함)" : "(글로벌 id 못 찾음: " + JSON.stringify(g).slice(0, 200) + ")");
 
-// 2) 차트 읽기: 샤잠 주소가 자주 바뀌어서 여러 방식을 차례로 시도하고, 되는 방식을 계속 써요
-console.log("나라 예시:", JSON.stringify((loc.countries || [])[0] || {}).slice(0, 300));
-const pick = (d) => (d.data || d.tracks || (d.chart && d.chart.tracks) || []).map((t) => { const a = t.attributes || t; return { title: a.name || a.title || a.heading?.title || "", artist: a.artistName || a.subtitle || a.heading?.subtitle || "" }; });
-const WAYS = [
-  ["v3", (cc, id) => [`https://www.shazam.com/shazam/v3/en-US/${cc === "global" ? "GB" : cc.toUpperCase()}/web/-/tracks/${id}?pageSize=200&startFrom=0`]],
-  ["amapi", (cc, id) => [0, 100].map((o) => `https://www.shazam.com/services/amapi/v1/catalog/${cc === "global" ? "us" : cc}/playlists/${id}/tracks?limit=100&offset=${o}&l=en-US`)],
-  ["amapi2", (cc, id) => [`https://www.shazam.com/services/amapi/v1/catalog/${cc === "global" ? "us" : cc}/playlists/${id}?l=en-US&include=tracks`]],
-];
-let way = -1;
-async function tryWay(i, cc, id) {
-  let out = [];
-  for (const u of WAYS[i][1](cc, id)) {
-    const d = await json(u);
-    const rows = pick(d.data && d.data[0] && d.data[0].relationships ? d.data[0].relationships.tracks || {} : d);
-    out = out.concat(rows);
-    if (rows.length < 100) break;
+// 2) 차트 읽기: 샤잠 차트는 애플 뮤직 플레이리스트(pl.…)라서 애플 뮤직 페이지에서 읽어요 (애플 봇과 같은 방식, BUGS_PROXY 경유)
+const PX = (process.env.BUGS_PROXY || "").replace(/\/$/, "");
+async function page(url) {
+  const go = PX ? `${PX}/?u=${encodeURIComponent(url)}` : url;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(go, { headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9" }, signal: AbortSignal.timeout(30000) });
+      if (r.ok) return await r.text();
+      console.log("HTTP", r.status, url);
+    } catch (e) { console.log("실패", e.name, url); }
+    await wait(1500);
   }
+  return null;
+}
+function tracks(html) {
+  const m = html && html.match(/<script[^>]*id="serialized-server-data"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) return [];
+  const out = [], seen = new Set();
+  const artistOf = (o) => typeof o.artistName === "string" ? o.artistName
+    : Array.isArray(o.subtitleLinks) ? o.subtitleLinks.map((x) => x && x.title).filter(Boolean).join(", ") : null;
+  const walk = (o) => {
+    if (!o || typeof o !== "object") return;
+    const a = typeof o.title === "string" && artistOf(o);
+    if (a && (o.duration || o.trackNumber || o.artistName || (o.contentDescriptor && /song/i.test(o.contentDescriptor.kind || "")))) {
+      const cd = o.contentDescriptor || {}, ids = cd.identifiers || {};
+      const t = `${a}|${o.title}|${o.id || cd.identifier || ids.storeAdamID || ids.catalogId || ""}`;
+      if (!seen.has(t)) { seen.add(t); out.push({ title: o.title, artist: a }); }
+    }
+    for (const v of Object.values(o)) walk(v);
+  };
+  try { walk(JSON.parse(m[1])); } catch (e) {}
   return out;
 }
-async function chart(cc, id) {
-  if (way >= 0) return tryWay(way, cc, id);
-  for (let i = 0; i < WAYS.length; i++) {
-    try { const r = await tryWay(i, cc, id); console.log("방식", WAYS[i][0], "→", r.length + "줄"); if (r.length >= 20) { way = i; return r; } }
-    catch (e) { console.log("방식", WAYS[i][0], "실패:", e.message); }
-  }
-  throw new Error("모든 방식 실패");
-}
+async function chart(cc, id) { return tracks(await page(`https://music.apple.com/${cc === "global" ? "us" : cc}/playlist/shazam/${id}`)); }
 
 const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : {};
 const out = { songs: old.songs || {}, date: old.date || "", runs: (old.runs || []).slice(-20) };
@@ -54,7 +61,8 @@ Object.values(out.songs).forEach((s) => { delete s.hist[DAY]; });   // 오늘 �
 for (const [cc, id] of Object.entries(lists)) {
   try {
     const rows = await chart(cc, id);
-    if (rows.length < 20) { console.log(cc, "줄 수 부족:", rows.length); continue; }
+    if (rows.length < 20) { console.log(cc, "줄 수 부족:", rows.length); if (ok === 0 && Object.keys(lists).indexOf(cc) >= 2) { console.log("세 나라 연속 실패라 멈춰요"); break; } continue; }
+    if (ok === 0) console.log("첫 차트", cc, rows.length + "줄 · 1위", rows[0].title);
     ok++;
     rows.forEach((r, i) => {
       if (!JK.test(r.title + " " + r.artist)) return;
@@ -63,7 +71,7 @@ for (const [cc, id] of Object.entries(lists)) {
       const p = s.peak[cc]; if (!p || i + 1 < p.rank) s.peak[cc] = { rank: i + 1, date: DAY };
       console.log("  ", cc, i + 1 + "위", r.title, "-", r.artist);
     });
-  } catch (e) { console.log(cc, "실패:", e.message); if (way < 0 && ok === 0 && Object.keys(lists).indexOf(cc) >= 2) { console.log("세 나라 연속 실패라 멈춰요"); break; } }
+  } catch (e) { console.log(cc, "실패:", e.message); if (ok === 0 && Object.keys(lists).indexOf(cc) >= 2) { console.log("세 나라 연속 실패라 멈춰요"); break; } }
   await wait(800);
 }
 console.log(`shazam ${ok}/${Object.keys(lists).length}개 읽음 · 정국 진입 ${found}건`);
