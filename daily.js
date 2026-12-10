@@ -20,7 +20,8 @@
     ".dl-row .cc{color:#9aa0ad;font-size:11px;font-weight:700}.dl-row .rk{text-align:right;font-weight:800}.dl-row .ch{text-align:right;font-size:11px;font-weight:700}",
     ".dl-row.top .nm{color:#f5e84a}",
     ".dl-up{color:#ff5a6e}.dl-dn{color:#5b8cff}.dl-nw{color:#f5c84a}.dl-sm{color:#777}",
-    ".dl-src{display:flex;gap:8px;margin:0 0 12px}",
+    ".dl-src{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}.dl-src::-webkit-scrollbar{display:none}",
+    ".dl-src button{flex:none;white-space:nowrap;padding:7px 12px!important}",
     ".dl-src button{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:none;color:#cfd3dd;font:inherit;font-size:13px;font-weight:700;cursor:pointer}",
     ".dl-src button i{width:9px;height:9px;border-radius:50%;background:var(--c)}",
     ".dl-src button[aria-pressed=true]{border-color:var(--c);color:#fff;background:rgba(255,255,255,.06)}",
@@ -50,8 +51,8 @@
   var FROM = "2026-12-03";   // 국내 일간 표를 보여 줄 첫 날 (발매일)
   var J = {}, src = "apple";
   function get(n) { return fetch("data/" + n + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
-  Promise.all(["melon", "genie", "bugs", "apple", "streams"].map(get)).then(function (a) {
-    J = { melon: a[0] || {}, genie: a[1] || {}, bugs: a[2] || {}, apple: a[3] || {}, streams: a[4] || {} };
+  Promise.all(["melon", "genie", "bugs", "apple", "streams", "shazam"].map(get)).then(function (a) {
+    J = { melon: a[0] || {}, genie: a[1] || {}, bugs: a[2] || {}, apple: a[3] || {}, streams: a[4] || {}, shazam: a[5] || {} };
     Object.keys(J.melon.songs || {}).forEach(function (id) { var s = J.melon.songs[id]; if (s.img && !COV[key(s.title)]) COV[key(s.title)] = s.img; });
     ["genie", "bugs"].forEach(function (k) { (J[k].songs || []).forEach(function (s) { if (s.img && !COV[key(s.title)]) COV[key(s.title)] = s.img; }); });
     draw();
@@ -93,6 +94,9 @@
     if (src === "apple" || src === "city") {
       var ap = src === "city" ? ((J.apple || {}).city || {}).songs || {} : (J.apple || {}).songs || {};
       list = songsFrom(Object.keys(ap).map(function (k) { return { title: ap[k].title, hist: ap[k].hist }; }));
+    } else if (src === "shazam") {
+      var sz = (J.shazam || {}).songs || {};
+      list = songsFrom(Object.keys(sz).map(function (k) { return { title: sz[k].title, hist: sz[k].hist }; }));
     } else {
       var sp = [];
       Object.keys(J.streams || {}).forEach(function (id) { var c = J.streams[id].chart || {}; Object.keys(c).forEach(function (t) {
@@ -104,8 +108,8 @@
     var last = list.reduce(function (m, s) { return s.date > m ? s.date : m; }, "");
     list = list.filter(function (s) { return s.date === last; }).sort(function (a, b) { return b.rows.length - a.rows.length || a.rows[0].r - b.rows[0].r; });
     var CT = src === "city";
-    var h = '<h3 class="dl-h">해외 일간</h3><p class="dl-sub">' + (last ? last.replace(/-/g, ".") + (CT ? " 도시별 Top 25 기준 · 진입한 도시가 많은 곡부터" : " 일간 차트 기준 · 진입한 나라가 많은 곡부터") : "나라별 일간 차트") + "</p>" +
-      '<div class="dl-src" id="dlSrc"><button type="button" data-s="apple" aria-pressed="' + (src === "apple") + '" style="--c:#fa2d55"><i></i>애플 뮤직</button><button type="button" data-s="spotify" aria-pressed="' + (src === "spotify") + '" style="--c:#1db954"><i></i>스포티파이</button><button type="button" data-s="city" aria-pressed="' + CT + '" style="--c:#fa2d55"><i></i>애플 도시</button></div>';
+    var h = '<h3 class="dl-h">해외 일간</h3><p class="dl-sub">' + (last ? last.replace(/-/g, ".") + (CT ? " 도시별 Top 25 기준 · 진입한 도시가 많은 곡부터" : src === "shazam" ? " 샤잠 Top 200 기준 · 진입한 나라가 많은 곡부터" : " 일간 차트 기준 · 진입한 나라가 많은 곡부터") : "나라별 일간 차트") + "</p>" +
+      '<div class="dl-src" id="dlSrc"><button type="button" data-s="apple" aria-pressed="' + (src === "apple") + '" style="--c:#fa2d55"><i></i>애플 뮤직</button><button type="button" data-s="spotify" aria-pressed="' + (src === "spotify") + '" style="--c:#1db954"><i></i>스포티파이</button><button type="button" data-s="city" aria-pressed="' + CT + '" style="--c:#fa2d55"><i></i>애플 도시</button><button type="button" data-s="shazam" aria-pressed="' + (src === "shazam") + '" style="--c:#1a8cff"><i></i>샤잠</button></div>';
     if (!list.length) return h + '<p class="dl-empty">아직 기록이 없어요.</p>';
     return h + '<div class="dl-grid">' + list.map(function (s, i) {
       var b = s.rows[0], img = cov(s.title);
