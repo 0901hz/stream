@@ -98,7 +98,7 @@
       if (open) s.pre.forEach(function (p) { if (openNow(p, now)) todo.push({ k: s.name + " · " + p.app, app: p.app }); });
       return '<div class="vt-c"><div class="t"><b>' + esc(s.name) + "</b><small>" + esc(s.jk) + "</small>" + (open ? "<em>투표 중</em>" : '<em class="wait">다음 투표 ' + (p0 ? DN[p0.from[0]] + " " + p0.from[1] : "") + "</em>") + "</div>" +
         (open ? '<div class="cd">' + left(open.end - now) + "<small>남음 · " + DN[open.p.to[0]] + " " + open.p.to[1] + " 마감</small></div>" : "") +
-        '<p class="s">' + s.pre.map(function (p) { return esc(p.app); }).join(" · ") + (s.live.length ? " · 생방송 " + esc(s.live[0].when) : "") + "</p>" +
+        '<p class="s">' + s.pre.map(function (p) { return esc(p.app); }).join(" · ") + (s.live.length ? " · 생방송 투표 " + esc(s.live[0].when.replace(/\s*생방송 중$/, "")) : "") + "</p>" +
         '<a href="#' + s.id + '" data-tab="' + s.id + '">투표 방법 보기 ›</a></div>';
     }).join("");
     var td = todo.length ? '<div class="vt-todo">' + todo.map(function (x) { var ok = !!done[x.k];
