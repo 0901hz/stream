@@ -316,7 +316,7 @@
       });
     });
     document.getElementById("rmReset").addEventListener("click", function () { done = done.map(function () { return 0; }); save(); openOnly(-1); draw(); });
-    draw(); openOnly(0);
+    draw(); openOnly(-1);   // 처음엔 모두 닫힌 상태
 
     var BK = "guideRoadmapBack", bar = document.createElement("a");
     bar.className = "rm-back"; bar.href = "#"; bar.hidden = true;
