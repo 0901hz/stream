@@ -199,7 +199,7 @@
       '<div class="vt-tabs" role="tablist">' + S.map(function (s) { return '<button type="button" role="tab" data-tab="' + s.id + '" aria-selected="' + (s.id === cur.id) + '">' + esc(s.name) + "<small>" + DN[s.day] + " " + esc(s.time) + "</small></button>"; }).join("") + "</div>" +
       panel(cur) +
       (rs.length ? '<h2 class="vt-h">지난 결과</h2><table class="vt-tb"><tr><th>날짜</th><th>방송</th><th>곡</th><th>결과</th></tr>' + rs.map(function (r) { return "<tr><td>" + esc(r.date) + "</td><td>" + esc(r.show) + "</td><td>" + esc(r.song) + '</td><td class="' + (r.result === "1위" ? "w" : "") + '">' + esc(r.result) + (r.score ? " · " + esc(r.score) : "") + "</td></tr>"; }).join("") + "</table>" : "") +
-      '<h2 class="vt-h">꼭 지켜 주세요</h2><ul class="vt-note"><li>공식 앱과 사이트에서만 투표해요.</li><li>투표 아이템은 소멸 기한이 있으니 무료 아이템부터 쓰세요.</li><li>투표 방법은 방송사 사정으로 바뀔 수 있어요. 바뀐 걸 알게 되면 알려 주세요.</li></ul>';
+      '<h2 class="vt-h">꼭 지켜 주세요</h2><ul class="vt-note"><li>공식 앱과 사이트에서만 투표해요.</li><li>투표 아이템은 소멸 기한이 있으니 무료 아이템부터 쓰세요.</li><li>투표 방법은 방송사 사정으로 바뀔 수 있어요.</li></ul>';
   }
   box.addEventListener("click", function (e) {
     var t = e.target.closest("[data-tab]"); if (!t) return;
