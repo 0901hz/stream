@@ -62,20 +62,24 @@
   // ---------- 국내 ----------
   function domestic() {
     var S = {}, dates = {};
-    function put(t, src2, d, r) { var k = key(t); var s = S[k] || (S[k] = { title: short(t), r: { melon: {}, genie: {}, bugs: {} } }); s.r[src2][d] = r; dates[d] = 1; }
+    function put(t, src2, d, r) { var k = key(t); var s = S[k] || (S[k] = { title: short(t), r: { melon: {}, genie: {}, bugs: {}, apple: {} } }); s.r[src2][d] = r; dates[d] = 1; }
     Object.keys(J.melon.songs || {}).forEach(function (id) { var s = J.melon.songs[id]; Object.keys(s.daily || {}).forEach(function (d) { put(s.title, "melon", d, s.daily[d]); }); });
     ["genie", "bugs"].forEach(function (k) { var dd = J[k].daily || {}; Object.keys(dd).forEach(function (d) { Object.keys(dd[d]).forEach(function (t) { put(t, k, d, dd[d][t]); }); }); });
+    var ap = (J.apple || {}).songs || {};   // 애플 뮤직 한국 "오늘의 TOP 100"
+    var APPLE_KR = { "2026-12-04": { "Love is Blind": 39 } };   // 봇이 모으기 전 날짜는 여기에 직접 적어요 (날짜: { 곡 제목: 순위 })
+    Object.keys(APPLE_KR).forEach(function (d) { Object.keys(APPLE_KR[d]).forEach(function (t) { put(t, "apple", d, APPLE_KR[d][t]); }); });
+    Object.keys(ap).forEach(function (k) { var h = ap[k].hist || {}; Object.keys(h).forEach(function (d) { if (h[d] && h[d].kr) put(ap[k].title, "apple", d, h[d].kr); }); });
     var ds = Object.keys(dates).filter(function (d) { return d >= FROM; }).sort();   // 발매일부터 날짜 순서대로 (최신 날짜가 오른쪽 끝)
-    var list = Object.keys(S).map(function (k) { return S[k]; }).filter(function (s) { return ds.some(function (d) { return s.r.melon[d] || s.r.genie[d] || s.r.bugs[d]; }); });
-    list.forEach(function (s) { var d = ds.filter(function (x) { return s.r.melon[x] || s.r.genie[x] || s.r.bugs[x]; }).pop(); s.last = d; s.best = Math.min(s.r.melon[d] || 999, s.r.genie[d] || 999, s.r.bugs[d] || 999); });
+    var list = Object.keys(S).map(function (k) { return S[k]; }).filter(function (s) { return ds.some(function (d) { return s.r.melon[d] || s.r.genie[d] || s.r.bugs[d] || s.r.apple[d]; }); });
+    list.forEach(function (s) { var d = ds.filter(function (x) { return s.r.melon[x] || s.r.genie[x] || s.r.bugs[x] || s.r.apple[x]; }).pop(); s.last = d; s.best = Math.min(s.r.melon[d] || 999, s.r.genie[d] || 999, s.r.bugs[d] || 999, s.r.apple[d] || 999); });
     list.sort(function (a, b) { return b.last.localeCompare(a.last) || a.best - b.best; });
-    var h = '<h3 class="dl-h">국내 일간</h3><p class="dl-sub">멜론 · 지니 · 벅스 · 다음 날 오후에 갱신</p>';
+    var h = '<h3 class="dl-h">국내 일간</h3><p class="dl-sub">멜론 · 지니 · 벅스 · 애플 뮤직 · 다음 날 오후에 갱신</p>';
     if (!list.length) return h + '<p class="dl-empty">아직 기록이 없어요.</p>';
     return h + '<div class="dl-grid">' + list.map(function (s) {
       var img = cov(s.title);
       return '<div class="dl-card"><div class="dl-hd"><span class="dl-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : "") + '></span><span class="dl-tt"><b>' + esc(s.title) + '</b><small>' + md(s.last) + ' 기준</small></span></div>' +
         '<div class="dl-tb"><table><tr><th></th>' + ds.map(function (d) { return "<th>" + md(d) + "</th>"; }).join("") + "</tr>" +
-        [["melon", "멜론"], ["genie", "지니"], ["bugs", "벅스"]].map(function (x) { return '<tr><th class="nm">' + x[1] + "</th>" + ds.map(function (d) { return cell(s.r[x[0]][d]); }).join("") + "</tr>"; }).join("") +
+        [["melon", "멜론"], ["genie", "지니"], ["bugs", "벅스"], ["apple", "애플"]].map(function (x) { return '<tr><th class="nm">' + x[1] + "</th>" + ds.map(function (d) { return cell(s.r[x[0]][d]); }).join("") + "</tr>"; }).join("") +
         "</table></div></div>";
     }).join("") + "</div>";
   }
