@@ -5,7 +5,6 @@
    따옴표와 쉼표를 지우면 고장. */
 
 var NOTICE = [
-  { text: "🎧🎶💜🔴📢 위버스 리스닝 파티 진행 중 · 같이 들어요!", link: "https://listening-party.weverse.io/bts/wlp/3-244619894?hl=ko" },
     { text: "🗳️ 멜론 주간 인기상 투표 중 · 매일 Love is Blind에 투표해요", link: "https://into.melon.com/weeklyaward", hot: true }
 
 ];
