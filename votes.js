@@ -5,7 +5,7 @@
   var css = document.createElement("style");
   css.textContent = [
     ".vt-h{margin:30px 0 4px;font-size:19px;font-weight:800;letter-spacing:-.02em}",
-    ".vt-sub{margin:0 0 12px;color:var(--muted);font-size:13px}",
+    ".vt-sub{margin:0 0 12px;color:var(--muted);font-size:13px}.vt-key{color:var(--text);font-weight:800;background:linear-gradient(transparent 60%,color-mix(in srgb,var(--gold) 40%,transparent) 0);padding:0 1px}",
     ".vt-none{margin:4px 0 0;padding:14px 16px;border-radius:14px;background:var(--gold-soft);border:1px solid var(--gold-line);color:#e9e3d2;font-size:13.5px;line-height:1.6}",
     /* 후보 카드 */
     ".vt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}",
@@ -139,7 +139,7 @@
     var list = ev.length ? '<div class="td-l">' + ev.map(function (e) {
       return '<a class="td-e ' + e.k + '" href="#' + e.id + '" data-tab="' + e.id + '"><em>' + e.lb + "</em><b>" + (e.t && e.k !== "on" ? '<span class="tm">' + e.t + "</span>" : "") + esc(e.nm) + "</b><small>" + esc(e.sub) + "</small></a>"; }).join("") + "</div>"
       : '<p class="vt-empty">오늘은 열려 있는 투표가 없어요.</p>';
-    return '<h2 class="vt-h" style="margin-top:6px">오늘의 투표</h2><p class="vt-sub">' + (now.getUTCMonth() + 1) + "월 " + now.getUTCDate() + "일 " + DN[d] + "요일 · 투표 아이템을 모아 두었다가, 정국 곡이 투표 목록에 오르면 투표해요</p>" + list;
+    return '<h2 class="vt-h" style="margin-top:6px">오늘의 투표</h2><p class="vt-sub">' + (now.getUTCMonth() + 1) + "월 " + now.getUTCDate() + "일 " + DN[d] + "요일 · 투표 아이템을 모아 두었다가, <b class=\"vt-key\">정국 곡이 투표 목록에 오르면</b> 투표해요</p>" + list;
   }
   // ② 한 주 일정표 (오늘부터 7일)
   function week(now) {
