@@ -7,6 +7,8 @@
     ".dl-h{margin:22px 0 4px;font-size:19px;font-weight:800}.dl-h:first-child{margin-top:4px}",
     ".dl-sub{margin:0 0 12px;color:#9aa0ad;font-size:13px}",
     ".dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}",
+    ".dl-sh{margin-left:auto;flex:none;padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:none;color:#cfd3dd;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.dl-sh:hover{border-color:#e8c170;color:#e8c170}",
+    ".dl-sh.wide{display:block;margin:10px 12px 14px;width:calc(100% - 24px);padding:10px;border-radius:12px}",
     ".dl-card{background:#17171b;border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden}",
     ".dl-hd{display:flex;gap:12px;align-items:center;width:100%;padding:14px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left}",
     "button.dl-hd{cursor:pointer}",
@@ -75,9 +77,10 @@
     list.sort(function (a, b) { return b.last.localeCompare(a.last) || a.best - b.best; });
     var h = '<h3 class="dl-h">국내 일간</h3><p class="dl-sub">멜론 · 지니 · 벅스 · 애플 뮤직 · 다음 날 오후에 갱신</p>';
     if (!list.length) return h + '<p class="dl-empty">아직 기록이 없어요.</p>';
-    return h + '<div class="dl-grid">' + list.map(function (s) {
+    DOM = list; DOMDS = ds;
+    return h + '<div class="dl-grid">' + list.map(function (s, si) {
       var img = cov(s.title);
-      return '<div class="dl-card"><div class="dl-hd"><span class="dl-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : "") + '></span><span class="dl-tt"><b>' + esc(s.title) + '</b><small>' + md(s.last) + ' 기준</small></span></div>' +
+      return '<div class="dl-card"><div class="dl-hd"><span class="dl-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : "") + '></span><span class="dl-tt"><b>' + esc(s.title) + '</b><small>' + md(s.last) + ' 기준</small></span><button type="button" class="dl-sh" data-sh="d' + si + '" aria-label="' + esc(s.title) + ' 국내 일간 이미지로 공유">공유</button></div>' +
         '<div class="dl-tb"><table><tr><th></th>' + ds.map(function (d) { return "<th>" + md(d) + "</th>"; }).join("") + "</tr>" +
         [["melon", "멜론"], ["genie", "지니"], ["bugs", "벅스"], ["apple", "애플"]].map(function (x) { return '<tr><th class="nm">' + x[1] + "</th>" + ds.map(function (d) { return cell(s.r[x[0]][d]); }).join("") + "</tr>"; }).join("") +
         "</table></div></div>";
@@ -116,6 +119,7 @@
     var h = '<h3 class="dl-h">해외 일간</h3><p class="dl-sub">' + (last ? last.replace(/-/g, ".") + (CT ? " 도시별 Top 25 기준 · 진입한 도시가 많은 곡부터" : src === "shazam" ? " 샤잠 Top 200 기준 · 진입한 나라가 많은 곡부터" : " 일간 차트 기준 · 진입한 나라가 많은 곡부터") : "나라별 일간 차트") + "</p>" +
       '<div class="dl-src" id="dlSrc"><button type="button" data-s="apple" aria-pressed="' + (src === "apple") + '" style="--c:#fa2d55"><i></i>애플 뮤직</button><button type="button" data-s="spotify" aria-pressed="' + (src === "spotify") + '" style="--c:#1db954"><i></i>스포티파이</button><button type="button" data-s="city" aria-pressed="' + CT + '" style="--c:#fa2d55"><i></i>애플 도시</button><button type="button" data-s="shazam" aria-pressed="' + (src === "shazam") + '" style="--c:#1a8cff"><i></i>샤잠</button></div>';
     if (!list.length) return h + '<p class="dl-empty">아직 기록이 없어요.</p>';
+    OVS = list; OVLAST = last;
     return h + '<div class="dl-grid">' + list.map(function (s, i) {
       var b = s.rows[0], img = cov(s.title);
       return '<div class="dl-card' + (i === 0 ? " open" : "") + '"><button type="button" class="dl-hd"><span class="dl-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : "") + '></span>' +
@@ -123,12 +127,89 @@
         '<div class="dl-list">' + s.rows.map(function (r) {
           var ch = r.ch === "" ? "" : r.ch === "new" ? '<span class="dl-nw">NEW</span>' : r.ch > 0 ? '<span class="dl-up">▲' + r.ch + "</span>" : r.ch < 0 ? '<span class="dl-dn">▼' + -r.ch + "</span>" : '<span class="dl-sm">유지</span>';
           return '<div class="dl-row' + (r.r === 1 ? " top" : "") + '"><span class="cc">' + (CT ? "" : r.cc === "global" ? "GL" : r.cc.toUpperCase()) + '</span><span class="nm">' + esc(nm(r.cc)) + '</span><span class="rk">' + r.r + '위</span><span class="ch">' + ch + "</span></div>";
-        }).join("") + "</div></div>";
+        }).join("") + '<button type="button" class="dl-sh wide" data-sh="o' + i + '">이 순위 이미지로 공유</button></div></div>';
     }).join("") + "</div>";
+  }
+
+  // ---------- 이미지로 공유 (1080×1350) ----------
+  var DOM = [], DOMDS = [], OVS = [], OVLAST = "";
+  var SRCNAME = { apple: "APPLE MUSIC", spotify: "SPOTIFY", city: "APPLE MUSIC CITY", shazam: "SHAZAM" };
+  function loadImg(u, f) { if (!u) return f(null); var im = new Image(), done = false; function go(ok) { if (!done) { done = true; f(ok ? im : null); } } im.onload = function () { go(true); }; im.onerror = function () { go(false); }; im.src = u; setTimeout(function () { go(false); }, 2500); }
+  function base(art, F) {
+    var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+    if (art) { x.filter = "blur(60px) saturate(140%)"; x.drawImage(art, -200, -200, W + 400, H + 400); x.filter = "none"; x.fillStyle = "rgba(8,8,12,0.64)"; x.fillRect(0, 0, W, H); }
+    else { var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2a2236"); g.addColorStop(0.5, "#141419"); g.addColorStop(1, "#1d2230"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    function t(str, X, Y, size, w, col, al) { x.font = w + " " + size + "px " + F; x.fillStyle = col; x.textAlign = al || "left"; x.fillText(str, X, Y); }
+    function rr(X, Y, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); }
+    x.save(); x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 80; x.shadowOffsetY = 30; rr(70, 90, W - 140, 1110, 52); x.fillStyle = "rgba(22,22,28,0.86)"; x.fill(); x.restore();
+    x.strokeStyle = "rgba(255,255,255,0.12)"; x.lineWidth = 2; rr(70, 90, W - 140, 1110, 52); x.stroke();
+    t("정국 음원정보팀", W / 2, 1262, 28, "700", "rgba(255,255,255,0.7)", "center"); t("0901hz.github.io/stream", W / 2, 1302, 24, "500", "rgba(255,255,255,0.45)", "center");
+    return { c: c, x: x, t: t, rr: rr, W: W };
+  }
+  function head(o, art, label, date, title) {
+    var px = 126, A = 120, ay = 210;
+    o.t(label, px, 176, 26, "700", "rgba(255,255,255,0.55)"); o.t(date, o.W - 126, 176, 28, "700", "rgba(255,255,255,0.6)", "right");
+    o.x.save(); o.rr(px, ay, A, A, 18); o.x.clip(); if (art) o.x.drawImage(art, px, ay, A, A); else { o.x.fillStyle = "#33303d"; o.x.fillRect(px, ay, A, A); } o.x.restore();
+    o.t(title, px + A + 32, ay + 76, 54, "800", "#fff");
+    return ay + A + 60;
+  }
+  function drawDom(s, art, F) {
+    var o = base(art, F), ds = DOMDS.filter(function (d) { return s.r.melon[d] || s.r.genie[d] || s.r.bugs[d] || s.r.apple[d]; }).slice(-7).reverse();
+    var y0 = head(o, art, "DAILY CHART · KOREA", s.last.replace(/-/g, "."), s.title);
+    var K = [["melon", "멜론", "#3fd17a"], ["genie", "지니", "#4aa3ff"], ["bugs", "벅스", "#ff6b5e"], ["apple", "애플뮤직", "#fa5a7a"]];
+    var tx = 126, tw = o.W - 252, c0 = 170, cw = (tw - c0) / K.length, rh = 100;
+    K.forEach(function (k, j) { o.t(k[1], tx + c0 + cw * j + cw / 2, y0 + 20, 24, "700", k[2], "center"); });
+    ds.forEach(function (d, i) {
+      var y = y0 + 46 + i * rh;
+      if (i === 0) { o.x.fillStyle = "rgba(255,255,255,0.08)"; o.rr(tx - 16, y, tw + 32, rh, 16); o.x.fill(); } else { o.x.fillStyle = "rgba(255,255,255,0.06)"; o.x.fillRect(tx, y, tw, 2); }
+      var wd = "일월화수목금토"[new Date(d + "T00:00:00Z").getUTCDay()];
+      o.t(md(d), tx, y + 50, 32, i === 0 ? "800" : "600", i === 0 ? "#fff" : "rgba(255,255,255,0.7)"); o.t("(" + wd + ")", tx, y + 80, 20, "500", "rgba(255,255,255,0.4)");
+      K.forEach(function (k, j) {
+        var v = s.r[k[0]][d], pv = ds[i + 1] ? s.r[k[0]][ds[i + 1]] : null, mx = tx + c0 + cw * j + cw / 2;
+        if (!v) { o.t("–", mx, y + 60, 30, "500", "rgba(255,255,255,0.25)", "center"); return; }
+        o.t(v + "위", mx, y + 58, i === 0 ? 40 : 32, "800", i === 0 ? "#fff" : "rgba(255,255,255,0.82)", "center");
+        if (pv && pv !== v) o.t(pv > v ? "▲" + (pv - v) : "▼" + (v - pv), mx, y + 86, 20, "800", pv > v ? "#ff5a7a" : "#4aa3ff", "center");
+      });
+    });
+    return o.c;
+  }
+  function drawOv(s, art, F) {
+    var o = base(art, F), CT = src === "city";
+    var y0 = head(o, art, (SRCNAME[src] || "") + " DAILY", s.date.replace(/-/g, "."), s.title);
+    o.t(String(s.rows.length), 126, y0 + 96, 120, "900", "#e8c170"); o.x.font = "900 120px " + F; var w = o.x.measureText(String(s.rows.length)).width;
+    o.t(CT ? "개 도시 진입" : "개국 진입", 126 + w + 18, y0 + 96, 40, "800", "#fff");
+    o.t("최고 " + s.rows[0].r + "위 · " + nm(s.rows[0].cc), o.W - 126, y0 + 96, 30, "700", "rgba(255,255,255,0.7)", "right");
+    var rows = s.rows.slice(0, 20), cw = (o.W - 252 - 40) / 2, rh = 62, ty = y0 + 150;
+    rows.forEach(function (r, i) {
+      var cx = 126 + (i >= 10 ? cw + 40 : 0), y = ty + (i % 10) * rh;
+      o.x.fillStyle = "rgba(255,255,255,0.06)"; o.x.fillRect(cx, y + rh - 2, cw, 2);
+      o.t(nm(r.cc), cx, y + 42, 28, "600", "rgba(255,255,255,0.85)");
+      o.t(r.r + "위", cx + cw, y + 42, 30, "800", r.r === 1 ? "#e8c170" : "#fff", "right");
+      var tx = r.ch === "" ? "" : r.ch === "new" ? "NEW" : r.ch > 0 ? "▲" + r.ch : r.ch < 0 ? "▼" + -r.ch : "";
+      if (tx) { o.x.font = "800 30px " + F; var rw = o.x.measureText(r.r + "위").width; o.t(tx, cx + cw - rw - 14, y + 40, 18, "800", r.ch === "new" ? "#e8c170" : r.ch > 0 ? "#ff5a7a" : "#4aa3ff", "right"); }
+    });
+    if (s.rows.length > 20) o.t("외 " + (s.rows.length - 20) + (CT ? "개 도시" : "개국"), o.W / 2, ty + 10 * rh + 44, 24, "600", "rgba(255,255,255,0.5)", "center");
+    return o.c;
+  }
+  function share(id, btn) {
+    var F = getComputedStyle(document.body).fontFamily, isD = id[0] === "d", s = (isD ? DOM : OVS)[+id.slice(1)]; if (!s) return;
+    var old = btn.textContent; btn.textContent = "만드는 중…"; btn.disabled = true;
+    loadImg(cov(s.title), function (art) {
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+        var c = isD ? drawDom(s, art, F) : drawOv(s, art, F);
+        c.toBlob(function (b) {
+          btn.textContent = old; btn.disabled = false;
+          var name = "jk-daily-" + (isD ? "kr" : src) + "-" + (isD ? s.last : s.date).replace(/-/g, "") + ".png", f = new File([b], name, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+          var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        }, "image/png");
+      });
+    });
   }
 
   function draw() { box.innerHTML = domestic() + overseas(); [].forEach.call(box.querySelectorAll(".dl-tb"), function (t) { t.scrollLeft = t.scrollWidth; }); }   // 표는 최신 날짜(오른쪽 끝)가 보이게
   box.addEventListener("click", function (e) {
+    var sh = e.target.closest("[data-sh]"); if (sh) { e.stopPropagation(); share(sh.dataset.sh, sh); return; }
     var s = e.target.closest("#dlSrc button"); if (s) { src = s.dataset.s; draw(); return; }
     var h = e.target.closest("button.dl-hd"); if (h) h.parentNode.classList.toggle("open");
   });
