@@ -298,6 +298,13 @@
       t("위", lx + nw + 5, by + 120, 27, "500", "#c8c8ce");
       var chg = String(r.chg || "").replace(/<[^>]+>/g, "").trim();
       if (chg) t(chg, lx, by + 178, 32, chg === "유지" ? "600" : "700", /▲|NEW/.test(chg) ? "#ff5a7a" : /▼/.test(chg) ? "#4aa3ff" : "#9a9aa2");
+      var pk = String(r.pk || "").replace(/<[^>]+>/g, "").trim();
+      if (pk) {   // 피크 · 재피크: 칸을 금색 테두리로 두르고 위 모서리에 금색 표시 (사이트 카드와 같은 색)
+        x.lineWidth = 3; x.strokeStyle = "#e8c170"; rr(bx, by, bw, bh, 22); x.stroke();
+        x.font = "900 21px " + F; var pw = x.measureText(pk).width + 26, ph = 34;
+        x.fillStyle = "#e8c170"; rr(bx + bw / 2 - pw / 2, by - ph / 2, pw, ph, 17); x.fill();
+        t(pk, bx + bw / 2, by + 7, 21, "900", "#2a1f08", "center", 1);
+      }
     });
     // 카드 밖 아래: 사이트
     footBun(x, F, W / 2, cy + ch + 110, 30);
@@ -308,7 +315,7 @@
   }
   function saveImg(b, name) {
     var f = new File([b], name, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
     var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
