@@ -12,6 +12,16 @@
     if (ch && ch.nextSibling) nav.insertBefore(ra, ch.nextSibling); else nav.appendChild(ra);
   }
 
+  // 음악방송 투표 페이지: 차트와 라디오 사이
+  if (!nav.querySelector('a[href="votes.html"]')) {
+    var vo = document.createElement("a");
+    vo.href = "votes.html";
+    vo.innerHTML = '투표<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3l8 -8"/><path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"/></svg>';
+    var ch2 = nav.querySelector('a[href="streams.html"]');
+    if (ch2 && ch2.nextSibling) nav.insertBefore(vo, ch2.nextSibling); else nav.appendChild(vo);
+  }
+  if (/votes\.html$/.test(location.pathname)) [].forEach.call(nav.querySelectorAll("a"), function (a) { a.classList.toggle("on", a.getAttribute("href") === "votes.html"); });   // 투표 페이지에서는 투표만 켜요
+
   // 홈 화면에 추가하면 주소창 없이 앱처럼 열려요
   [["link", { rel: "manifest", href: "manifest.webmanifest" }],
    ["meta", { name: "apple-mobile-web-app-capable", content: "yes" }],
@@ -36,6 +46,7 @@
     if (mf) mf.href = k === "basic" ? "manifest.webmanifest" : "manifest-" + k + ".webmanifest";
     var src = k === "basic" ? "icon-512.png" : "icon-" + k + ".png";
     var pv = document.getElementById("ipPrev"); if (pv) pv.src = src;
+    var bg = document.getElementById("ipBg"); if (bg) bg.style.backgroundImage = "url(" + src + ")";   // 미리보기 배경도 고른 앨범 분위기로
     [].forEach.call(document.querySelectorAll("#iconPick .ip-o"), function (b) { b.classList.toggle("on", b.dataset.ic === k); b.setAttribute("aria-pressed", b.dataset.ic === k ? "true" : "false"); });
   }
   var myIc = "basic"; try { myIc = localStorage.getItem("jkIcon") || "basic"; } catch (e) {}
