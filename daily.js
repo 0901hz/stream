@@ -133,29 +133,36 @@
 
   // ---------- 이미지로 공유 (1080×1350) ----------
   var DOM = [], DOMDS = [], OVS = [], OVLAST = "";
+  function ARTIST(t) { var ms = (J.melon || {}).songs || {}, k = key(t), hit = Object.keys(ms).filter(function (id) { return key(ms[id].title) === k; })[0];
+    return hit ? String(ms[hit].artist || "").replace(/&nbsp;/g, " ").replace(/\s*\(.*?\)/g, "").trim() : ""; }
+  var BUN = new Image(); BUN.src = "ptr-bunny.png";   // 이미지 아래 사이트 이름 옆 토끼
   var SRCNAME = { apple: "APPLE MUSIC", spotify: "SPOTIFY", city: "APPLE MUSIC CITY", shazam: "SHAZAM" };
   function loadImg(u, f) { if (!u) return f(null); var im = new Image(), done = false; function go(ok) { if (!done) { done = true; f(ok ? im : null); } } im.onload = function () { go(true); }; im.onerror = function () { go(false); }; im.src = u; setTimeout(function () { go(false); }, 2500); }
   function base(art, F) {
     var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
     if (art) { x.filter = "blur(60px) saturate(140%)"; x.drawImage(art, -200, -200, W + 400, H + 400); x.filter = "none"; x.fillStyle = "rgba(8,8,12,0.64)"; x.fillRect(0, 0, W, H); }
     else { var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2a2236"); g.addColorStop(0.5, "#141419"); g.addColorStop(1, "#1d2230"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-    function t(str, X, Y, size, w, col, al) { x.font = w + " " + size + "px " + F; x.fillStyle = col; x.textAlign = al || "left"; x.fillText(str, X, Y); }
+    function t(str, X, Y, size, w, col, al, sp) { x.font = w + " " + size + "px " + F; x.fillStyle = col; x.textAlign = al || "left"; if ("letterSpacing" in x) x.letterSpacing = (sp || 0) + "px"; x.fillText(str, X, Y); if ("letterSpacing" in x) x.letterSpacing = "0px"; }
     function rr(X, Y, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); }
     x.save(); x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 80; x.shadowOffsetY = 30; rr(70, 90, W - 140, 1110, 52); x.fillStyle = "rgba(22,22,28,0.86)"; x.fill(); x.restore();
     x.strokeStyle = "rgba(255,255,255,0.12)"; x.lineWidth = 2; rr(70, 90, W - 140, 1110, 52); x.stroke();
-    t("정국 음원정보팀", W / 2, 1262, 28, "700", "rgba(255,255,255,0.7)", "center"); t("0901hz.github.io/stream", W / 2, 1302, 24, "500", "rgba(255,255,255,0.45)", "center");
+    x.font = "700 28px " + F; var tw = x.measureText("정국 음원정보팀").width, bs = 45, ok = BUN.complete && BUN.naturalWidth, sx = W / 2 - ((ok ? bs + 10 : 0) + tw) / 2;   // 홈 공유 이미지처럼 앞에 토끼
+    if (ok) { x.drawImage(BUN, sx, 1262 - bs * 0.78, bs, bs); sx += bs + 10; }
+    t("정국 음원정보팀", sx, 1262, 28, "700", "rgba(255,255,255,0.85)"); t("0901hz.github.io/stream", W / 2, 1304, 24, "500", "rgba(255,255,255,0.45)", "center");
     return { c: c, x: x, t: t, rr: rr, W: W };
   }
   function head(o, art, label, date, title) {
     var px = 126, A = 120, ay = 210;
-    o.t(label, px, 176, 26, "700", "rgba(255,255,255,0.55)"); o.t(date, o.W - 126, 176, 28, "700", "rgba(255,255,255,0.6)", "right");
+    o.t(label, px, 176, 26, "700", "rgba(255,255,255,0.55)", "left", 4); o.t(date, o.W - 126, 176, 28, "700", "rgba(255,255,255,0.6)", "right");
     o.x.save(); o.rr(px, ay, A, A, 18); o.x.clip(); if (art) o.x.drawImage(art, px, ay, A, A); else { o.x.fillStyle = "#33303d"; o.x.fillRect(px, ay, A, A); } o.x.restore();
-    o.t(title, px + A + 32, ay + 76, 54, "800", "#fff");
+    var ar = ARTIST(title);   // 실시간 공유 이미지처럼 제목 아래 아티스트
+    o.t(title, px + A + 32, ay + (ar ? 62 : 76), 52, "800", "#fff");
+    if (ar) o.t(ar, px + A + 32, ay + 104, 28, "500", "rgba(255,255,255,0.55)");
     return ay + A + 60;
   }
   function drawDom(s, art, F) {
     var o = base(art, F), ds = DOMDS.filter(function (d) { return s.r.melon[d] || s.r.genie[d] || s.r.bugs[d] || s.r.apple[d]; }).slice(-10).reverse();   // 발매일부터 최근 10일까지
-    var y0 = head(o, art, "DAILY CHART · KOREA", s.last.replace(/-/g, "."), s.title);
+    var y0 = head(o, art, "DAILY CHART · KOREA", s.last.slice(5).replace("-", "."), s.title);
     var K = [["melon", "멜론", "#3fd17a"], ["genie", "지니", "#4aa3ff"], ["bugs", "벅스", "#ff6b5e"], ["apple", "애플뮤직", "#fa5a7a"]];
     var tx = 126, tw = o.W - 252, c0 = 170, cw = (tw - c0) / K.length, rh = Math.min(100, Math.floor(740 / Math.max(1, ds.length)));   // 날짜가 많으면 줄 높이를 줄여요
     K.forEach(function (k, j) { o.t(k[1], tx + c0 + cw * j + cw / 2, y0 + 20, 24, "700", k[2], "center"); });
@@ -163,11 +170,11 @@
       var y = y0 + 46 + i * rh;
       if (i === 0) { o.x.fillStyle = "rgba(255,255,255,0.08)"; o.rr(tx - 16, y, tw + 32, rh, 16); o.x.fill(); } else { o.x.fillStyle = "rgba(255,255,255,0.06)"; o.x.fillRect(tx, y, tw, 2); }
       var wd = "일월화수목금토"[new Date(d + "T00:00:00Z").getUTCDay()];
-      var q = rh / 100; o.t(md(d), tx, y + 50 * q, 32, i === 0 ? "800" : "600", i === 0 ? "#fff" : "rgba(255,255,255,0.7)"); o.t("(" + wd + ")", tx + (q < 0.9 ? 86 : 0), y + (q < 0.9 ? 50 * q : 80), 20, "500", "rgba(255,255,255,0.4)");
+      var q = rh / 100; o.t(d.slice(5).replace("-", "."), tx, y + 50 * q, 32, i === 0 ? "800" : "600", i === 0 ? "#fff" : "rgba(255,255,255,0.7)"); o.t("(" + wd + ")", tx + (q < 0.9 ? 92 : 0), y + (q < 0.9 ? 50 * q : 80), 20, "500", "rgba(255,255,255,0.4)");
       K.forEach(function (k, j) {
         var v = s.r[k[0]][d], pv = ds[i + 1] ? s.r[k[0]][ds[i + 1]] : null, mx = tx + c0 + cw * j + cw / 2;
         if (!v) { o.t("–", mx, y + 60 * q, 30, "500", "rgba(255,255,255,0.25)", "center"); return; }
-        o.t(v + "위", mx, y + 58 * q, i === 0 ? 40 : 32, "800", i === 0 ? "#fff" : "rgba(255,255,255,0.82)", "center");
+        o.t(String(v), mx, y + 58 * q, i === 0 ? 40 : 32, "800", i === 0 ? "#fff" : "rgba(255,255,255,0.82)", "center");
         if (pv && pv !== v) o.t(pv > v ? "▲" + (pv - v) : "▼" + (v - pv), mx, y + 86 * q, 20, "800", pv > v ? "#ff5a7a" : "#4aa3ff", "center");
       });
     });
@@ -175,7 +182,7 @@
   }
   function drawOv(s, art, F) {
     var o = base(art, F), CT = src === "city";
-    var y0 = head(o, art, (SRCNAME[src] || "") + " DAILY", s.date.replace(/-/g, "."), s.title);
+    var y0 = head(o, art, (SRCNAME[src] || "") + " DAILY", s.date.slice(5).replace("-", "."), s.title);
     o.t(String(s.rows.length), 126, y0 + 96, 120, "900", "#e8c170"); o.x.font = "900 120px " + F; var w = o.x.measureText(String(s.rows.length)).width;
     o.t(CT ? "개 도시 진입" : "개국 진입", 126 + w + 18, y0 + 96, 40, "800", "#fff");
     o.t("최고 " + s.rows[0].r + "위 · " + nm(s.rows[0].cc), o.W - 126, y0 + 96, 30, "700", "rgba(255,255,255,0.7)", "right");
