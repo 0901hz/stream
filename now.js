@@ -221,6 +221,12 @@
         var hs = m.h && m.h[k], v = hs && hs[h], mx = tx + cw0 + cw * j + cw / 2;
         if (!v) { t("-", mx, y + 56, 28, "500", "rgba(255,255,255,0.25)", "center"); return; }
         t(String(v), mx, y + 58, i === 0 ? 40 : 32, "800", i === 0 ? "#fff" : "rgba(255,255,255,0.82)", "center");
+        var spk = i === 0 && m.c[k] && m.c[k].rank === v ? String(m.c[k].pk || "").replace(/<[^>]+>/g, "").trim() : "";
+        if (spk) {   // 오늘 칸이 피크 · 재피크면 숫자 위에 금색 표시
+          x.font = "900 15px " + F; var sw = x.measureText(spk).width + 16;
+          x.fillStyle = "#e8c170"; o.rr(mx - sw / 2, y + 4, sw, 21, 10.5); x.fill();
+          t(spk, mx, y + 20, 15, "900", "#2a1f08", "center", 0.5);
+        }
         if (i === 0) { var pv = hs[days[1]]; if (pv) { var d = pv - v; t(d > 0 ? "▲" + d : d < 0 ? "▼" + -d : "=", mx, y + 84, 20, "800", d > 0 ? "#ff5a7a" : d < 0 ? "#4aa3ff" : "rgba(255,255,255,0.45)", "center"); } }
       });
     });
