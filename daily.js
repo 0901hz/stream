@@ -154,21 +154,21 @@
     return ay + A + 60;
   }
   function drawDom(s, art, F) {
-    var o = base(art, F), ds = DOMDS.filter(function (d) { return s.r.melon[d] || s.r.genie[d] || s.r.bugs[d] || s.r.apple[d]; }).slice(-7).reverse();
+    var o = base(art, F), ds = DOMDS.filter(function (d) { return s.r.melon[d] || s.r.genie[d] || s.r.bugs[d] || s.r.apple[d]; }).slice(-10).reverse();   // 발매일부터 최근 10일까지
     var y0 = head(o, art, "DAILY CHART · KOREA", s.last.replace(/-/g, "."), s.title);
     var K = [["melon", "멜론", "#3fd17a"], ["genie", "지니", "#4aa3ff"], ["bugs", "벅스", "#ff6b5e"], ["apple", "애플뮤직", "#fa5a7a"]];
-    var tx = 126, tw = o.W - 252, c0 = 170, cw = (tw - c0) / K.length, rh = 100;
+    var tx = 126, tw = o.W - 252, c0 = 170, cw = (tw - c0) / K.length, rh = Math.min(100, Math.floor(740 / Math.max(1, ds.length)));   // 날짜가 많으면 줄 높이를 줄여요
     K.forEach(function (k, j) { o.t(k[1], tx + c0 + cw * j + cw / 2, y0 + 20, 24, "700", k[2], "center"); });
     ds.forEach(function (d, i) {
       var y = y0 + 46 + i * rh;
       if (i === 0) { o.x.fillStyle = "rgba(255,255,255,0.08)"; o.rr(tx - 16, y, tw + 32, rh, 16); o.x.fill(); } else { o.x.fillStyle = "rgba(255,255,255,0.06)"; o.x.fillRect(tx, y, tw, 2); }
       var wd = "일월화수목금토"[new Date(d + "T00:00:00Z").getUTCDay()];
-      o.t(md(d), tx, y + 50, 32, i === 0 ? "800" : "600", i === 0 ? "#fff" : "rgba(255,255,255,0.7)"); o.t("(" + wd + ")", tx, y + 80, 20, "500", "rgba(255,255,255,0.4)");
+      var q = rh / 100; o.t(md(d), tx, y + 50 * q, 32, i === 0 ? "800" : "600", i === 0 ? "#fff" : "rgba(255,255,255,0.7)"); o.t("(" + wd + ")", tx + (q < 0.9 ? 86 : 0), y + (q < 0.9 ? 50 * q : 80), 20, "500", "rgba(255,255,255,0.4)");
       K.forEach(function (k, j) {
         var v = s.r[k[0]][d], pv = ds[i + 1] ? s.r[k[0]][ds[i + 1]] : null, mx = tx + c0 + cw * j + cw / 2;
-        if (!v) { o.t("–", mx, y + 60, 30, "500", "rgba(255,255,255,0.25)", "center"); return; }
-        o.t(v + "위", mx, y + 58, i === 0 ? 40 : 32, "800", i === 0 ? "#fff" : "rgba(255,255,255,0.82)", "center");
-        if (pv && pv !== v) o.t(pv > v ? "▲" + (pv - v) : "▼" + (v - pv), mx, y + 86, 20, "800", pv > v ? "#ff5a7a" : "#4aa3ff", "center");
+        if (!v) { o.t("–", mx, y + 60 * q, 30, "500", "rgba(255,255,255,0.25)", "center"); return; }
+        o.t(v + "위", mx, y + 58 * q, i === 0 ? 40 : 32, "800", i === 0 ? "#fff" : "rgba(255,255,255,0.82)", "center");
+        if (pv && pv !== v) o.t(pv > v ? "▲" + (pv - v) : "▼" + (v - pv), mx, y + 86 * q, 20, "800", pv > v ? "#ff5a7a" : "#4aa3ff", "center");
       });
     });
     return o.c;
