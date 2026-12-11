@@ -25,7 +25,7 @@
     ".dt-ordrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-30px 0 8px}.dt-ordrow small{font-size:11.5px;color:#7a7a82}.dt-ord{padding:3px 10px;font:inherit;font-size:11.5px;color:#a8a8b0;background:none;border:1px solid #3a3a42;border-radius:99px;cursor:pointer}.dt-ord:hover{color:#fff;border-color:#5a5a62}",
     "@media (max-width:600px){.dt-ordrow{display:none}}",
     ".dt-days{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 8px}.dt-dp{padding:4px 11px;font:inherit;font-size:12px;color:#a8a8b0;background:none;border:1px solid #3a3a42;border-radius:99px;cursor:pointer}.dt-dp.on{color:#141416;font-weight:700;background:#6fb1ff;border-color:#6fb1ff}@media (min-width:601px){.dt-days{display:none}}",
-    ".dt-sec2{margin-top:30px}.dt-sec{margin:0 0 8px;font-size:14px;font-weight:800;color:#e8ecf5}",
+    ".dt-sec2 .hg-share{gap:3px;padding:3px 9px;font-size:11.5px}.dt-sec2 .hg-share svg{width:13px;height:13px}.dt-sec2{margin-top:30px}.dt-sec{margin:0 0 8px;font-size:14px;font-weight:800;color:#e8ecf5}",
     "@media (max-width:600px){.dt-hero img{width:64px;height:64px}.dt-hero h3{font-size:17px}.dt-stats{flex-wrap:wrap}.dt-st{flex:1 1 30%;padding:6px 8px}.dt-st b{font-size:16px}}",
     ".dt-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#9a9aa2;font-size:28px;line-height:1;cursor:pointer}",
     ".dt-box h3{margin:0 32px 4px 0;font-size:20px}",
@@ -168,7 +168,7 @@
     var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 240, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
     function X(i) { return L + P + i / 23 * (W - L - R - P); }
     function Y(r) { return T + (r - lo) / (hi - lo) * (H - T - B); }
-    function fz(i) { var x = hr(i); return opt.freeze === "hot" || opt.freeze === "bugs" ? x >= 2 && x <= 6 : opt.freeze !== false && x >= 1 && x <= 7; }   // HOT100은 2~6시만 회색
+    function fz(i) { var x = hr(i); return opt.freeze === "hot" ? x >= 2 && x <= 6 : opt.freeze !== false && x >= 1 && x <= 7; }   // HOT100은 2~6시만 회색
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="시간별 순위 추이">';
     ticks.forEach(function (r) {
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" stroke="rgba(255,255,255,.1)"/>' +
@@ -185,7 +185,7 @@
         if (fs0 >= 0) {
           var fx1 = X(fs0), fx2 = X(fi - 1);
           svg += '<rect x="' + fx1.toFixed(1) + '" y="' + (T - 8) + '" width="' + (fx2 - fx1).toFixed(1) + '" height="' + (H - B - T + 10) + '" fill="rgba(255,255,255,.045)"/>' +
-                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (T + 4) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#6a6a72">' + (opt.freeze === "bugs" ? "집계 없음" : "프리징") + '</text>';
+                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (T + 4) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#6a6a72">프리징</text>';
           fs0 = -1;
         }
       }
@@ -293,8 +293,8 @@
     var curDay = NV ? NV.slice(0, 10) : "", curH = NV ? +NV.slice(11, 13) : -1;
     var order = Object.keys(days).sort().reverse().slice(0, 8);
     var best = null, bestAt = "";
-    keys.forEach(function (k) { var r = h[k], x0 = +k.slice(11, 13); if (nf === "bugs" && x0 >= 2 && x0 <= 6) return; if (typeof r === "number" && (best === null || r < best)) { best = r; bestAt = k; } });
-    function fz(hh) { var x = hr(hh); return nf === "hot" || nf === "bugs" ? x >= 2 && x <= 6 : !nf && x >= 1 && x <= 7; }
+    keys.forEach(function (k) { var r = h[k]; if (typeof r === "number" && (best === null || r < best)) { best = r; bestAt = k; } });
+    function fz(hh) { var x = hr(hh); return nf === "hot" ? x >= 2 && x <= 6 : !nf && x >= 1 && x <= 7; }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function cls(r, d, hh, skipFz) {
       var c = [];
@@ -390,7 +390,7 @@
       t("0901hz.github.io/stream", W / 2, cy + ch + 112, 24, "500", "rgba(255,255,255,0.45)", "center", 1);
       c.toBlob(function (bl) {
         var name = "jk-hourly-" + day.replace(/\D/g, "") + ".png", f = new File([bl], name, { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+        if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
         var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = name; document.body.appendChild(a); a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       }, "image/png");
@@ -422,12 +422,12 @@
     var hasTop = Object.keys(h).length > 0, hasHot = Object.keys(hh).length > 0 || hn != null, hasDay = Object.keys(s.daily || {}).length > 0;
     var M = { top: h, hot: hh };
     ["genie", "bugs", "flo"].forEach(function (k) { M[k] = extHist(s, k); });
-    var OPT = { top: {}, hot: { name: "HOT100", freeze: "hot" }, genie: { name: "지니", freeze: false }, bugs: { name: "벅스", freeze: "bugs" }, flo: { name: "플로", freeze: false } };
+    var OPT = { top: {}, hot: { name: "HOT100", freeze: "hot" }, genie: { name: "지니", freeze: false }, bugs: { name: "벅스", freeze: false }, flo: { name: "플로", freeze: false } };
     if (!(tab in M) && tab !== "day") tab = hasTop || s.rank ? "top" : hasHot ? "hot" : ["genie", "bugs", "flo"].filter(function (k) { return Object.keys(M[k]).length; })[0] || (hasDay ? "day" : "top");
     function extPane(k) {
       var m = M[k];
       return '<div class="dt-pane" data-p="' + k + '" hidden><div class="dt-cbox">' + (Object.keys(m).length ? "" : '<p class="dt-empty">' + EXTN[k] + " 시간별 기록은 이 곡이 " + EXTN[k] + " 차트에 오르면 쌓이기 시작해요.</p>") + "</div>" +
-        (Object.keys(m).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(m, k === "bugs" ? "bugs" : true) : "") + "</div>";
+        (Object.keys(m).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(m, true) : "") + "</div>";
     }
     close();
     ov = document.createElement("div"); ov.className = "dt-ov";
@@ -528,6 +528,7 @@
     // 시간별 순위 칸을 이미지로 공유 (제목 옆 버튼)
     [].forEach.call(ov.querySelectorAll(".dt-pane .dt-sec2"), function (hd) {
       if (!hd.closest(".dt-pane").querySelector(".hg")) return;
+      var orw = hd.nextElementSibling; if (orw && orw.classList.contains("dt-ordrow")) orw.style.paddingRight = "76px";   // PC: 정렬 버튼이 공유 버튼과 겹치지 않게 옆으로
       hd.insertAdjacentHTML("beforeend", '<button type="button" class="hg-share" aria-label="시간별 순위 이미지 공유"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button>');
     });
     ov.addEventListener("click", function (e) {
