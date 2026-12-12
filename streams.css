@@ -189,3 +189,59 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 @media (max-width: 600px) { .ma-c .ma-pk { display: block; width: max-content; margin: 2px 0 0; } }
 .ma-c b.no.err, .ma-err { color: #6a6a72; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }   /* 홈 ERROR 처럼 눈에 덜 띄게 */
 .ma-err { margin-right: 6px; }
+
+/* 동시간 대비 표 (곡별 카드 아래) */
+.ma-dod { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ma-dod p { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 4px; font-size: 12.5px; font-weight: 800; color: var(--text); }
+.ma-dod p small { font-size: 11px; font-weight: 500; color: var(--muted); }
+.ma-dod table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.ma-dod tr:first-child td { padding: 2px 0 4px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.ma-dod th { width: 22%; padding: 6px 0; text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.ma-dod th small { font-size: 10.5px; font-weight: 500; }
+.ma-dod td { text-align: center; font-size: 13.5px; font-weight: 800; color: var(--text); }
+.ma-dod tr + tr th, .ma-dod tr + tr td { border-top: 1px solid var(--line); }
+.ma-dod tr:nth-child(2) th, .ma-dod tr:nth-child(2) td { border-top: 0; }
+.ma-dod tr:not(:first-child) td, .ma-dod tr:not(:first-child) th { padding: 6px 0; }
+.ma-dod td i { display: block; font-style: normal; font-size: 10px; font-weight: 800; color: #8a8a92; }
+.ma-dod td i.u { color: #ff8a8a; } .ma-dod td i.d { color: #8fc3ff; }
+.ma-dod td.n { font-weight: 500; color: #5a5a62; }
+#stTabs { margin-bottom: 14px; }
+#stTabs ~ .st-pane { margin-top: 0; }
+/* 곡별 카드: 앨범 커버 */
+.ma-hd { display: flex; align-items: center; gap: 12px; }
+.ma-hd > div { min-width: 0; }
+.ma-cv { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: var(--line); box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.ma-hd { margin-bottom: 12px; }
+.ma-hd p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+
+/* ── 곡별 카드: 새 모양 (시안) ── */
+.ma-card { padding: 18px; border-radius: 22px; background: #151518; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), 0 10px 30px rgba(0,0,0,.35); margin-bottom: 12px; }
+.ma-card h3 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.ma-hd { margin-bottom: 14px; }
+.ma-grid { gap: 6px; }
+.ma-c { position: relative; padding: 8px 10px; background: #0b0b0d; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; }
+.ma-c.on { border-color: rgba(255,255,255,.28); }
+.ma-c b { display: block; margin-top: 2px; font-size: 17px; color: #f4f4f6; }
+.ma-c.on:has(.ma-pk) { border-color: #e8c170; }
+.ma-c .ma-pk { position: absolute; top: -8px; right: 8px; display: block; margin: 0; padding: 2px 7px 1px; font-size: 9.5px; line-height: 13px; border-radius: 99px; }
+.ma-grid { padding-top: 4px; }
+@media (max-width: 600px) {
+  .ma-c { padding: 7px 6px; }
+  .ma-c b { font-size: 15px; }
+  .ma-c .ma-pk { display: block; width: max-content; margin: 0; }
+}
+
+/* PC: 곡 카드를 두 줄로 나란히 (빈 공간 줄이기) */
+@media (min-width: 900px) {
+  #maBox:has(> .ma-card) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  #maBox > .ma-card { margin: 0; }
+}
+.ma-dod tr.td th, .ma-dod tr.td td { color: #fff; background: rgba(255,255,255,.06); }
+.ma-dod tr.td td { font-size: 14.5px; }
+.ma-dod tr.td th { padding-left: 8px; border-radius: 8px 0 0 8px; }
+.ma-dod tr.td td:last-child { border-radius: 0 8px 8px 0; }
+.ma-dod tr.td td.n { color: #5a5a62; }
+@media (max-width: 600px) {   /* 모바일: '멜론 TOP' 이 두 줄로 내려가지 않게 */
+  .ma-c { padding: 7px 5px; }
+  .ma-c small { font-size: 10.5px; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+}

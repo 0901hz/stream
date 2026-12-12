@@ -66,11 +66,52 @@
     }).sort(function (a, b) { return a.best - b.best; });
     if (!list.length) return '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
     return list.map(function (s) {
-      return '<div class="ma-card" data-id="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.title) + ' 순위 그래프 보기"><h3>' + esc(s.title) + '</h3><p>' + esc(s.artist) + '</p><div class="ma-grid">' +
-        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r ? (cs[k].old ? '<span class="mc-chg" style="color:#8a8a92;font-size:.85em">1시 기준</span>' : chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank)) : "", cs[k].err); }).join("") + '</div></div>';
+      return '<div class="ma-card" data-id="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.title) + ' 순위 그래프 보기"><div class="ma-hd">' + coverOf(s) + '<div><h3>' + esc(s.title) + '</h3><p>' + esc(s.artist) + '</p></div></div><div class="ma-grid">' +
+        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r ? (cs[k].old ? '<span class="mc-chg" style="color:#8a8a92;font-size:.85em">1시 기준</span>' : chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank)) : "", cs[k].err); }).join("") + '</div>' + dod(s, cs) + '</div>';
     }).join("");
   }
 
+
+  // 동시간 대비: 오늘(지금) + 지난 5일 같은 시간 순위 (▲▼ 는 그때보다 지금 몇 계단 올랐는지)
+  var HIX = {};
+  function histOf(k, id, title) {
+    if (EXT[k] !== undefined) {
+      var e = EXT[k] || {}; if (!e.history) return null;
+      if (e.history[title]) return e.history[title];
+      if (!HIX[k]) { HIX[k] = {}; Object.keys(e.history).forEach(function (t) { HIX[k][bkey(t)] = e.history[t]; }); }
+      return HIX[k][bkey(title)] || null;
+    }
+    if (k === "top") return (db.songs[id] || {}).history || null;
+    if (k === "hot100") return (db.charts && db.charts.hot100 && db.charts.hot100.history && db.charts.hot100.history[id]) || null;
+    return null;
+  }
+  function dod(s, cs) {
+    var ref = String(db.checked || "").slice(0, 13); if (ref.length !== 13) return "";
+    var d0 = new Date(ref.replace(" ", "T") + ":00:00Z"), WD = "일월화수목금토", rows = [];
+    var hs = {}; KEYS.forEach(function (k) { hs[k] = histOf(k, s.id, s.title); });
+    var cur = KEYS.map(function (k) { var r = s.r[k] && !cs[k].err ? s.r[k].rank : null; return r ? "<td>" + r + "</td>" : '<td class="n">–</td>'; }).join("");
+    rows.push('<tr class="td"><th>오늘 <small>(' + WD[d0.getUTCDay()] + ")</small></th>" + cur + "</tr>");   // 맨 위: 지금 순위
+    for (var i = 1; i <= 5; i++) {
+      var dt = new Date(d0 - i * 864e5), key = dt.toISOString().slice(0, 13).replace("T", " "), any = false;
+      var tds = KEYS.map(function (k) {
+        var v = hs[k] && hs[k][key];
+        if (typeof v !== "number") return '<td class="n">–</td>';
+        any = true;
+        var now = s.r[k] && !cs[k].err ? s.r[k].rank : null, d = now ? v - now : null;
+        return "<td>" + v + (d == null ? "" : d > 0 ? '<i class="u">▲' + d + "</i>" : d < 0 ? '<i class="d">▼' + (-d) + "</i>" : "<i>–</i>") + "</td>";
+      }).join("");
+      if (any) rows.push("<tr><th>" + (i === 1 ? "어제" : (dt.getUTCMonth() + 1) + "." + dt.getUTCDate()) + " <small>(" + WD[dt.getUTCDay()] + ")</small></th>" + tds + "</tr>");
+    }
+    if (rows.length < 2) return "";
+    return '<div class="ma-dod"><p>동시간 대비 <small>' + +ref.slice(11, 13) + "시 순위 · 지금과 비교</small></p><table><tr><td></td>" + KEYS.map(function (k) { return "<td>" + (k === "top" ? "TOP" : k === "hot100" ? "HOT" : TITLE[k]) + "</td>"; }).join("") + "</tr>" + rows.join("") + "</table></div>";
+  }
+
+  // 앨범 커버: 멜론 곡 정보 → 지니·벅스·플로 순위에 붙은 이미지 순서로 찾아요
+  function coverOf(s) {
+    var img = ((db.songs || {})[s.id] || {}).img || "";
+    KEYS.forEach(function (k) { if (!img && s.r[k] && s.r[k].img) img = s.r[k].img; });
+    return img ? '<img class="ma-cv" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
+  }
   function prevDay(l) { var d = new Date(l + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
   function chgOf(k, id, ch, rank) {
     var p, now = String(db.checked || "").slice(0, 13);
