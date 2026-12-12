@@ -415,7 +415,7 @@ body .lv-chg.same { color: var(--dim); }
 
 
 /* ── v3 공통: 둥근 카드 · 모드 전환 버튼 ── */
-:is(.now-box,.now-ann,.ma-card,.st-row,.st-sum,.sec,.gl-step,.g-lead,.g-info,.g-tip,.rv-card,.ct,.sg,.rm-card,.ac-card,.wv-box,.vt-sec) { border-radius: 20px; }
+:is(.now-box,.now-ann,.ma-card,.st-row,.st-sum,.sec:not(.acs),.gl-step,.g-lead,.g-info,.g-tip,.rv-card,.ct,.sg,.rm-card,.ac-card,.wv-box,.vt-sec) { border-radius: 20px; }
 :is(.nc,.ma-c) { border-radius: 12px; }
 .md-tg { margin-left: auto; display: inline-flex; padding: 3px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); cursor: pointer; }
 .md-tg i { width: 28px; height: 24px; display: grid; place-items: center; border-radius: 99px; font-style: normal; font-size: 13px; color: #77777e; transition: background .2s, color .2s; }
