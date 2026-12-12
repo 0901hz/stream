@@ -85,27 +85,32 @@
     if (k === "hot100") return (db.charts && db.charts.hot100 && db.charts.hot100.history && db.charts.hot100.history[id]) || null;
     return null;
   }
-  function dod(s, cs) {
+  function dod(s, cs) {   // 같은 시간 순위만 날짜별로 (오늘 · 어제 · …)
     var ref = String(db.checked || "").slice(0, 13); if (ref.length !== 13) return "";
-    var d0 = new Date(ref.replace(" ", "T") + ":00:00Z"), WD = "일월화수목금토", rows = [];
+    var d0 = new Date(ref.replace(" ", "T") + ":00:00Z"), WD = "일월화수목금토";
     var hs = {}; KEYS.forEach(function (k) { hs[k] = histOf(k, s.id, s.title); });
-    var cur = KEYS.map(function (k) { var r = s.r[k] && !cs[k].err ? s.r[k].rank : null; return r ? "<td>" + r + "</td>" : '<td class="n">–</td>'; }).join("");
-    rows.push('<tr class="td"><th>오늘 <small>(' + WD[d0.getUTCDay()] + ")</small></th>" + cur + "</tr>");   // 맨 위: 지금 순위
-    for (var i = 1; i <= 5; i++) {
-      var dt = new Date(d0 - i * 864e5), key = dt.toISOString().slice(0, 13).replace("T", " "), any = false;
-      var tds = KEYS.map(function (k) {
-        var v = hs[k] && hs[k][key];
-        if (typeof v !== "number") return '<td class="n">–</td>';
-        any = true;
-        var now = s.r[k] && !cs[k].err ? s.r[k].rank : null, d = now ? v - now : null;
-        return "<td>" + v + (d == null ? "" : d > 0 ? '<i class="u">▲' + d + "</i>" : d < 0 ? '<i class="d">▼' + (-d) + "</i>" : "<i>–</i>") + "</td>";
+    var days = [];   // 0 = 지금, 1 = 어제 … 6
+    for (var i = 0; i <= 6; i++) {
+      var dt = new Date(d0 - i * 864e5), key = dt.toISOString().slice(0, 13).replace("T", " ");
+      days.push({ dt: dt, v: KEYS.map(function (k) {
+        if (i === 0) return s.r[k] && !cs[k].err ? s.r[k].rank : null;
+        var v = hs[k] && hs[k][key]; return typeof v === "number" ? v : null;
+      }) });
+    }
+    var rows = [];
+    for (i = 0; i <= 5; i++) {
+      var d = days[i], pv = days[i + 1];
+      if (i > 0 && !d.v.some(function (x) { return x != null; })) continue;
+      var tds = d.v.map(function (v, j) {
+        if (v == null) return '<td class="n">–</td>';
+        return "<td>" + v + "</td>";   // 순위만 (등락은 위 칸에서 봐요)
       }).join("");
-      if (any) rows.push("<tr><th>" + (i === 1 ? "어제" : (dt.getUTCMonth() + 1) + "." + dt.getUTCDate()) + " <small>(" + WD[dt.getUTCDay()] + ")</small></th>" + tds + "</tr>");
+      var lb = i === 0 ? "오늘" : i === 1 ? "어제" : (d.dt.getUTCMonth() + 1) + "." + d.dt.getUTCDate();
+      rows.push("<tr" + (i === 0 ? ' class="td"' : "") + "><th>" + lb + " <small>(" + WD[d.dt.getUTCDay()] + ")</small></th>" + tds + "</tr>");
     }
     if (rows.length < 2) return "";
-    return '<div class="ma-dod"><p>동시간 대비 <small>' + +ref.slice(11, 13) + "시 순위 · 지금과 비교</small></p><table><tr><td></td>" + KEYS.map(function (k) { return "<td>" + (k === "top" ? "TOP" : k === "hot100" ? "HOT" : TITLE[k]) + "</td>"; }).join("") + "</tr>" + rows.join("") + "</table></div>";
+    return '<div class="ma-dod"><p>동시간 대비 <small>' + +ref.slice(11, 13) + "시 순위</small></p><table><tr><td></td>" + KEYS.map(function (k) { return "<td>" + (k === "top" ? "TOP" : k === "hot100" ? "HOT" : TITLE[k]) + "</td>"; }).join("") + "</tr>" + rows.join("") + "</table></div>";
   }
-
   // 앨범 커버: 멜론 곡 정보 → 지니·벅스·플로 순위에 붙은 이미지 순서로 찾아요
   function coverOf(s) {
     var img = ((db.songs || {})[s.id] || {}).img || "";
