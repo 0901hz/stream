@@ -12,6 +12,21 @@
     if (ch && ch.nextSibling) nav.insertBefore(ra, ch.nextSibling); else nav.appendChild(ra);
   }
 
+  // 라이트 / 다크 모드 전환 버튼 (머리글 오른쪽). 고른 값은 기억해요
+  var topBar = document.querySelector("header .top");
+  if (topBar && !topBar.querySelector(".md-tg")) {
+    var tg = document.createElement("button");
+    tg.type = "button"; tg.className = "md-tg"; tg.setAttribute("aria-label", "화면 모드 바꾸기");
+    tg.innerHTML = '<i class="l" aria-hidden="true">☀</i><i class="d" aria-hidden="true">☾</i>';
+    tg.addEventListener("click", function () {
+      var light = document.documentElement.dataset.theme !== "light";
+      if (light) document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme;
+      try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
+      var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = light ? "#f4f4f6" : "#0b0b0d";
+    });
+    topBar.appendChild(tg);
+  }
+
   // 음악방송 투표 페이지: 차트와 라디오 사이
   if (!nav.querySelector('a[href="votes.html"]')) {
     var vo = document.createElement("a");
