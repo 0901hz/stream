@@ -168,7 +168,7 @@
     var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 240, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
     function X(i) { return L + P + i / 23 * (W - L - R - P); }
     function Y(r) { return T + (r - lo) / (hi - lo) * (H - T - B); }
-    function fz(i) { var x = hr(i); return opt.freeze === "hot" ? x >= 2 && x <= 6 : opt.freeze !== false && x >= 1 && x <= 7; }   // HOT100은 2~6시만 회색
+    function fz(i) { var x = hr(i); return opt.freeze === "hot" || opt.freeze === "bugs" ? x >= 2 && x <= 6 : opt.freeze !== false && x >= 1 && x <= 7; }   // HOT100은 2~6시만 회색
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="시간별 순위 추이">';
     ticks.forEach(function (r) {
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" stroke="rgba(255,255,255,.1)"/>' +
@@ -185,7 +185,7 @@
         if (fs0 >= 0) {
           var fx1 = X(fs0), fx2 = X(fi - 1);
           svg += '<rect x="' + fx1.toFixed(1) + '" y="' + (T - 8) + '" width="' + (fx2 - fx1).toFixed(1) + '" height="' + (H - B - T + 10) + '" fill="rgba(255,255,255,.045)"/>' +
-                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (T + 4) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#6a6a72">프리징</text>';
+                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (T + 4) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#6a6a72">' + (opt.freeze === "bugs" ? "집계 없음" : "프리징") + '</text>';
           fs0 = -1;
         }
       }
@@ -422,7 +422,7 @@
     var hasTop = Object.keys(h).length > 0, hasHot = Object.keys(hh).length > 0 || hn != null, hasDay = Object.keys(s.daily || {}).length > 0;
     var M = { top: h, hot: hh };
     ["genie", "bugs", "flo"].forEach(function (k) { M[k] = extHist(s, k); });
-    var OPT = { top: {}, hot: { name: "HOT100", freeze: "hot" }, genie: { name: "지니", freeze: false }, bugs: { name: "벅스", freeze: false }, flo: { name: "플로", freeze: false } };
+    var OPT = { top: {}, hot: { name: "HOT100", freeze: "hot" }, genie: { name: "지니", freeze: false }, bugs: { name: "벅스", freeze: "bugs" }   /* 벅스는 2~6시 실시간 차트가 없어요 */, flo: { name: "플로", freeze: false } };
     if (!(tab in M) && tab !== "day") tab = hasTop || s.rank ? "top" : hasHot ? "hot" : ["genie", "bugs", "flo"].filter(function (k) { return Object.keys(M[k]).length; })[0] || (hasDay ? "day" : "top");
     function extPane(k) {
       var m = M[k];

@@ -79,3 +79,13 @@
 .sg-tl li[hidden] { display: none; }
 .sg-sec.filtered .sg-tl li.more:not([hidden]) { display: list-item; }
 .sg-sec.filtered .sg-more { display: none; }
+
+/* 경로 (홈 › 앨범 › 곡) */
+.crumb { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin: 0 0 16px; padding: 7px 14px; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.crumb a { display: inline-flex; color: var(--muted); text-decoration: none; }
+.crumb a:hover { color: var(--text); }
+.crumb i { font-style: normal; color: #5a5a62; }
+.crumb b { min-width: 0; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crumb { line-height: 1.2; padding: 8px 14px; }
+.crumb a, .crumb b, .crumb i { margin: 0; padding: 0; line-height: 1.2; }
+.crumb svg { display: block; }

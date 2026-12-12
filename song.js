@@ -10,6 +10,9 @@
     var id = location.hash.replace("#", "") || Object.keys(SONGS)[0], s = SONGS[id];
     if (!s) { body.innerHTML = '<p class="sg-empty">아직 정리된 곡 기록이 없어요.</p>'; return; }
     document.getElementById("sgTitle").textContent = s.title;
+    var cc = document.getElementById("crCur"), cm = document.getElementById("crMid");   // 경로: 들어온 페이지에 따라 중간이 바뀌어요
+    if (cc) cc.textContent = s.title;
+    if (cm) { var rf = document.referrer; if (/records\.html/.test(rf)) { cm.textContent = "기록"; cm.href = "records.html"; } else if (/streams\.html/.test(rf)) { cm.textContent = "차트"; cm.href = "streams.html"; } }
     document.getElementById("sgSub").textContent = "발매 " + s.release + " · 차트 기록과 달성 기록을 모았어요.";
     document.title = s.title + " 곡 기록 - 정국 음원정보팀";
 
