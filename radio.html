@@ -89,6 +89,8 @@
     .rd-card .rd-sl { padding: 12px 0; }
     .rd-card .rd-note { margin: 8px 0 0; padding: 12px 14px; }
     .rd-card .rd-st { background: none; }
+    .rd-card .rd-st .rd-num { font-size: 12px; }   /* 시간대별 추천 줄과 같은 크기 → 번호·버튼 세로줄 맞춤 */
+    .rd-card .rd-st .rd-send { padding: 7px 10px; }
     #rdTpl { flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: none; }
     #rdTpl::-webkit-scrollbar { display: none; }
     #rdTpl button { flex: none; padding: 7px 10px; }
@@ -127,7 +129,7 @@
     <div class="mc-wrap rd-wrap">
       <ol class="mc-steps">
         <li><b>1</b>신청 문구를 고르고 필요하면 고쳐요</li>
-        <li><b>2</b>방송사 옆 [문자 보내기]를 눌러 보내요</li>
+        <li><b>2</b>방송사 옆 [문자]를 눌러 보내요</li>
         <li><b>3</b>도배 말고 시간을 두고 한 번씩 신청해요</li>
       </ol>
 
@@ -213,7 +215,7 @@
         return '<div class="rd-box" style="--c:' + (s.color || "#888") + '"><div class="rd-st"><i></i><div><b>' + esc(s.name) + "</b><small>" + esc(s.freq || "") + "</small>" +
           (ni >= 0 ? '<em class="rd-now"><b>ON AIR</b>' + esc(pg[ni][1]) + "</em>" : "") + "</div>" +
           '<button type="button" class="rd-num" data-n="' + esc(s.num) + '" aria-label="' + esc(s.num) + ' 복사">' + esc(s.num) + "</button>" +
-          '<a class="rd-send" data-n="' + esc(s.num) + '" href="#">문자 보내기</a></div>' +
+          '<a class="rd-send" data-n="' + esc(s.num) + '" href="#">문자</a></div>' +
           (pg.length ? '<button type="button" class="rd-more" data-k="' + k + '">평일 프로그램 보기 ▾</button><ul class="rd-pg">' +
             sorted.map(function (p) { return "<li" + (p.i === ni ? ' class="on"' : "") + "><span>" + esc(p.t) + "</span>" + esc(p.n) + "</li>"; }).join("") +
             (s.full ? "" : "<p>주요 프로그램만 적었어요</p>") + "</ul>" : "") + "</div>";
