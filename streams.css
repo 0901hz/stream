@@ -310,3 +310,4 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .it-wait p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .it-wait p b { display: block; font-size: 14.5px; color: var(--text); }
 @media (max-width: 560px) { .it-wait { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; } .it-wait .it-gl { width: 120px; height: 120px; } }
+#stMelon:has(#maSeg [data-v="chart"][aria-pressed="true"]) #itBox { display: none; }   /* 차트별에선 아이튠즈 숨김 */
