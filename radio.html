@@ -77,6 +77,22 @@
     .mc-toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); padding: 8px 14px; font-size: 12px; color: #0b0b0d;
       background: #e6e6ea; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
     .mc-toast.on { opacity: 1; }
+    /* 카드로 묶기 (추천 시안 방식) : 채운 카드 + 안쪽 상자는 더 어둡게 */
+    .rd-card, .rd-wrap > .mc-steps { margin: 0 0 16px; padding: 18px; border-radius: 22px; background: #151518; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+    .rd-wrap > .mc-steps { padding: 4px 18px; }
+    .rd-ch { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+    .rd-ch .rd-h { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .rd-ch small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .rd-card .rd-msg, .rd-card .rd-box, .rd-card .rd-note { background: #0b0b0d; border-radius: 14px; }
+    .rd-card .rd-slot { padding: 0; background: none; border-radius: 0; }
+    .rd-card .rd-sl { padding: 12px 0; }
+    .rd-card .rd-note { margin: 8px 0 0; padding: 12px 14px; }
+    .rd-card .rd-st { background: none; }
+    .rd-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .rd-scroll::-webkit-scrollbar { display: none; }
+    .rd-scroll button { flex: none; }
+    .rd-card .rd-len.rd-foot { text-align: left; margin-top: 10px; }
+    @media (min-width: 900px) { .rd-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; max-width: none; } .rd-wrap > .mc-steps, .rd-wrap > .rd-card:nth-of-type(3), .rd-wrap > .mc-info, .rd-wrap > .mc-sub { grid-column: 1 / -1; } }
   </style>
 </head>
 <body>
@@ -111,18 +127,24 @@
         <li><b>3</b>도배 말고 시간을 두고 한 번씩 신청해요</li>
       </ol>
 
-      <h2 class="rd-h">신청 문구</h2>
-      <div class="rd-tpl" id="rdTpl" role="group" aria-label="문구 고르기"></div>
-      <textarea class="rd-msg" id="rdMsg" aria-label="신청 문구"></textarea>
-      <p class="rd-len" id="rdLen"></p>
+      <section class="rd-card">
+        <div class="rd-ch"><h2 class="rd-h">신청 문구</h2><small>눌러서 고르기</small></div>
+        <div class="rd-tpl" id="rdTpl" role="group" aria-label="문구 고르기"></div>
+        <textarea class="rd-msg" id="rdMsg" aria-label="신청 문구"></textarea>
+        <p class="rd-len" id="rdLen"></p>
+      </section>
 
-      <h2 class="rd-h">시간대별 추천</h2>
-      <div class="rd-tpl" id="rdSlotTab" role="group" aria-label="시간대 고르기"></div>
-      <div class="rd-slot" id="rdSlot"></div>
+      <section class="rd-card">
+        <div class="rd-ch"><h2 class="rd-h">시간대별 추천</h2><small>지금 시간대가 먼저 열려요</small></div>
+        <div class="rd-tpl rd-scroll" id="rdSlotTab" role="group" aria-label="시간대 고르기"></div>
+        <div class="rd-slot" id="rdSlot"></div>
+      </section>
 
-      <h2 class="rd-h">방송사 문자 번호</h2>
-      <div class="rd-list" id="rdList"></div>
-      <p class="rd-len" style="text-align:left">편성표는 평일 기준이에요 · 특집·개편으로 바뀔 수 있어요 (2026.12 기준)</p>
+      <section class="rd-card">
+        <div class="rd-ch"><h2 class="rd-h">방송사 문자 번호</h2><small>번호를 누르면 복사</small></div>
+        <div class="rd-list" id="rdList"></div>
+        <p class="rd-len rd-foot">편성표는 평일 기준이에요 · 특집·개편으로 바뀔 수 있어요 (2026.12 기준)</p>
+      </section>
 
       <div class="mc-info">라디오 문자는 유료예요 (건당 요금은 방송사·통신사마다 달라요)<br>번호를 누르면 복사돼요 · 문자 창이 안 열리면 번호를 복사해서 직접 보내 주세요<br>프로그램마다 신청곡을 받는 시간이 달라요</div>
       <a class="mc-sub" href="index.html">← 돌아가기</a>
@@ -211,7 +233,7 @@
         upd();
       }
       if (SL.length) {
-        stab.innerHTML = SL.map(function (sl, i) { return '<button type="button" data-i="' + i + '">' + esc(sl.time) + "</button>"; }).join("");
+        stab.innerHTML = SL.map(function (sl, i) { return '<button type="button" data-i="' + i + '">' + esc(String(sl.time).replace(/:00/g, "").replace(/^0/, "") + "시") + "</button>"; }).join("");
         var kd = new Date(Date.now() + 9 * 3600e3), km = kd.getUTCHours() * 60 + kd.getUTCMinutes(), pick = 0;
         SL.forEach(function (sl, i) {
           if (!sl.from) return; var f = mins(sl.from), t = mins(sl.to);
