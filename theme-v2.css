@@ -413,12 +413,3 @@ body .lv-chg.same { color: var(--dim); }
 @keyframes okPop { 0% { transform: scale(.88); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
 
-
-/* ── v3 공통: 둥근 카드 · 모드 전환 버튼 ── */
-:is(.now-box,.now-ann,.ma-card,.st-row,.st-sum,.sec:not(.acs),.gl-step,.g-lead,.g-info,.g-tip,.rv-card,.ct,.sg,.rm-card,.ac-card,.wv-box,.vt-sec) { border-radius: 20px; }
-:is(.nc,.ma-c) { border-radius: 12px; }
-.md-tg { margin-left: auto; display: inline-flex; padding: 3px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); cursor: pointer; }
-.md-tg i { width: 28px; height: 24px; display: grid; place-items: center; border-radius: 99px; font-style: normal; font-size: 13px; color: #77777e; transition: background .2s, color .2s; }
-html:not([data-theme=light]) .md-tg .d, html[data-theme=light] .md-tg .l { background: rgba(255,255,255,.12); color: #fff; }
-html[data-theme=light] .md-tg { background: #fff; border-color: rgba(0,0,0,.08); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-html[data-theme=light] .md-tg .l { background: #f0f0f2; color: #111; }
