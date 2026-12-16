@@ -1,0 +1,38 @@
+name: update-melon
+on:
+  schedule:
+    - cron: "47,57 * * * *"   # 10분마다 시도 (GitHub가 예약을 자주 건너뛰어서). 순위가 그대로면 저장 안 해요
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "지니·벅스 지난 시간 채우기 (오늘 시간, 예: 19 또는 18,19). 비우면 평소처럼"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: data-push
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install melona
+      - run: node scripts/update-melon.mjs
+      - run: node scripts/update-charts.mjs || true   # 지니·벅스 (실패해도 멜론 저장은 계속)
+        env:
+          BACKFILL: ${{ github.event.inputs.backfill }}
+          BUGS_PROXY: ${{ secrets.BUGS_PROXY }}
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/melon.json
+          git add data/melon100 2>/dev/null || true
+          git add data/genie.json 2>/dev/null || true
+          git add data/bugs.json 2>/dev/null || true
+          git add data/flo.json 2>/dev/null || true
+          git commit -m "update melon" || exit 0
+          git pull --rebase -X theirs
+          git push

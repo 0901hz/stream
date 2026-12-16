@@ -1,0 +1,24 @@
+name: update-itunes
+on:
+  schedule:
+    - cron: "35 * * * *"   # 매시 35분
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-push
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/update-itunes.mjs
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/itunes.json
+          git commit -m "update itunes" || exit 0
+          git pull --rebase -X theirs
+          git push

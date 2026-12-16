@@ -1,0 +1,31 @@
+name: update-report
+on:
+  schedule:
+    - cron: "32,42,52 * * * *"   # 정확한 시각은 cron-job.org 가 맡고, 이건 예비예요
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: report
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/update-report.mjs
+        env:
+          REPORT_LIVE: ${{ secrets.REPORT_LIVE }}
+          REPORT_DAILY: ${{ secrets.REPORT_DAILY }}
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/report.json
+          git commit -m "update report" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep 5
+          done
+          exit 1
