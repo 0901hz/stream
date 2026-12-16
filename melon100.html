@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>멜론 TOP100</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>*{margin:0;box-sizing:border-box}
+body{font-family:"Pretendard Variable","Pretendard","Apple SD Gothic Neo",sans-serif;background:#000;color:#f5f5f7;padding:28px 16px 60px;-webkit-font-smoothing:antialiased}
+.w{max-width:640px;margin:0 auto}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.8px}.hd small{font-size:12px;color:#8e8e93}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dp{display:flex;align-items:center;gap:8px;margin:4px 0 18px}
+.pb{height:38px;padding:0 18px;border-radius:99px;font:inherit;font-size:15px;font-weight:600;color:#ececee;background:#18181b;border:0;font-variant-numeric:tabular-nums;color-scheme:dark;cursor:pointer}
+input.pb{padding:0 12px 0 18px}select.pb{padding:0 10px 0 18px}
+.pb.go2{background:#26262a}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px}
+.seg{display:inline-flex;padding:2px;background:#18181b;border-radius:99px}
+.seg button{padding:7px 16px;border-radius:99px;font-size:14px;color:#9a9aa2}
+.seg button.on{background:#26262a;color:#ececee}
+.go{font-size:12.5px;color:#9a9aa2}
+.r{display:flex;align-items:center;padding:8px 4px;position:relative}
+.r+.r::before{content:"";position:absolute;left:116px;right:0;top:0;border-top:.5px solid #38383a}
+.r.jk{background:#2a2a2e;border-radius:12px}.r.jk::before,.r.jk+.r::before{display:none}
+.rk{width:44px;text-align:center;flex:none}.rk b{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.rk span{font-size:11px;font-weight:700;color:#636366}.u{color:#ff453a!important}.d{color:#0a84ff!important}.nw{color:#ff9f0a!important}
+.r i{width:48px;height:48px;border-radius:6px;background:#2c2c2e center/cover;flex:none;margin:0 12px}
+.t{flex:1;min-width:0}.t b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t span{display:block;font-size:13px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz{text-align:right;font-size:13px;color:#d1d1d6;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
+.hz small{display:block;font-size:11px;color:#8e8e93;margin-top:2px}.hz em{font-style:normal;color:#ff375f}
+.msg{padding:60px 0;text-align:center;color:#8e8e93;font-size:14px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="hd"><h1>멜론 TOP100</h1><small id="since"></small></div>
+  <div class="dp">
+    <input type="date" class="pb" id="pick">
+    <select class="pb" id="hSel"></select>
+    <button class="pb go2" id="look">조회</button>
+  </div>
+  <div class="bar"><div class="seg"><button class="on" data-f="all">전체</button><button data-f="jk">정국</button></div><button class="go" id="go">정국 곡으로 ↓</button></div>
+  <div id="list"><div class="msg">불러오는 중…</div></div>
+</div>
+<script>
+(function () {
+  var START = "2026-12-13";
+  var cache = {}, date, hour, filter = "all";
+  var $ = function (id) { return document.getElementById(id); };
+  function today() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); }
+  function shift(ds, n) { var d = new Date(ds + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function load(ds) {
+    if (cache[ds] !== undefined) return Promise.resolve(cache[ds]);
+    return fetch("data/melon100/" + ds + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; }).then(function (j) { cache[ds] = j; return j; });
+  }
+  function hoursOf(j) { return j ? Object.keys(j.hours).sort() : []; }
+  function fmtLike(n) { if (n == null) return "-"; return n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, "") + "만" : n.toLocaleString(); }
+  function prevRow(j, h) {
+    var hs = hoursOf(j), i = hs.indexOf(h);
+    if (i > 0) return Promise.resolve(j.hours[hs[i - 1]]);
+    return load(shift(date, -1)).then(function (p) { var ph = hoursOf(p); return ph.length ? p.hours[ph[ph.length - 1]] : null; });
+  }
+  function render() {
+    $("pick").value = date; $("pick").max = today(); $("pick").min = START;
+    load(date).then(function (j) {
+      var hs = hoursOf(j);
+      $("hSel").innerHTML = hs.map(function (h) { return '<option value="' + h + '">' + h + '시</option>'; }).join("");
+      if (!hs.length) { $("list").innerHTML = '<div class="msg">이 날짜는 기록이 없어요.</div>'; return; }
+      if (hs.indexOf(hour) < 0) hour = hs[hs.length - 1];
+      $("hSel").value = hour;
+      prevRow(j, hour).then(function (pv) {
+        var pm = {}; (pv || []).forEach(function (x) { pm[x[0]] = x; });
+        var html = j.hours[hour].map(function (x) {
+          var s = j.songs[x[0]] || {}, p = pm[x[0]], ch = "", cl = "";
+          if (pv) { if (!p) { ch = "NEW"; cl = "nw"; } else if (p[1] > x[1]) { ch = "▲" + (p[1] - x[1]); cl = "u"; } else if (p[1] < x[1]) { ch = "▼" + (x[1] - p[1]); cl = "d"; } else ch = "–"; }
+          var dl = p && p[2] != null && x[2] != null ? x[2] - p[2] : null;
+          if (filter === "jk" && !s.j) return "";
+          return '<div class="r' + (s.j ? " jk" : "") + '"><div class="rk"><b>' + x[1] + '</b><span class="' + cl + '">' + ch + '</span></div>' +
+            '<i style="background-image:url(\'' + (s.img || "") + '\')"></i><div class="t"><b></b><span></span></div>' +
+            '<div class="hz"><em>♥</em> ' + fmtLike(x[2]) + (dl != null ? '<small>' + (dl >= 0 ? "+" : "") + dl.toLocaleString() + '</small>' : "") + '</div></div>';
+        }).join("");
+        $("list").innerHTML = html || '<div class="msg">이 시간엔 정국 곡이 없어요.</div>';
+        var rows = $("list").querySelectorAll(".r"), k = 0;
+        j.hours[hour].forEach(function (x) { var s = j.songs[x[0]] || {}; if (filter === "jk" && !s.j) return; var r = rows[k++]; r.querySelector(".t b").textContent = s.t || ""; r.querySelector(".t span").textContent = s.a || ""; });
+      });
+    });
+  }
+  $("pick").onchange = function () { if (!this.value) return; load(this.value).then(function (j) { var hs = hoursOf(j); $("hSel").innerHTML = hs.map(function (h) { return '<option value="' + h + '">' + h + '시</option>'; }).join("") || '<option>-</option>'; }); };
+  $("look").onclick = function () { if ($("pick").value) { date = $("pick").value; hour = $("hSel").value; render(); } };
+  document.querySelectorAll(".seg button").forEach(function (b) { b.onclick = function () { filter = b.dataset.f; document.querySelectorAll(".seg button").forEach(function (o) { o.classList.toggle("on", o === b); }); render(); }; });
+  $("go").onclick = function () { var r = document.querySelector(".r.jk"); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  $("since").textContent = START.slice(5).replace("-", "월 ").replace(/^0/, "") + "일부터 기록";
+  var latest = { d: today(), h: null };
+  load(latest.d).then(function (j) {
+    var hs = hoursOf(j);
+    if (hs.length) return hs;
+    latest.d = shift(latest.d, -1); return load(latest.d).then(hoursOf);
+  }).then(function (hs) { latest.h = hs[hs.length - 1] || null; date = latest.d; hour = latest.h; render(); });
+})();
+</script>
+</body>
+</html>
