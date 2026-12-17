@@ -29,3 +29,15 @@ jobs:
             sleep 5
           done
           exit 1
+      - run: node scripts/update-day100.mjs   # 일간 TOP100 전체 + 곡별 감상자 (하루 한 번)
+        continue-on-error: true
+        env:
+          REPORT_DAILY: ${{ secrets.REPORT_DAILY }}
+      - run: |
+          git add data/melon100-day 2>/dev/null || exit 0
+          git commit -m "update day100" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep 5
+          done
+          exit 1
