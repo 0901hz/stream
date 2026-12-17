@@ -36,7 +36,11 @@ async function genie(hr, day) {
   for (let pg = 1; pg <= 4; pg++) {
     const q = day ? `ymd=${day.replace(/-/g, "")}&rtm=N` : hr ? `ymd=${hr.slice(0, 10).replace(/-/g, "")}&hh=${hr.slice(11, 13)}&rtm=N` : "rtm=Y";
     const h = await get(`https://www.genie.co.kr/chart/top200?ditc=D&${q}&pg=${pg}`, "https://www.genie.co.kr/chart/top200");
-    if (pg === 1 && !day && !hr) rows.basis = pageHour(h);
+    if (pg === 1 && !day && !hr) {   // 지니는 기준 시각이 숨은 칸에 있어요 (24시 = 자정)
+      const v = (k) => (h.match(new RegExp(`id="str${k}"\\s+value="(\\d+)"`)) || [])[1] || "";
+      const t = v("HH");
+      rows.basis = !t ? pageHour(h) : t === "24" ? kst().slice(0, 11) + "00" : `${v("YYYY")}-${v("MM").padStart(2, "0")}-${v("DD").padStart(2, "0")} ${t.padStart(2, "0")}`;
+    }
     h.split(/<tr class="list"/i).slice(1).forEach((s) => {
       const rk = s.match(/<td class="number">\s*(\d+)/i);
       const t = s.match(/class="title ellipsis"[^>]*>([\s\S]*?)<\/a>/i);
