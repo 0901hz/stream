@@ -57,6 +57,12 @@
     ".lv-chg.up{color: var(--L-fg-ff6b6b, #ff6b6b)}.lv-chg.down{color: var(--L-fg-6fb1ff, #6fb1ff)}.lv-chg.same{color: var(--L-fg-808088, #808088)}.lv-chg.new{color: var(--L-fg-f2b840, #f2b840)}",
     ".dt-pane{position:relative}.dt-peak{position:absolute;right:0;top:0;z-index:1;margin:0;font-size:12px;line-height:20px;color:var(--muted)}.dt-peak b{font-weight:700;color:var(--text)}[data-p=day] .dt-sec2 .hg-share{margin-left:auto!important}@media (min-width:601px){.hg.dt-dg{grid-template-columns:repeat(14,minmax(0,1fr))}}.hc.dold{display:none}.dt-dg.all .hc.dold{display:block}.dt-sec2.has-ord{display:flex;align-items:center}",
     "@media (max-width:600px){.dt-st{flex-basis:40%}}",
+    ".dt-live{display:flex;align-items:baseline;gap:8px;margin:-12px 0 18px;padding:7px 10px;font-size:11px;color:var(--muted);background: var(--L-bg-1c1c20, #1c1c20);border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)));border-radius: 10px}.dt-live b{font-size:16px;font-weight:800;line-height:1.2;color:var(--text)}.dt-live b i{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:var(--muted)}.dt-live em{margin-left:auto;font-style:normal}",
+    ".dt-pd{margin:6px 0 20px;font-size:12px;line-height:18px;text-align:right;color:var(--muted)}.dt-pd b{font-weight:700;color:var(--text)}",
+    "[data-p=top] .hg .hc:not(.nt),[data-p=top] .dt-tb td:not(.nt){cursor:pointer}[data-p=top] .hg .hc.pk,[data-p=top] .dt-tb td.pk{box-shadow:inset 0 0 0 2.5px #2f86f0!important}[data-p=top] .hg .hc:not(.nt):active{transform:scale(.95)}@media (hover:hover){[data-p=top] .hg .hc:not(.nt):not(.pk):hover{box-shadow:inset 0 0 0 1px rgba(var(--fg-rgb, 255, 255, 255),.45)}}",
+    ".dt-du{margin-top:26px}.dt-du .dt-sec{display:flex;align-items:baseline;justify-content:space-between}.dt-du .dt-sec small{font-size:11.5px;font-weight:500;color:var(--muted)}.du-n{display:flex;align-items:baseline;gap:7px;margin:0 0 10px;font-size:12px;color:var(--muted)}.du-n b{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--text)}",
+    ".du-b{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:116px}.du-b div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:10.5px;color:var(--muted)}.du-b i{width:100%;max-width:28px;margin:4px 0 6px;border-radius:6px 6px 3px 3px;background:rgba(var(--fg-rgb, 255, 255, 255),.18)}.du-b .l{font-weight:700;color:var(--text)}.du-b .l i{background: var(--L-bg-6fb1ff, #6fb1ff)}",
+    ".du-k{margin:14px 0 0;border-top:1px solid rgba(var(--fg-rgb, 255, 255, 255),.1)}.du-k p{display:flex;justify-content:space-between;margin:0;padding:9px 0;font-size:13px;color:var(--muted)}.du-k p+p{border-top:1px solid rgba(var(--fg-rgb, 255, 255, 255),.07)}.du-k b{font-weight:700;color:var(--text)}",
     ".dt-sub .lv-chg{display:inline;margin:0 0 0 6px;font-size:13px}",
     ".lv-row{grid-template-columns: 48px 52px minmax(0,1fr) auto}.lv-th{width: 48px;height: 48px;border-radius: 4px;object-fit: cover;background: var(--L-bg-2a2a2f, #2a2a2f);display: block}.lv-no{text-align: center;line-height: 1.1}.lv-no small{display: none}",
   ].join("\n");
@@ -68,14 +74,53 @@
       (typeof ALBUMS !== "undefined" ? ALBUMS : []).some(function (al) { return al.date < FROM && (b(al.title) === k || (al.tracks || []).some(function (x) { return b(x) === k; })); });
   }
   window.mxLate = lateSong;
-  function peakLine(s, h, saved, day) {
+  function peakLine(s, h, saved) {
     if (lateSong(s.title)) return "";
-    var r = null, at = "", ks = Object.keys(h || {}).filter(function (k) { return typeof h[k] === "number"; }).sort();
-    ks.forEach(function (k) { if (r == null || h[k] < r) { r = h[k]; at = k; } });
-    if (saved && saved.rank && (r == null || saved.rank < r || (saved.rank === r && String(saved.at).slice(0, 13) < at))) { r = saved.rank; at = String(saved.at).slice(0, 13); }
-    if (r == null) return "";
-    var m = at.match(/^\d+-(\d+)-(\d+)(?: (\d+))?/);
-    return '<p class="dt-peak">최고 <b>' + r + "위</b>" + (m ? " · " + +m[1] + "." + +m[2] + (m[3] && !day ? " " + +m[3] + "시" : "") : "") + "</p>";
+    var r = null;
+    Object.keys(h || {}).forEach(function (k) { if (typeof h[k] === "number" && (r == null || h[k] < r)) r = h[k]; });
+    if (saved && saved.rank && (r == null || saved.rank < r)) r = saved.rank;
+    return r == null ? "" : '<p class="dt-peak">피크 순위 <b>' + r + "위</b></p>";
+  }
+  var REP = {}, REPP = null, REPT = 0;
+  function loadRep() {
+    if (!REPP || Date.now() - REPT > 3e5) {
+      REPT = Date.now();
+      REPP = fetch("data/report.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { REP = d.songs || {}; }).catch(function () {});
+    }
+    return REPP;
+  }
+  loadRep();
+  function kstNow() { return new Date(Date.now() + 324e5).toISOString().replace("T", " ").slice(0, 16); }
+  function addH(k, n) { return keyOf(new Date(dateOf(k).getTime() + n * 36e5)).slice(0, 13); }
+  function preds(id, k) {   // k = "2026-12-17 15" 시의 순위를 앞 시각 30·40·50분에 예측한 값
+    var lv = (REP[id] || {}).live || {}, pv = addH(k, -1), o = ["30", "40", "50"].map(function (m) { return (lv[pv + ":" + m] || {}).p; });
+    return o.some(Boolean) ? o : null;
+  }
+  function nextPred(id) {   // 아직 안 온 다음 정각의 예측
+    var k = addH(kstNow().slice(0, 13), 1), o = preds(id, k);
+    return o && { k: k, o: o, r: o.filter(Boolean).pop() };
+  }
+  function predLine(k, o, real) {
+    var d = k.slice(0, 10) === NV.slice(0, 10) || real === undefined ? "" : +k.slice(5, 7) + "/" + +k.slice(8, 10) + " ", t = d + +k.slice(11, 13) + "시 예측";
+    if (!o) return t + " 기록 없음";
+    return t + " &nbsp;" + o.map(function (p, i) { return (i + 3) + "0분 <b>" + (p || "–") + "</b>"; }).join(" · ") + (real === undefined ? "" : " → 실제 <b>" + (real === null ? "차트 밖" : real + "위") + "</b>");
+  }
+  function liveRow(id) {
+    var lv = (REP[id] || {}).live || {}, k = Object.keys(lv).sort().pop();
+    if (!k || Date.parse(kstNow().replace(" ", "T")) - Date.parse(k.replace(" ", "T")) > 54e5) return "";
+    return '<div class="dt-live"><span>지금 듣는 사람</span><b>' + lv[k].n.toLocaleString() + "<i>명</i></b><em>" + k.slice(11) + " 기준</em></div>";
+  }
+  function dailyUsers(id) {
+    var d = (REP[id] || {}).daily || {}, ks = Object.keys(d).filter(function (k) { return d[k].u; }).sort(), n = ks.length;
+    if (!n) return "";
+    var k = ks[n - 1], v = d[k], y = d[addH(k + " 00", -24).slice(0, 10)], df = y && y.u ? v.u - y.u : null, w = ks.slice(-7);
+    var mx = Math.max.apply(null, w.map(function (x) { return d[x].u; })), a = v.age || [], ai = a.indexOf(Math.max.apply(null, a));
+    function sh(u) { return u >= 1e4 ? (u / 1e4).toFixed(1) + "만" : u.toLocaleString(); }
+    return '<div class="dt-du"><p class="dt-sec">데일리 감상자<small>매일 오후 3시 갱신</small></p>' +
+      '<p class="du-n"><b>' + v.u.toLocaleString() + "명</b>" + (df == null ? "" : "전날보다 " + (df > 0 ? "+" : df < 0 ? "−" : "") + Math.abs(df).toLocaleString()) + "</p>" +
+      '<div class="du-b">' + w.map(function (x) { return "<div" + (x === k ? ' class="l"' : "") + ">" + sh(d[x].u) + '<i style="height:' + Math.max(3, Math.round(d[x].u / mx * 76)) + 'px"></i>' + +x.slice(5, 7) + "/" + +x.slice(8, 10) + "</div>"; }).join("") + "</div>" +
+      '<div class="du-k">' + (v.tl ? "<p>누적 감상 수<b>" + v.tl.toLocaleString() + "회</b></p>" : "") + (v.tu ? "<p>누적 감상자<b>" + v.tu.toLocaleString() + "명</b></p>" : "") +
+      (a.length === 6 && v.f != null ? "<p>많이 듣는 층<b>" + (ai + 1) + "0대 · " + (v.f >= v.m ? "여성 " + v.f : "남성 " + v.m) + "%</b></p>" : "") + "</div></div>";
   }
   var SH = 0, NV = "";
   function sk(k) { return SH ? keyOf(new Date(dateOf(k).getTime() - SH * 36e5)) : k; }
@@ -229,6 +274,17 @@
       svg += '<circle class="dt-hit" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="10" fill="transparent" data-t="' + lab(day) + " " + hr(p.i) + "시 · " + p.r + "위" + (typeof yr === "number" ? " (" + cn + " " + yr + "위)" : "") + '"/>';
     });
     var lg = '<p class="dt-lg"><span><i></i>' + lab(day) + "</span>" + (cn ? '<span><i class="y"></i>' + cn + "</span>" : "") + "</p>";
+    var nx = opt.next;
+    if (nx && nx.k.slice(0, 10) === day && end === NV) {
+      var ni = +nx.k.slice(11, 13), px = X(ni), py = Y(nx.r), la = on[on.length - 1], side = px + 52 < W;
+      if (la && la.i === ni - 1) {
+        var lx = X(la.i), ly = Y(la.r), off = (String(la.r).length * 11.5 * 0.62 + (mob ? 6 : 8)) / 2 + 1;
+        if (Math.abs(py - ly) > 14) svg += '<line x1="' + lx.toFixed(1) + '" y1="' + (ly + (py > ly ? 10 : -10)).toFixed(1) + '" x2="' + px.toFixed(1) + '" y2="' + (py + (py > ly ? -4.5 : 4.5)).toFixed(1) + '" stroke="#6fb1ff" stroke-width="2" stroke-dasharray="2.5 2.5"/>';
+        else if (px - 4 - lx > off) svg += '<line x1="' + (lx + off).toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + (px - 4).toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#6fb1ff" stroke-width="2" stroke-dasharray="2.5 2.5"/>';
+      }
+      svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3.6" fill="none" stroke="#6fb1ff" stroke-width="1.8"/>' +
+        '<text x="' + (side ? px + 8 : W - 2).toFixed(1) + '" y="' + (side ? py + 3.7 : py + 18).toFixed(1) + '"' + (side ? "" : ' text-anchor="end"') + ' font-size="10.5" fill="#8a8a92">예측 <tspan font-weight="800" fill="#6fb1ff">' + nx.r + "</tspan></text>";
+    }
     if (!on.length) return lg + svg + "</svg>";
     return '<div class="dt-wrap">' + lg + svg + '</svg><p class="dt-tip" hidden></p></div>';
   }
@@ -451,7 +507,7 @@
         '<button type="button" role="tab" data-t="flo">플로</button>' +
         '<button type="button" role="tab" data-t="day">일간</button></div>' +
       '<div class="dt-pane" data-p="top">' + peakLine(s, h, s.peak) +
-        '<div id="dtChart" class="dt-cbox"></div>' +
+        '<div id="dtChart" class="dt-cbox"></div><p class="dt-pd" hidden></p>' +
         '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(h) +
         "</div>" +
       '<div class="dt-pane" data-p="hot" hidden>' + peakLine(s, hh, ((((DB || {}).charts || {}).hot100 || {}).peaks || {})[id]) +
@@ -459,7 +515,7 @@
         (Object.keys(hh).length ? '<p class="dt-sec dt-sec2">시간별 순위</p>' + table(hh, "hot") : "") +
         "</div>" +
       extPane("genie") + extPane("bugs") + extPane("flo") +
-      '<div class="dt-pane" data-p="day" hidden>' + peakLine(s, s.daily, null, true) +
+      '<div class="dt-pane" data-p="day" hidden>' + peakLine(s, s.daily) +
         (daily(s) || '<p class="dt-empty">일간 TOP 100에 오른 기록이 아직 없어요.</p>') + "</div>" +
       "</div>";
     var SEL = {};
@@ -478,6 +534,30 @@
       SEL[w] = !d || d === t ? [t] : [t, d];
       draw(w);
     }
+    var PK = null, myOv = ov;
+    function paintPred() {
+      var el = myOv.querySelector(".dt-pd"), nx = nextPred(id), t = "";
+      if (PK) t = predLine(PK, preds(id, PK), h[PK]);
+      else if (nx) t = predLine(nx.k, nx.o);
+      el.innerHTML = t; el.hidden = !t;
+    }
+    function cellKey(c) {
+      if (c.tagName === "TD") return c.parentNode.dataset.day + " " + pad(c.cellIndex - 1);
+      var g = c.parentNode, v = g.parentNode, p = v.querySelectorAll(".hg-pill")[[].indexOf.call(v.querySelectorAll(".hg"), g)];
+      return p ? p.dataset.day + " " + pad([].indexOf.call(g.children, c)) : "";
+    }
+    function markCells() {
+      [].forEach.call(myOv.querySelectorAll("[data-p=top] .dt-vert .hc,[data-p=top] .dt-tb td"), function (c) {
+        var k = cellKey(c); c.classList.toggle("pk", k === PK); c.classList.toggle("nt", h[k] === undefined);
+      });
+    }
+    function pickHour(k) { PK = !k || PK === k ? null : k; markCells(); paintPred(); }
+    loadRep().then(function () {
+      if (ov !== myOv) return;
+      myOv.querySelector(".dt-stats").insertAdjacentHTML("afterend", liveRow(id));
+      myOv.querySelector("[data-p=day]").insertAdjacentHTML("beforeend", dailyUsers(id));
+      OPT.top.next = nextPred(id); draw("top"); markCells(); paintPred();
+    });
     function showTab(k) {
       [].forEach.call(ov.querySelectorAll(".dt-tabs button"), function (b) { b.classList.toggle("on", b.dataset.t === k); b.setAttribute("aria-selected", b.dataset.t === k ? "true" : "false"); });
       [].forEach.call(ov.querySelectorAll(".dt-pane"), function (pn) { pn.hidden = pn.dataset.p !== k; });
@@ -509,8 +589,11 @@
         if (pi >= 0) { if (pa.length > 1) pa.splice(pi, 1); } else { pa.push(pd); if (pa.length > 2) pa.shift(); }
         draw(pw); return;
       }
+      var hc = e.target.closest && e.target.closest("[data-p=top] .dt-vert .hc,[data-p=top] .dt-tb td");
+      if (hc) { if (!hc.classList.contains("nt")) pickHour(cellKey(hc)); return; }
       var hp = e.target.closest && e.target.closest(".hg-pill");
       if (hp) {
+        if (PK && hp.closest("[data-p=top]")) pickHour();
         var vt = hp.closest(".dt-vert");
         [].forEach.call(vt.querySelectorAll(".hg-pill"), function (b) { b.classList.toggle("on", b === hp); });
         [].forEach.call(vt.querySelectorAll(".hg"), function (g, j) { g.hidden = j !== +hp.dataset.i; });
