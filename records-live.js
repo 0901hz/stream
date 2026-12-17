@@ -731,6 +731,11 @@
     if (pk) ov.pick(pk);
     var n = ov; loadRep().then(function () { if (ov === n) n.querySelector(".dt-box").scrollTop = top; });
   }
+  function nextMsg() {   // 멜론은 10분마다 바뀌고, 사이트에는 2분쯤 뒤에 올라와요
+    var k = Object.keys(REP).map(function (i) { return Object.keys(REP[i].live || {}).sort().pop() || ""; }).sort().pop();
+    var t = k ? Date.parse(k.replace(" ", "T") + ":00+09:00") + 6e5 : 0;
+    return Date.now() < t ? "지금이 최신이에요" : "아직 갱신 전이에요";
+  }
   function rfClick(b) {
     if (b.classList.contains("go")) return;
     b.classList.add("go");
@@ -739,10 +744,10 @@
       setTimeout(function () {
         var nb = ov && ov.querySelector(".dt-rf"); b.classList.remove("go"); if (!nb) return;
         var em = nb.parentNode.querySelector("em"), tx = em.textContent; if (em.dataset.m) return;
-        em.dataset.m = 1; em.textContent = msg; setTimeout(function () { em.textContent = tx; delete em.dataset.m; }, 1400);
+        em.dataset.m = 1; em.textContent = msg; setTimeout(function () { em.textContent = tx; delete em.dataset.m; }, 2000);
       }, Math.max(0, 500 - (Date.now() - t0)));
     }
-    reload().then(function (c) { end(c ? "새 숫자로 바꿨어요" : "지금이 최신이에요"); }, function () { end("다시 눌러 주세요"); });
+    reload().then(function (c) { end(c ? "새 숫자로 바꿨어요" : nextMsg()); }, function () { end("다시 눌러 주세요"); });
   }
   // 봇이 저장한 뒤 사이트에 올라올 즈음에만 확인 (화면을 보고 있을 때만)
   var AT = [3, 5, 7, 13, 15, 23, 25, 33, 35, 43, 45, 53, 55];
