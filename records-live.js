@@ -118,7 +118,7 @@
     if (!nx) {   // 예측이 아직 없는 시간: 방금 끝난 예측과 실제 순위
       var k = NV, o = preds(id, k), hs = (SONGS[id] || {}).history || {}, a = hs[k];
       if (!o || a === undefined || addH(k, 2) <= kstNow().slice(0, 13)) return "";
-      return '<div class="dt-live"><span>' + +k.slice(11, 13) + "시 예측</span><b>" + o.filter(Boolean).pop() + "<i>위</i></b><em>실제 " + (a === null ? "차트 밖" : a + "위") + "</em></div>";
+      return '<div class="dt-live"><span>지난 ' + +k.slice(11, 13) + "시 예측</span><b>" + o.filter(Boolean).pop() + "<i>위</i></b><em>실제 " + (a === null ? "차트 밖" : a + "위") + "</em></div>";
     }
     return '<div class="dt-live"><span>' + +nx.k.slice(11, 13) + "시 예측</span><b>" + nx.r + "<i>위</i></b><em>" + nx.o.map(function (p, i) { return p ? (i + 3) + "0분 " + p : ""; }).filter(Boolean).join(" · ") + "</em></div>";
   }
