@@ -67,20 +67,6 @@
     ".td-e.end em{background: var(--L-bg-3a1d1f, #3a1d1f);color: var(--L-fg-ff8a8a, #ff8a8a)}.td-e.start em{background: var(--gold-soft);color: var(--gold-text, var(--gold))}.td-e.live em{background: var(--gold);color: var(--gold-ink)}",
     ".td-e.done{opacity:.5}",
     ".vt-note{margin: 0;padding: 14px 16px 14px 32px;border-radius: 14px;background: var(--surface);color: var(--L-fg-cfd3dd, #cfd3dd);font-size: 13px;line-height: 1.75}",
-    ".nw-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}",
-    ".nw-w{display:grid;gap:10px}.nw-w .up{margin:0}@media (min-width:861px){.nw-w{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.nw-w .nw-g{grid-template-columns:minmax(0,1fr)}}",
-    ".nw{position:relative;display:block;padding:18px 18px 16px;border-radius:20px;background:linear-gradient(150deg,var(--gold-soft),var(--surface) 62%);border:1px solid var(--gold-line);color:inherit;text-decoration:none;overflow:hidden}",
-    ".nw-t{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--gold-text, var(--gold))}.nw-t i{width:7px;height:7px;border-radius:50%;background:var(--gold)}.nw-t span{margin-left:auto;font-weight:600;color:var(--muted)}",
-    ".nw b{display:block;margin:10px 0 0;font-size:19px;font-weight:800;letter-spacing:-.02em}.nw-c{margin:2px 0 0;font-size:13px;color:var(--muted)}.nw-c strong{font-weight:800;color:var(--text)}",
-    ".nw-f{display:flex;align-items:center;gap:8px;margin-top:14px}.nw-f em{font-style:normal;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.08 * var(--wk, 1)))}.nw-f u{margin-left:auto;font-size:13px;font-weight:800;text-decoration:none;padding:7px 14px;border-radius:99px;color:var(--gold-ink);background:var(--gold)}",
-    ".up{margin-top:10px;border-radius:16px;background:var(--surface);border:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)));overflow:hidden}.up a{display:flex;align-items:center;gap:12px;padding:12px 16px;color:inherit;text-decoration:none}.up a+a,.up a+p{border-top:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)))}.up time{flex:none;width:64px;font-size:12px;font-weight:700;line-height:1.35;color:var(--gold-text, var(--gold))}.up b{display:block;font-size:14px;font-weight:700}.up small{font-size:12px;color:var(--muted)}.up p{margin:0;padding:11px 16px;font-size:12.5px;line-height:1.5;color:var(--muted)}",
-    ".wk{position:relative}.wk-c{grid-column:2;align-self:stretch;margin:-6px 0;border-radius:12px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.055 * var(--wk, 1)))}.wk>:not(.wk-c){position:relative}.wk-d small{display:block;font-size:10.5px;font-weight:600;opacity:.75}",
-    ".wk-b.pre{background:var(--gold-soft);color:var(--gold-text, var(--gold));box-shadow:inset 0 0 0 1px var(--gold-line)}.wk-lg .p{background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold-line)}",
-    ".vt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}@media (max-width:760px){.vt-two{grid-template-columns:minmax(0,1fr)}}",
-    ".vt-row{padding:16px;border-radius:16px}.vt-row .a{display:block}.vt-row .a b{display:block;font-size:16px}.vt-row .a span{font-size:13.5px}",
-    ".vt-kv{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:12px}.vt-kv div{padding:9px 12px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(var(--fg-rgb, 255, 255, 255), calc(.06 * var(--wk, 1)))}.vt-kv dt{font-size:11.5px}.vt-kv dd{font-weight:700;line-height:1.45}",
-    ".vt-how{display:block;margin-top:14px}.vt-how li{position:relative;padding:0 0 14px 34px;font-size:13.5px;line-height:24px;background:none;border-radius:0}.vt-how li:last-child{padding-bottom:0}.vt-how li::before{content:counter(h);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;font-size:12px;line-height:24px;text-align:center;color:var(--gold-ink);background:var(--gold)}.vt-how li + li{margin-left:0}.vt-how li + li::after{content:none}.vt-how li:not(:last-child)::after{content:'';position:absolute;left:11.5px;top:27px;bottom:3px;width:1px;background:var(--gold-line)}",
-    ".vt-sc{height:34px;border-radius:12px}.vt-sl{gap:6px 14px}.vt-sl span::before{content:'';display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:3px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.2 * var(--wk, 1)))}.vt-sl span.v::before{background:var(--gold)}",
     ".vt-tb{width: 100%;border-collapse: collapse;font-size: 13px}.vt-tb th,.vt-tb td{padding: 10px 6px;border-bottom: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.06 * var(--wk, 1)));text-align: left}.vt-tb th{color: var(--muted);font-weight: 600;font-size: 12px}.vt-tb td.w{color: var(--gold-text, var(--gold));font-weight: 800}"
   ].join("\n");
   document.head.appendChild(css);
@@ -124,56 +110,37 @@
     });
     var ord = { end: 0, start: 1, live: 2, on: 3, done: 4 };
     ev.sort(function (a, b) { return ord[a.k] - ord[b.k] || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0); });
-    function left(ms) { var m = Math.max(1, Math.round(ms / 6e4)), dd = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60); return dd ? dd + "일" + (hh ? " " + hh + "시간" : "") : hh ? hh + "시간" + (m % 60 ? " " + m % 60 + "분" : "") : m + "분"; }
-    function app(p) { return p.app.replace(/\s*\(.*\)/, ""); }
-    var open = [], soon = [];
-    S.forEach(function (s) {
-      s.pre.forEach(function (p) {
-        if (/위원회/.test(p.app)) return;
-        var e = openNow(p, now);
-        if (e) open.push({ e: e, s: s, p: p });
-        else { var q = p.from[1].split(":"), st = new Date(now); st.setUTCHours(+q[0], +q[1], 0, 0); st.setUTCDate(st.getUTCDate() + (p.from[0] - d + 7) % 7); if (st <= now) st.setUTCDate(st.getUTCDate() + 7); soon.push({ a: st, s: s, t: app(p), sub: "사전투표 시작" }); }
-      });
-      if (s.live.length) { var w = s.time.split(":"), lv = new Date(now); lv.setUTCHours(+w[0], +w[1], 0, 0); lv.setUTCDate(lv.getUTCDate() + (s.day - d + 7) % 7); if (lv > now || hm <= ("0" + (+w[0] + 2)).slice(-2) + ":" + w[1] && s.day === d) soon.push({ a: lv, s: s, t: app(s.live[0]), sub: "생방송 투표 · 1위 후보일 때만" }); }
-    });
-    open.sort(function (a, b) { return a.e - b.e; }); soon.sort(function (a, b) { return a.a - b.a; });
-    var t0 = new Date(now); t0.setUTCHours(0, 0, 0, 0);
-    function dl(x) { var n = Math.floor((x - t0) / 864e5); return n === 0 ? "오늘" : n === 1 ? "내일" : DN[x.getUTCDay()] + "요일"; }
-    var over = ev.filter(function (e) { return e.k === "done"; }).map(function (e) { return e.nm; });
-    var cards = open.map(function (o) {
-      return '<a class="nw" href="#' + o.s.id + '" data-tab="' + o.s.id + '"><span class="nw-t"><i></i>투표 중<span>' + DN[o.p.to[0]] + " " + o.p.to[1] + " 마감</span></span><b>" + esc(o.s.name) + '</b><span class="nw-c">' + esc(app(o.p)) + ' 앱 · <strong>' + left(o.e - now) + ' 남음</strong></span><span class="nw-f"><em>' + esc(short(o.p.limit)) + "</em><u>투표 방법</u></span></a>";
-    }).join("");
-    return '<h2 class="vt-h" style="margin-top:6px">지금 투표</h2><p class="vt-sub">' + (now.getUTCMonth() + 1) + "월 " + now.getUTCDate() + "일 " + DN[d] + "요일 · <b class=\"vt-key\">정국 곡이 투표 목록에 오르면</b> 투표해요</p>" +
-      '<div class="nw-w">' + (cards ? '<div class="nw-g">' + cards + "</div>" : '<p class="vt-empty">지금 열려 있는 투표가 없어요. 아이템을 모아 두세요.</p>') +
-      '<div class="up">' + soon.slice(0, 3).map(function (x) { return '<a href="#' + x.s.id + '" data-tab="' + x.s.id + '"><time>' + dl(x.a) + "<br>" + ("0" + x.a.getUTCHours()).slice(-2) + ":" + ("0" + x.a.getUTCMinutes()).slice(-2) + "</time><span><b>" + esc(x.s.name) + " · " + esc(x.t) + "</b><small>" + x.sub + "</small></span></a>"; }).join("") +
-      (over.length ? "<p>오늘 끝났어요 · " + esc(over.join(", ").replace(/ · /g, " ")) + "</p>" : "") + "</div></div>";
+    var list = ev.length ? '<div class="td-l">' + ev.map(function (e) {
+      return '<a class="td-e ' + e.k + '" href="#' + e.id + '" data-tab="' + e.id + '"><em>' + e.lb + "</em><b>" + (e.t && e.k !== "on" ? '<span class="tm">' + e.t + "</span>" : "") + esc(e.nm) + "</b><small>" + esc(e.sub) + "</small></a>"; }).join("") + "</div>"
+      : '<p class="vt-empty">오늘은 열려 있는 투표가 없어요.</p>';
+    return '<h2 class="vt-h" style="margin-top:6px">오늘의 투표</h2><p class="vt-sub">' + (now.getUTCMonth() + 1) + "월 " + now.getUTCDate() + "일 " + DN[d] + "요일 · 투표 아이템을 모아 두었다가, <b class=\"vt-key\">정국 곡이 투표 목록에 오르면</b> 투표해요</p>" + list;
   }
   function week(now) {
     var t0 = now.getUTCDay(), COL = function (d) { return (d - t0 + 7) % 7; };
-    var h = '<div class="wk-c" style="grid-row:1/' + (S.length + 2) + '"></div><div style="grid-row:1;grid-column:1"></div>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<div class="wk-d' + (i ? "" : " on") + '" style="grid-row:1;grid-column:' + (i + 2) + '">' + (i ? DN[(t0 + i) % 7] : "오늘") + "<small>" + new Date(now.getTime() + i * 864e5).getUTCDate() + "</small></div>"; }).join("");
+    var h = '<div></div>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<div class="wk-d' + (i ? "" : " on") + '">' + (i ? DN[(t0 + i) % 7] : "오늘") + "</div>"; }).join("");
     S.forEach(function (s, r) {
-      var y = r + 2; h += '<button type="button" class="wk-n' + (s.id === sel ? " sel" : "") + '" data-tab="' + s.id + '" style="grid-column:1;grid-row:' + y + '">' + esc(s.short || s.name) + "</button>";
+      var y = r + 2; h += '<button type="button" class="wk-n' + (s.id === sel ? " sel" : "") + '" data-tab="' + s.id + '" style="grid-row:' + y + '">' + esc(s.short || s.name) + "</button>";
       function bar(a, b, cls, t) { h += '<div class="wk-b ' + cls + '" style="grid-row:' + y + ";grid-column:" + (a + 2) + "/" + (b + 3) + '">' + t + "</div>"; }
       var p = s.pre[0];
       if (p) { var a = COL(p.from[0]), b = COL(p.to[0]); if (a <= b) bar(a, b, "pre", "사전투표"); else { bar(a, 6, "pre", "사전"); bar(0, b, "pre", "사전"); } }
       if (s.live.length) bar(COL(s.day), COL(s.day), "live", "생방");
     });
     return '<h2 class="vt-h">한 주 투표 일정</h2><p class="vt-sub">오늘부터 7일 · 방송 이름을 누르면 투표 방법이 나와요</p><div class="wk">' + h + "</div>" +
-      '<p class="wk-lg"><span><i class="p"></i>사전투표</span><span><i style="background:var(--gold)"></i>생방송 투표 (1위 후보만)</span></p>';
+      '<p class="wk-lg"><span><i style="background:rgba(255,255,255,.18)"></i>사전투표</span><span><i style="background:var(--gold)"></i>생방송 투표 (1위 후보만)</span></p>';
   }
 
   function panel(s) {
     var rows = function (list, live) {
       return list.map(function (p) {
         return '<div class="vt-row"><div class="a"><b>' + esc(p.app) + "</b><span>" + (live ? esc(p.when) : span(p)) + "</span></div>" +
-          '<dl class="vt-kv"><div><dt>투표 수</dt><dd>' + esc(p.limit) + "</dd></div>" + (p.cost && p.cost !== "-" ? "<div><dt>1표에 드는 아이템</dt><dd>" + (/필요 없음/.test(p.cost) ? "필요 없어요" : esc(p.cost)) + "</dd></div>" : "") + "</dl>" +
+          '<dl class="vt-kv"><dt>투표 수</dt><dd>' + esc(p.limit) + "</dd>" + (p.cost && p.cost !== "-" ? "<dt>1표에</dt><dd>" + (/필요 없음/.test(p.cost) ? "필요 없어요" : esc(p.cost)) + "</dd>" : "") + "</dl>" +
           (p.how ? '<ol class="vt-how">' + p.how.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "") + "</div>";
       }).join("");
     };
     var sc = s.score || [], fan = sc.filter(function (x) { return isVote(x[0]) && !/\*$/.test(x[0]); }).reduce(function (t, x) { return t + x[1]; }, 0);
     return '<div class="vt-p" role="tabpanel"><div class="vt-ph"><b>' + esc(s.name) + "</b><small>" + esc(s.ch) + " · 매주 " + DN[s.day] + "요일 " + esc(s.time) + "</small></div>" +
-      '<div class="vt-two"><div class="vt-sec"><h4>사전투표</h4>' + rows(s.pre) + "</div>" +
-      '<div class="vt-sec"><h4>생방송 투표<em>1위 후보일 때만</em></h4>' + (s.live.length ? rows(s.live, true) : '<p class="vt-empty">생방송 투표가 없어요.</p>') + "</div></div>" +
+      '<div class="vt-sec"><h4>사전투표</h4>' + rows(s.pre) + "</div>" +
+      '<div class="vt-sec"><h4>생방송 투표<em>1위 후보일 때만</em></h4>' + (s.live.length ? rows(s.live, true) : '<p class="vt-empty">생방송 투표가 없어요.</p>') + "</div>" +
       '<div class="vt-sec"><h4>투표 아이템 모으기' + (s.coin.length ? '<em>' + appsOf(s) + '</em>' : "") + '</h4>' + (s.where ? '<p class="vt-where">모으는 곳 · ' + esc(s.where) + "</p>" : "") + (s.coin.length ? '<div class="vt-coin">' + s.coin.map(function (c) {
         return "<div><b>" + esc(c.name) + '</b><i class="' + (/무료/.test(c.type) ? "f" : "") + '">' + esc(c.type) + "</i><p>" + esc(c.how) + (c.exp ? " · " + (/소멸/.test(c.exp) ? "" : "소멸 ") + esc(c.exp) : "") + "</p></div>"; }).join("") + "</div>" : "") +
         (s.week ? '<p class="vt-tip">일주일에 필요한 양 · ' + esc(s.week) + "</p>" : "") + (s.note ? '<p class="vt-tip">' + esc(s.note) + "</p>" : "") + "</div>" +

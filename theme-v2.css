@@ -102,8 +102,9 @@ body .lv-chg.same { color: var(--dim); }
   .lane-dots i.on { width: 14px; background: var(--accent2); border-radius: 3px; }
   .rh-dots { margin: -18px 0 24px; }
 
-  .awards .stamp.home { flex-basis: 118px; }
+  .awards .stamp.home { flex-basis: 122px; }
   .stamp svg { max-width: 104px; }
+  .awards .stamp.home svg { max-width: 110px; }
   .stamp h3 { font-size: 13px; }
   .stamp p { font-size: 11px; }
   .tk { flex-basis: 100px; }
