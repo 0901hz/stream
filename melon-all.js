@@ -43,8 +43,8 @@
   }
 
   var TAB = { top: "top", hot100: "hot", genie: "genie", bugs: "bugs", flo: "flo", day: "day" };
-  function cell(k, r, chg, err, rest) {
-    return '<div class="ma-c' + (r ? " on" : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + (k === "top" ? "멜론 TOP" : k === "hot100" ? "멜론 HOT" : TITLE[k]) + '</small>' +
+  function cell(k, r, chg, err, rest, wait) {
+    return '<div class="ma-c' + (r ? " on" : "") + (wait ? " wait" : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + (k === "top" ? "멜론 TOP" : k === "hot100" ? "멜론 HOT" : TITLE[k]) + '</small>' +
       (r ? '<b>' + r.rank + '<i>위</i>' + (chg || "") + '</b>' : rest ? '<b class="no err" style="letter-spacing:0">집계 없음</b>' : err ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + '</div>';
   }
 
@@ -67,7 +67,7 @@
     if (!list.length) return '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
     return list.map(function (s) {
       return '<div class="ma-card" data-id="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.title) + ' 순위 그래프 보기"><div class="ma-hd">' + coverOf(s) + '<div><h3>' + esc(s.title) + '</h3><p>' + esc(s.artist) + '</p></div></div><div class="ma-grid">' +
-        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r ? chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank) : "", cs[k].err, cs[k].rest); }).join("") + '</div>' + dod(s, cs) + '</div>';
+        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r && !cs[k].wait ? chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank) : "", cs[k].err, cs[k].rest, cs[k].wait); }).join("") + '</div>' + dod(s, cs) + '</div>';
     }).join("");
   }
 
@@ -91,7 +91,7 @@
     for (var i = 0; i <= 15; i++) {
       var dt = new Date(d0 - i * 864e5), key = dt.toISOString().slice(0, 13).replace("T", " ");
       days.push({ dt: dt, v: KEYS.map(function (k) {
-        if (i === 0) return s.r[k] && !cs[k].err ? s.r[k].rank : null;
+        if (i === 0) return s.r[k] && !cs[k].err && !cs[k].wait ? s.r[k].rank : null;
         var v = hs[k] && hs[k][key]; return typeof v === "number" ? v : null;
       }) });
     }
@@ -193,10 +193,14 @@
     var hr = function (x) { return String(x || "").slice(0, 13); }, ref = hr(db.checked);
     KEYS.forEach(function (k) { if (EXT[k] !== undefined && hr(cs[k].at) > ref) ref = hr(cs[k].at); });
     var rh = +ref.slice(11, 13);
+    // 멜론 순위만 실시간으로 먼저 온 1~2분: 나머지 차트는 직전 순위를 흐리게
+    var base = hr(db.base), late = base && Date.parse(ref.replace(" ", "T") + ":00Z") - Date.parse(base.replace(" ", "T") + ":00Z") === 36e5;
+    if (late) cs.hot100.wait = true;
     KEYS.forEach(function (k) {
       if (EXT[k] === undefined) return;
       var at = hr(cs[k].at);
       if (k === "bugs" && at && at < ref && rh >= 2 && rh <= 6) { cs[k].rest = true; cs[k].ranks = {}; return; }
+      if (late && at === base) { cs[k].wait = true; return; }
       if (!at || at < ref) { cs[k].err = true; cs[k].ranks = {}; }
     });
     box.innerHTML = (view === "song" ? bySong(cs) : byChart(cs));
@@ -238,7 +242,7 @@
   });
   fetch("data/melon.json?t=" + Date.now())
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (d) { db = d; render(); })
+    .then(function (d) { var c = window.mxCur; db = c && String(c.checked) > String(d.checked) ? c : d; render(); })
     .catch(function () { db = { songs: {}, charts: {} }; render(); });
 
   render();

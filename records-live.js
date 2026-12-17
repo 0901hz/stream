@@ -57,7 +57,7 @@
     ".lv-chg.up{color: var(--L-fg-ff6b6b, #ff6b6b)}.lv-chg.down{color: var(--L-fg-6fb1ff, #6fb1ff)}.lv-chg.same{color: var(--L-fg-808088, #808088)}.lv-chg.new{color: var(--L-fg-f2b840, #f2b840)}",
     ".dt-pane{position:relative}.dt-peak{position:absolute;right:0;top:0;z-index:1;margin:0;font-size:12px;line-height:20px;color:var(--muted)}.dt-peak b{font-weight:700;color:var(--text)}[data-p=day] .dt-sec2 .hg-share{margin-left:auto!important}@media (min-width:601px){.hg.dt-dg{grid-template-columns:repeat(14,minmax(0,1fr))}}.hc.dold{display:none}.dt-dg.all .hc.dold{display:block}.dt-sec2.has-ord{display:flex;align-items:center}",
     "@media (max-width:600px){.dt-st{flex-basis:40%}}",
-    ".dt-live{display:flex;align-items:baseline;gap:8px;margin:-12px 0 18px;padding:7px 10px;font-size:11px;color:var(--muted);background: var(--L-bg-1c1c20, #1c1c20);border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)));border-radius: 10px}.dt-live b{font-size:16px;font-weight:800;line-height:1.2;color:var(--text)}.dt-live b i{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:var(--muted)}.dt-live em{margin-left:auto;font-style:normal}.dt-live+.dt-live{margin-top:-12px}.dt-rf{align-self:center;flex:none;display:grid;place-items:center;width:32px;height:32px;margin:-10px -9px -10px -9px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}.dt-rf:hover{color:var(--text)}.dt-rf.go svg{animation:dtRf .8s linear infinite}@keyframes dtRf{to{transform:rotate(360deg)}}.dt-ov.re,.dt-ov.re .dt-box{animation:none!important}",
+    ".dt-live{display:flex;align-items:baseline;gap:8px;margin:-12px 0 18px;padding:7px 10px;font-size:11px;color:var(--muted);background: var(--L-bg-1c1c20, #1c1c20);border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)));border-radius: 10px}.dt-live b{font-size:16px;font-weight:800;line-height:1.2;color:var(--text)}.dt-live b i{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:var(--muted)}.dt-live em{margin-left:auto;font-style:normal}.dt-live+.dt-live{margin-top:-12px}.dt-rf{align-self:center;flex:none;display:grid;place-items:center;width:32px;height:32px;margin:-10px -9px -10px -9px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}.dt-rf:hover{color:var(--text)}.dt-rf.go svg{animation:dtRf .8s linear infinite}@keyframes dtRf{to{transform:rotate(360deg)}}.dt-ov.re,.dt-ov.re .dt-box{animation:none!important}.ma-c.wait{opacity:.45}",
     ".dt-pd{margin:8px 0 0;font-size:12px;line-height:18px;color:var(--muted)}.dt-pd b{font-weight:700;color:var(--text)}",
     "[data-p=top] .hg .hc:not(.nt),[data-p=top] .dt-tb td:not(.nt){cursor:pointer}[data-p=top] .hg .hc.pk,[data-p=top] .dt-tb td.pk{box-shadow:inset 0 0 0 2.5px #2f86f0!important}[data-p=top] .hg .hc:not(.nt):active{transform:scale(.95)}@media (hover:hover){[data-p=top] .hg .hc:not(.nt):not(.pk):hover{box-shadow:inset 0 0 0 1px rgba(var(--fg-rgb, 255, 255, 255),.45)}}",
     ".dt-du{margin-top:26px}.dt-du .dt-sec{display:flex;align-items:baseline;justify-content:space-between}.dt-du .dt-sec small{font-size:11.5px;font-weight:500;color:var(--muted)}.du-t{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.du-n{margin:0 0 2px;font-size:11.5px;line-height:1.5;color:var(--muted)}.du-n b{display:block;white-space:nowrap}.du-n b{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text)}",
@@ -83,7 +83,34 @@
   }
   var REP = {}, REPC = "", REPP = null, REPT = 0;
   function getJ(n) { return fetch("data/" + n + ".json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
-  function setRep(d) { REP = d.songs || {}; REPC = d.checked || ""; }
+  function setRep(d) { REP = d.songs || {}; REPC = d.checked || ""; if (LJ) liveRep(LJ); }
+  // 실시간 서버: 순위·듣는 사람·예측을 바로 받아요. 안 되면 봇이 저장한 기록만 보여요
+  var LIVE = "https://live.0901hz.workers.dev", LJ = null, LT = 0;
+  function getLive() {
+    LT = Date.now();
+    var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 8000);
+    return fetch(LIVE, c ? { signal: c.signal } : {}).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { clearTimeout(t); if (!j || !j.songs || !j.live) throw 0; return j; });
+  }
+  function liveRep(j) {
+    Object.keys(j.live).forEach(function (id) {
+      var v = j.live[id], o = REP[id] = REP[id] || {}, lv = o.live = o.live || {}, w = lv[v.at] || {};
+      lv[v.at] = { n: v.n, r: v.r, p: v.p || w.p };
+    });
+  }
+  function liveDb(db, j) {
+    if (!j.hour || j.count !== 100 || j.hour <= String(db.checked).slice(0, 13)) return;
+    if (!db.base) db.base = db.checked;
+    db.checked = j.hour + ":00";
+    Object.keys(db.songs).forEach(function (id) {
+      var s = db.songs[id]; if (s.rank == null || j.songs[id]) return;
+      (s.history = s.history || {})[j.hour] = null; s.rank = null;
+    });
+    Object.keys(j.songs).forEach(function (id) {
+      var v = j.songs[id], s = db.songs[id] = db.songs[id] || { title: v.title, artist: v.artist, img: v.img, history: {}, daily: {} };
+      (s.history = s.history || {})[j.hour] = v.r; s.rank = v.r;
+    });
+  }
+  function liveAt() { return LJ ? Object.keys(LJ.live).map(function (k) { return LJ.live[k].at; }).sort().pop() || "" : ""; }
   function loadRep() {
     if (!REPP || Date.now() - REPT > 3e5) {
       REPT = Date.now();
@@ -686,30 +713,51 @@
       (off.length ? '<h3 class="rec-h">기록 시작 후 차트인했던 곡</h3><div class="lv-list">' + off.map(row).join("") + "</div>" : "");
     var ck = String(db.checked || ""); window.stDates.melon = ck ? +ck.slice(5, 7) + "." + +ck.slice(8, 10) + " " + ck.slice(11, 13) + ":00 기준" : ""; done();
   }
-  getJ("melon").then(applyDb).catch(function () {
+  getJ("melon").then(function (d) { applyDb(d); tick(); }).catch(function () {
     box.innerHTML = '<p class="lv-empty">실시간 순위 기록은 자동 수집이 시작되면 이곳에 표시돼요.</p>';
   });
 
   // 새 숫자 받기: 팝업의 ↻ 와 자동 갱신이 같이 써요
   var RL = null, RLT = Date.now(), EXK = ["genie", "bugs", "flo"];
-  function sig() { return [(DB || {}).checked, REPC].concat(EXK.map(function (k) { return (EXT[k] || {}).checked; })).join("|"); }
+  function sig() { return [(DB || {}).checked, REPC, liveAt()].concat(EXK.map(function (k) { return (EXT[k] || {}).checked; })).join("|"); }
   function reload() {
     if (RL) return RL;
     RLT = Date.now();
     var old = sig();
-    RL = Promise.all([getJ("melon"), getJ("report").catch(function () {})].concat(EXK.map(function (k) { return getJ(k).catch(function () {}); }))).then(function (a) {
+    RL = Promise.all([getJ("melon"), getJ("report").catch(function () {})].concat(EXK.map(function (k) { return getJ(k).catch(function () {}); }), [getLive().catch(function () {})])).then(function (a) {
       RL = null;
+      if (a[5]) LJ = a[5];
       if (a[1]) { setRep(a[1]); REPP = Promise.resolve(); REPT = Date.now(); }
       EXK.forEach(function (k, i) { if (a[i + 2]) EXT[k] = a[i + 2]; });
+      if (LJ) { liveRep(LJ); liveDb(a[0], LJ); }
       var was = DB; DB = a[0];
       if (sig() === old) { DB = was; return false; }
-      applyDb(a[0]);
-      if (ov) redraw();
-      window.dispatchEvent(new CustomEvent("mxdata", { detail: { db: a[0], ext: EXT } }));
+      show();
       return true;
     }, function (e) { RL = null; throw e; });
     return RL;
   }
+  function show() {
+    applyDb(DB);
+    if (ov) redraw();
+    window.mxCur = DB;
+    window.dispatchEvent(new CustomEvent("mxdata", { detail: { db: DB, ext: EXT } }));
+  }
+  function tick() {
+    getLive().then(function (j) {
+      if (!DB) return;
+      var old = sig();
+      LJ = j; liveRep(j); liveDb(DB, j);
+      if (sig() !== old) show();
+    }).catch(function () {});
+  }
+  // 멜론이 바뀌는 10분마다, 새 숫자가 올 때까지만 실시간 서버에 물어봐요
+  setInterval(function () {
+    if (document.hidden || !DB) return;
+    var n = Date.now(), from = Math.floor(n / 6e5) * 6e5;
+    if (n - from < 3e3 || liveAt() >= new Date(from + 324e5).toISOString().replace("T", " ").slice(0, 16)) return;
+    if (n - LT > (n - from < 3e5 ? 12e3 : 6e4)) tick();
+  }, 4000);
   function redraw() {
     var o = ov, box = o.querySelector(".dt-box"), top = box.scrollTop, tab = o.querySelector(".dt-tabs .on").dataset.t, pk = o.pk(), st = {};
     [].forEach.call(o.querySelectorAll(".dt-pane"), function (p) {
