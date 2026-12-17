@@ -326,11 +326,11 @@
         if (!j) return;
         var q = on[j - 1]; if (p.i - q.i > 1) return;
         var f = fz(q.i) || fz(p.i);
-        out += '<line x1="' + X(q.i).toFixed(1) + '" y1="' + Y(q.r).toFixed(1) + '" x2="' + X(p.i).toFixed(1) + '" y2="' + Y(p.r).toFixed(1) + '" stroke="' + (f ? fzColor : color) + '" stroke-width="' + w + '"' + (dash && !f ? ' stroke-dasharray="' + dash + '"' : "") + ' stroke-linecap="round"/>';
+        out += '<line x1="' + X(q.i).toFixed(1) + '" y1="' + Y(q.r).toFixed(1) + '" x2="' + X(p.i).toFixed(1) + '" y2="' + Y(p.r).toFixed(1) + '" style="stroke:' + (f ? fzColor : color) + '" stroke-width="' + w + '"' + (dash && !f ? ' stroke-dasharray="' + dash + '"' : "") + ' stroke-linecap="round"/>';
       });
       return out;
     }
-    svg += lines(yest, "rgba(255,255,255,.22)", 1.5, "rgba(255,255,255,.12)");
+    svg += lines(yest, "#8f8f98", 2, "#8f8f98");
     svg += lines(today, "#6fb1ff", 2.5, "#55555d", "5 3");
     var on = [];
     today.forEach(function (p, i) { if (typeof p.r === "number") on.push({ i: i, r: p.r }); });
@@ -341,6 +341,7 @@
     var keep = {}, kept = [];
     for (var kj = on.length - 1; kj >= 0; kj--) {
       var kp = on[kj], kl = kj === on.length - 1, kv = kj ? on[kj - 1].r : null;
+      if (cmp && !kl) continue;   // 비교할 때는 선이 가려지지 않게 지금 순위만 숫자로
       if (!(kl || !mob || kp.i === 0 || kp.r !== kv || (fz(kp.i) && !fz(kp.i - 1)))) continue;
       var kx = X(kp.i), ky = Y(kp.r), kw = String(kp.r).length * 6 + 8;
       if (kept.some(function (o) { return Math.abs(o.x - kx) < (o.w + kw) / 2 + 1 && Math.abs(o.y - ky) < 16; })) continue;
