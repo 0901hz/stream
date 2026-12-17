@@ -94,6 +94,45 @@
   document.body.appendChild(bar);
 
   var items = [].slice.call(bar.querySelectorAll(".tb-i")), pill = bar.querySelector(".tb-pill");
+  // 유리판: 크롬 계열(안드로이드)은 가장자리 굴절까지, 나머지(아이폰)는 흐림과 빛 테두리만
+  var glass = document.createElement("i"); glass.className = "tb-glass"; glass.setAttribute("aria-hidden", "true"); bar.parentNode.insertBefore(glass, bar);
+  function bead(w, h, r, gap, top, low) {   // 둥근 유리 가장자리를 따라 끝이 가늘어지는 빛줄기 두 개
+    var L = w - 2 * r, H = h - 2 * r, A = Math.PI * r / 2, all = 2 * (L + H) + 4 * A;
+    function at(s, off) {   // 왼쪽 아래 모서리가 끝나는 곳에서 시계 방향으로 s 만큼
+      s = (s % all + all) % all; var q = r - off, e = [H, A, L, A, H, A, L, A], i = 0;
+      while (s > e[i]) s -= e[i++];
+      var t = i % 2 ? s / r : 0, c = Math.cos(t), n = Math.sin(t);
+      return i === 0 ? [off, h - r - s] : i === 1 ? [r - q * c, r - q * n] : i === 2 ? [r + s, off] : i === 3 ? [w - r + q * n, r - q * c] : i === 4 ? [w - off, r + s] : i === 5 ? [w - r + q * c, h - r + q * n] : i === 6 ? [w - r - s, h - off] : [r - q * n, h - r + q * c];
+    }
+    function streak(a, b, th, op) {
+      var o = [], n = [], N = 48;
+      for (var k = 0; k <= N; k++) { var s = a + (b - a) * k / N, t = th * Math.pow(Math.sin(Math.PI * k / N), .6) / 2; o.push(at(s, gap - t)); n.unshift(at(s, gap + t)); }
+      return '<path d="M' + o.concat(n).map(function (p) { return p[0].toFixed(2) + " " + p[1].toFixed(2); }).join("L") + 'Z" fill="#fff" opacity="' + op + '"/>';
+    }
+    return '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true">' + streak(H + A * .05, H + A + L * top[0], top[1], 1) + streak(H + 2 * A + L + H + A * .05, H + 3 * A + L + H + L * low[0], low[1], low[2]) + "</svg>";
+  }
+  function lens() {
+    glass.style.height = bar.offsetHeight + "px";
+    var gw = glass.offsetWidth, gh = glass.offsetHeight, ph = bar.clientHeight - 10;
+    if (gw && gh) { glass.innerHTML = bead(gw, gh, gh / 2, 3.2, [.62, 2], [.4, 1.4, .75]); pill.innerHTML = bead(68, ph, Math.min(26, ph / 2), 4, [.95, 3], [.7, 1.8, .9]); }
+    if (!/Chrome\//.test(navigator.userAgent) || /CriOS|FxiOS/.test(navigator.userAgent)) return;
+    var w = glass.offsetWidth, h = glass.offsetHeight; if (!w || !h || glass.dataset.s === w + "x" + h) return;
+    glass.dataset.s = w + "x" + h;
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var x = c.getContext("2d"), im = x.createImageData(w, h), R = Math.min(31, h / 2), B = 17;
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      var px = i + .5 - w / 2, py = j + .5 - h / 2, qx = Math.abs(px) - (w / 2 - R), qy = Math.abs(py) - (h / 2 - R), nx = 0, ny = 0, d;
+      if (qx > 0 && qy > 0) { var l = Math.sqrt(qx * qx + qy * qy); d = R - l; nx = qx / l; ny = qy / l; } else if (qx > qy) { d = R - qx; nx = 1; } else { d = R - qy; ny = 1; }
+      var t = d < 0 || d > B ? 0 : 1 - d / B, m = 1 - Math.sqrt(1 - t * t), k = (j * w + i) * 4;
+      im.data[k] = 128 - (px < 0 ? -nx : nx) * m * 127; im.data[k + 1] = 128 - (py < 0 ? -ny : ny) * m * 127; im.data[k + 2] = 128; im.data[k + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
+    var old = document.getElementById("tbLens"); if (old) old.remove();
+    document.body.insertAdjacentHTML("beforeend", '<svg id="tbLens" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgTab" x="0" y="0" width="' + w + '" height="' + h + '" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feImage href="' + c.toDataURL() + '" x="0" y="0" width="' + w + '" height="' + h + '" result="m"/><feDisplacementMap in="b" in2="m" scale="56" xChannelSelector="R" yChannelSelector="G"/></filter></svg>');
+    glass.style.backdropFilter = "url(#lgTab) saturate(170%)";
+  }
+  lens(); addEventListener("resize", lens);
+  new MutationObserver(lens).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });   // 낮·밤을 바꿀 때도
   pill.style.transition = "none";
   var run = 0, sliding = false;
   function slide(it, to, done) {
