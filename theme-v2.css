@@ -103,12 +103,17 @@ body .lv-chg.same { color: var(--dim); }
   .rh-dots { margin: -18px 0 24px; }
 
   /* 앨범·도장·티켓을 제목 왼쪽 선에 맞추고, 넘길 때는 화면 끝까지 흘러가게 */
-  :is(.albums-wrap, .awards-wrap, .concerts-wrap)::before { display: none; }
-  .albums-wrap .albums:not(.wide), .awards-wrap .awards, .concerts-wrap .concerts { margin-left: -16px; padding-left: 16px; }
-  .awards-wrap .awards { padding-left: 9px; }
-  .awards .stamp.home { flex-basis: 122px; }
+  :is(.albums-wrap, .awards-wrap, .concerts-wrap)::before, :is(.albums-wrap, .awards-wrap)::after { display: none; }
+  .albums-wrap .albums:not(.wide), .awards-wrap .awards, .concerts-wrap .concerts { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+  /* 앨범 두 장이 화면 가운데를 기준으로 좌우 대칭 */
+  .albums-wrap .albums:not(.wide) { --alb: min(42.3vw, 176px); }
+  .albums-wrap .albums:not(.wide) .track { --lane-gap: calc(100vw - 32px - 2 * var(--alb)); }
+  .albums-wrap .albums:not(.wide) .card { flex-basis: var(--alb); }
+  .awards-wrap .awards { padding-left: 14.5px; }
+  .awards .stamp.home { flex-basis: 112px; padding-left: 0; padding-right: 0; }
+  .awards .track { --lane-gap: 11px; }
   .stamp svg { max-width: 104px; }
-  .awards .stamp.home svg { max-width: 110px; }
+  .awards .stamp.home svg { width: 112px; max-width: none; }
   .stamp h3 { font-size: 13px; }
   .stamp p { font-size: 11px; }
   .tk { flex-basis: 100px; }

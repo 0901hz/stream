@@ -589,6 +589,11 @@ if (concertBox) {
       L.lane.style.cursor = "grab";
       if (moved) {
         L.target = Math.max(L.min, Math.min(0, L.target + vel * 0.25));
+        if (innerWidth <= 600) {   // 모바일: 놓으면 가장 가까운 칸이 왼쪽 선에 맞게 멈춰요
+          const c = L.track.children, t = L.target;
+          L.target = Math.max(L.min, Array.prototype.reduce.call(c, function (b, el) { const p = c[0].offsetLeft - el.offsetLeft; return Math.abs(p - t) < Math.abs(b - t) ? p : b; }, 0));
+          if (t - L.min < 30) L.target = L.min;
+        }
         lastUser = performance.now();
         L.dragged = true;
         setTimeout(function () { L.dragged = false; }, 0);
@@ -631,7 +636,7 @@ if (concertBox) {
   });
 
   lanes.forEach(function (L) {
-    const n = Math.min(8, L.track.children.length);
+    const n = Math.min(5, Math.ceil(L.track.children.length / (L.lane.classList.contains("albums") ? 2 : 3)));   // 한 화면(앨범 2 · 도장·티켓 3)에 점 하나, 많아도 5개
     if (n < 2) return;
     L.dots = document.createElement("div");
     L.dots.className = "lane-dots";
