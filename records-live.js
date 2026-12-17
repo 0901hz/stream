@@ -110,6 +110,49 @@
       (s.history = s.history || {})[j.hour] = v.r; s.rank = v.r;
     });
   }
+  // 나머지 차트(HOT100·지니·벅스·플로)도 정각 직후엔 실시간 서버에서. 멜론 순위가 새 시간으로 바뀐 뒤에만 합쳐요
+  var LM = {}, MT = 0;
+  function hr13(s) { return String(s || "").slice(0, 13); }
+  function liveExt(e, m, max) {
+    if (!e || !m || !m.hour || m.count < 50 || m.hour > max || m.hour <= hr13(e.checked)) return;
+    var ph = new Date(Date.parse(m.hour.replace(" ", "T") + ":00Z") - 36e5).toISOString().slice(0, 13).replace("T", " "), hs = e.hours = e.hours || [], old = e.songs || [];
+    e.history = e.history || {};
+    e.songs = m.songs.map(function (r) {
+      var h = e.history[r.title] = e.history[r.title] || {}, o = old.filter(function (x) { return x.title === r.title; })[0] || {}, n = { id: r.id, rank: r.rank, title: r.title, artist: r.artist, album: o.album || "", img: o.img || "" };
+      if (hs.indexOf(ph) >= 0) n.prev = h[ph] == null ? null : h[ph];
+      h[m.hour] = r.rank;
+      return n;
+    });
+    if (hs.indexOf(m.hour) < 0) hs.push(m.hour);
+    e.checked = m.hour + ":00";
+  }
+  function hotH13(db) {
+    var c = db.charts && db.charts.hot100, b = "";
+    Object.keys((c && c.history) || {}).forEach(function (id) { Object.keys(c.history[id]).forEach(function (k) { if (k.length === 13 && k > b) b = k; }); });
+    return b;
+  }
+  function liveHot(db, m, max) {
+    var c = db.charts && db.charts.hot100;
+    if (!c || !c.periods || !m || !m.hour || m.count < 50 || m.hour > max || m.hour <= hotH13(db)) return;
+    var k = Object.keys(c.periods).sort().pop(), old = c.periods[k] || {}, it = {}, h = c.history = c.history || {};
+    m.songs.forEach(function (r) { var o = old[r.id] || db.songs[r.id] || {}; it[r.id] = { rank: r.rank, title: o.title || r.title, artist: o.artist || r.artist, img: o.img || "" }; h[r.id] = h[r.id] || {}; });
+    Object.keys(h).forEach(function (id) { h[id][m.hour] = it[id] ? it[id].rank : null; });
+    c.periods[k || "latest"] = it; c.at = m.hour + ":00";
+  }
+  function lagging(db, ext) {   // 이번 시간 순위가 아직 안 온 차트
+    var now = new Date(Date.now() + 324e5).toISOString().slice(0, 13).replace("T", " "), h = +now.slice(11);
+    if (!db || hr13(db.checked) !== now) return [];
+    return ["hot", "genie", "bugs", "flo"].filter(function (k) { return k === "hot" ? hotH13(db) < now : !(k === "bugs" && h >= 2 && h <= 6) && ext[k] && hr13(ext[k].checked) < now; });
+  }
+  function getMore(ks) {
+    MT = Date.now();
+    return Promise.all(ks.map(function (k) { return fetch(LIVE + "/more?c=" + k).then(function (r) { return r.json(); }).then(function (j) { if (j[k] && j[k].hour) LM[k] = j[k]; }).catch(function () {}); }));
+  }
+  function mergeMore() {
+    var max = hr13(DB.checked);
+    EXK.forEach(function (k) { liveExt(EXT[k], LM[k], max); });
+    liveHot(DB, LM.hot, max);
+  }
   function liveAt() { return LJ ? Object.keys(LJ.live).map(function (k) { return LJ.live[k].at; }).sort().pop() || "" : ""; }
   function loadRep() {
     if (!REPP || Date.now() - REPT > 3e5) {
@@ -719,7 +762,7 @@
 
   // 새 숫자 받기: 팝업의 ↻ 와 자동 갱신이 같이 써요
   var RL = null, RLT = Date.now(), EXK = ["genie", "bugs", "flo"];
-  function sig() { return [(DB || {}).checked, REPC, liveAt()].concat(EXK.map(function (k) { return (EXT[k] || {}).checked; })).join("|"); }
+  function sig() { return [(DB || {}).checked, REPC, liveAt(), DB ? hotH13(DB) : ""].concat(EXK.map(function (k) { return (EXT[k] || {}).checked; })).join("|"); }
   function reload() {
     if (RL) return RL;
     RLT = Date.now();
@@ -730,7 +773,7 @@
       if (a[1]) { setRep(a[1]); REPP = Promise.resolve(); REPT = Date.now(); }
       EXK.forEach(function (k, i) { if (a[i + 2]) EXT[k] = a[i + 2]; });
       if (LJ) { liveRep(LJ); liveDb(a[0], LJ); }
-      var was = DB; DB = a[0];
+      var was = DB; DB = a[0]; mergeMore();
       if (sig() === old) { DB = was; return false; }
       show();
       return true;
@@ -754,6 +797,8 @@
   // 멜론이 바뀌는 10분마다, 새 숫자가 올 때까지만 실시간 서버에 물어봐요
   setInterval(function () {
     if (document.hidden || !DB) return;
+    var sec = (Date.now() / 1000) % 3600, need = sec < 600 && Date.now() - MT > 15e3 ? lagging(DB, EXT) : [];
+    if (need.length) getMore(need).then(function () { var old = sig(); mergeMore(); if (sig() !== old) show(); });
     var n = Date.now(), from = Math.floor(n / 6e5) * 6e5;
     if (n - from < 3e3 || liveAt() >= new Date(from + 324e5).toISOString().replace("T", " ").slice(0, 16)) return;
     if (n - LT > (n - from < 3e5 ? 12e3 : 6e4)) tick();

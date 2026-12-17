@@ -195,7 +195,8 @@
     var rh = +ref.slice(11, 13);
     // 멜론 순위만 실시간으로 먼저 온 1~2분: 나머지 차트는 직전 순위를 흐리게
     var base = hr(db.base), late = base && Date.parse(ref.replace(" ", "T") + ":00Z") - Date.parse(base.replace(" ", "T") + ":00Z") === 36e5;
-    if (late) cs.hot100.wait = true;
+    var hh = (db.charts && db.charts.hot100 && db.charts.hot100.history) || {};
+    if (late && !Object.keys(hh).some(function (id) { return ref in hh[id]; })) cs.hot100.wait = true;
     KEYS.forEach(function (k) {
       if (EXT[k] === undefined) return;
       var at = hr(cs[k].at);
