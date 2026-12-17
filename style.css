@@ -1178,7 +1178,7 @@ a.now-box:hover { border-color: var(--L-bd-4a4a52, #4a4a52); }
 
   .albums:not(.wide) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
 
-  .albums-wrap .albums:not(.wide) .card { flex-basis: 132px; }
+  .albums-wrap .albums:not(.wide) .card { flex-basis: 158px; }
   .albums:not(.wide) .card h3 { margin-top: 10px; font-size: 14px; }
   .albums:not(.wide) .card p { font-size: 12px; }
 }
