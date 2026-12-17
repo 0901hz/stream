@@ -114,7 +114,12 @@
       '<button type="button" class="dt-rf" aria-label="새로고침"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg></button></div>';
   }
   function nextRow(id) {
-    var nx = nextPred(id); if (!nx) return "";
+    var nx = nextPred(id);
+    if (!nx) {   // 예측이 아직 없는 시간: 방금 끝난 예측과 실제 순위
+      var k = NV, o = preds(id, k), hs = (SONGS[id] || {}).history || {}, a = hs[k];
+      if (!o || a === undefined || addH(k, 2) <= kstNow().slice(0, 13)) return "";
+      return '<div class="dt-live"><span>' + +k.slice(11, 13) + "시 예측</span><b>" + o.filter(Boolean).pop() + "<i>위</i></b><em>실제 " + (a === null ? "차트 밖" : a + "위") + "</em></div>";
+    }
     return '<div class="dt-live"><span>' + +nx.k.slice(11, 13) + "시 예측</span><b>" + nx.r + "<i>위</i></b><em>" + nx.o.map(function (p, i) { return p ? (i + 3) + "0분 " + p : ""; }).filter(Boolean).join(" · ") + "</em></div>";
   }
   function dailyUsers(id) {
@@ -740,7 +745,7 @@
     reload().then(function (c) { end(c ? "새 숫자로 바꿨어요" : "지금이 최신이에요"); }, function () { end("다시 눌러 주세요"); });
   }
   // 봇이 저장한 뒤 사이트에 올라올 즈음에만 확인 (화면을 보고 있을 때만)
-  var AT = [3, 5, 7, 15, 25, 33, 35, 43, 45, 53, 55];
+  var AT = [3, 5, 7, 13, 15, 23, 25, 33, 35, 43, 45, 53, 55];
   function quiet() { reload().catch(function () {}); }
   setInterval(function () { if (!document.hidden && AT.indexOf(new Date().getMinutes()) >= 0 && Date.now() - RLT > 7e4) quiet(); }, 2e4);
   document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - RLT > 18e4) quiet(); });
