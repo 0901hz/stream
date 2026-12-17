@@ -1217,7 +1217,7 @@ body { background: var(--bg); }
 .tk::before { width: 1.5px; background: var(--L-bg-aab1bc, #aab1bc); }
 .tk::after { width: 9px; height: 24px; margin-left: -4.5px; border-radius: 2px; background: linear-gradient(90deg, var(--L-bg-8f969f, #8f969f), var(--L-bg-e6e9ed, #e6e9ed) 50%, var(--L-bg-8f969f, #8f969f)); box-shadow: 0 1px 3px rgba(0, 0, 0, calc(0.4 * var(--sk, 1))); }
 
-nav { gap: 26px; }
+nav { gap: 20px; }
 nav a { font-size: 17px; font-weight: 700; }
 @media (max-width: 600px) { nav { gap: 20px; } nav a { font-size: 16px; } }
 
