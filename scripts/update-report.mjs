@@ -58,6 +58,12 @@ try {
 if (fs.existsSync(FILE) && !readJson(FILE)) { console.error("data/report.json 이 깨져 있어서 멈췄어요 (기록 보호)"); process.exit(1); }
 const db = readJson(FILE) ?? { since: kst, songs: {} };
 const song = (id, title) => { const s = (db.songs[id] ??= { title }); s.title = title || s.title; return s; };
+// 봇을 켜기 전날 값 (직접 확인한 숫자)
+const FIRST = {
+  "604165914": { u: 96615, tu: 362097, tl: 3782139, f: 64, m: 36, age: [3, 20, 32, 31, 13, 2] },
+  "36617841": { u: 49239, f: 53, m: 47, age: [2, 13, 31, 33, 16, 4] },
+};
+for (const [id, row] of Object.entries(FIRST)) if (ids.has(id)) (song(id, ids.get(id)).daily ??= {})["2026-12-16"] ??= row;
 let tried = 0, ok = 0;
 
 for (const [id, s] of Object.entries(melon)) {
