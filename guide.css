@@ -157,7 +157,7 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .oc-pill:hover { border-color: var(--L-bd-4a4a52, #4a4a52); }
 .oc-pill[aria-pressed="true"] { color: var(--L-fg-0b0b0d, #0b0b0d); background: var(--accent); border-color: var(--accent); }
 .oc-pill[aria-pressed="true"] i { background: var(--L-bg-0b0b0d, #0b0b0d); }
-.oc-pill[aria-pressed="true"] small { color: var(--L-fg-1f3555, #1f3555); }
+.oc-pill[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
 .oc-go { border-left: 3px solid var(--c, var(--accent)); }
 .oc-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .oc-num { display: grid; place-items: center; height: 38px; font-size: 15px; font-weight: 900; color: var(--text); border: 1px solid var(--line); border-radius: 10px; background: rgba(var(--fg-rgb, 255, 255, 255), calc(0.03 * var(--wk, 1))); transition: transform 0.15s; }
