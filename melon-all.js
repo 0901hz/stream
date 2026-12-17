@@ -227,6 +227,15 @@
     EXT[k] = null;
     fetch("data/" + k + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { EXT[k] = d || {}; if (db) render(); }).catch(function () {});
   });
+  window.addEventListener("mxdata", function (e) {   // 새 순위가 들어오면 카드도 바꿔요 (펼쳐 둔 표는 그대로)
+    var op = [].map.call(box.querySelectorAll(".ma-dod.open"), function (w) { return (w.closest("[data-id]") || w.parentNode).dataset.id; });
+    db = e.detail.db; HIX = {};
+    ["genie", "bugs", "flo"].forEach(function (k) { if (e.detail.ext[k]) EXT[k] = e.detail.ext[k]; });
+    render();
+    [].forEach.call(box.querySelectorAll(".ma-dod"), function (w) {
+      var b = w.querySelector(".dod-more"); if (b && op.indexOf((w.closest("[data-id]") || w.parentNode).dataset.id) >= 0) b.click();
+    });
+  });
   fetch("data/melon.json?t=" + Date.now())
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (d) { db = d; render(); })

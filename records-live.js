@@ -57,7 +57,7 @@
     ".lv-chg.up{color: var(--L-fg-ff6b6b, #ff6b6b)}.lv-chg.down{color: var(--L-fg-6fb1ff, #6fb1ff)}.lv-chg.same{color: var(--L-fg-808088, #808088)}.lv-chg.new{color: var(--L-fg-f2b840, #f2b840)}",
     ".dt-pane{position:relative}.dt-peak{position:absolute;right:0;top:0;z-index:1;margin:0;font-size:12px;line-height:20px;color:var(--muted)}.dt-peak b{font-weight:700;color:var(--text)}[data-p=day] .dt-sec2 .hg-share{margin-left:auto!important}@media (min-width:601px){.hg.dt-dg{grid-template-columns:repeat(14,minmax(0,1fr))}}.hc.dold{display:none}.dt-dg.all .hc.dold{display:block}.dt-sec2.has-ord{display:flex;align-items:center}",
     "@media (max-width:600px){.dt-st{flex-basis:40%}}",
-    ".dt-live{display:flex;align-items:baseline;gap:8px;margin:-12px 0 18px;padding:7px 10px;font-size:11px;color:var(--muted);background: var(--L-bg-1c1c20, #1c1c20);border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)));border-radius: 10px}.dt-live b{font-size:16px;font-weight:800;line-height:1.2;color:var(--text)}.dt-live b i{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:var(--muted)}.dt-live em{margin-left:auto;font-style:normal}.dt-live+.dt-live{margin-top:-12px}",
+    ".dt-live{display:flex;align-items:baseline;gap:8px;margin:-12px 0 18px;padding:7px 10px;font-size:11px;color:var(--muted);background: var(--L-bg-1c1c20, #1c1c20);border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)));border-radius: 10px}.dt-live b{font-size:16px;font-weight:800;line-height:1.2;color:var(--text)}.dt-live b i{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:var(--muted)}.dt-live em{margin-left:auto;font-style:normal}.dt-live+.dt-live{margin-top:-12px}.dt-rf{align-self:center;flex:none;display:grid;place-items:center;width:32px;height:32px;margin:-10px -9px -10px -9px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}.dt-rf:hover{color:var(--text)}.dt-rf.go svg{animation:dtRf .8s linear infinite}@keyframes dtRf{to{transform:rotate(360deg)}}.dt-ov.re,.dt-ov.re .dt-box{animation:none!important}",
     ".dt-pd{margin:8px 0 0;font-size:12px;line-height:18px;color:var(--muted)}.dt-pd b{font-weight:700;color:var(--text)}",
     "[data-p=top] .hg .hc:not(.nt),[data-p=top] .dt-tb td:not(.nt){cursor:pointer}[data-p=top] .hg .hc.pk,[data-p=top] .dt-tb td.pk{box-shadow:inset 0 0 0 2.5px #2f86f0!important}[data-p=top] .hg .hc:not(.nt):active{transform:scale(.95)}@media (hover:hover){[data-p=top] .hg .hc:not(.nt):not(.pk):hover{box-shadow:inset 0 0 0 1px rgba(var(--fg-rgb, 255, 255, 255),.45)}}",
     ".dt-du{margin-top:26px}.dt-du .dt-sec{display:flex;align-items:baseline;justify-content:space-between}.dt-du .dt-sec small{font-size:11.5px;font-weight:500;color:var(--muted)}.du-t{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.du-n{margin:0 0 2px;font-size:11.5px;line-height:1.5;color:var(--muted)}.du-n b{display:block;white-space:nowrap}.du-n b{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text)}",
@@ -81,11 +81,13 @@
     if (saved && saved.rank && (r == null || saved.rank < r)) r = saved.rank;
     return r == null ? "" : '<p class="dt-peak">피크 순위 <b>' + r + "위</b></p>";
   }
-  var REP = {}, REPP = null, REPT = 0;
+  var REP = {}, REPC = "", REPP = null, REPT = 0;
+  function getJ(n) { return fetch("data/" + n + ".json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function setRep(d) { REP = d.songs || {}; REPC = d.checked || ""; }
   function loadRep() {
     if (!REPP || Date.now() - REPT > 3e5) {
       REPT = Date.now();
-      REPP = fetch("data/report.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { REP = d.songs || {}; }).catch(function () {});
+      REPP = getJ("report").then(setRep).catch(function () {});
     }
     return REPP;
   }
@@ -108,7 +110,8 @@
   function liveRow(id) {
     var lv = (REP[id] || {}).live || {}, k = Object.keys(lv).sort().pop();
     if (!k || Date.parse(kstNow().replace(" ", "T")) - Date.parse(k.replace(" ", "T")) > 54e5) return "";
-    return '<div class="dt-live"><span>지금 듣는 사람</span><b>' + lv[k].n.toLocaleString() + "<i>명</i></b><em>" + k.slice(11) + " 기준</em></div>";
+    return '<div class="dt-live"><span>지금 듣는 사람</span><b>' + lv[k].n.toLocaleString() + "<i>명</i></b><em>" + k.slice(11) + " 기준</em>" +
+      '<button type="button" class="dt-rf" aria-label="새로고침"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg></button></div>';
   }
   function nextRow(id) {
     var nx = nextPred(id); if (!nx) return "";
@@ -287,7 +290,7 @@
         else if (px - 4 - lx > off) svg += '<line x1="' + (lx + off).toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + (px - 4).toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#6fb1ff" stroke-width="2" stroke-dasharray="2.5 2.5"/>';
       }
       svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3.6" fill="none" stroke="#6fb1ff" stroke-width="1.8"/>' +
-        '<text x="' + (side ? px + 8 : W - 2).toFixed(1) + '" y="' + (side ? py + 3.7 : py + 18).toFixed(1) + '"' + (side ? "" : ' text-anchor="end"') + ' font-size="10.5" fill="#8a8a92">예측 <tspan font-weight="800" fill="#6fb1ff">' + nx.r + "</tspan></text>";
+        '<text x="' + (side ? px + 8 : W - 2).toFixed(1) + '" y="' + (side ? py + 3.7 : py + 18).toFixed(1) + '"' + (side ? "" : ' text-anchor="end"') + ' font-size="10.5" fill="#8a8a92" style="paint-order:stroke;stroke:var(--L-bg-141416, #141416);stroke-width:4px">예측 <tspan font-weight="800" fill="#6fb1ff">' + nx.r + "</tspan></text>";
     }
     if (!on.length) return lg + svg + "</svg>";
     return '<div class="dt-wrap">' + lg + svg + '</svg><p class="dt-tip" hidden></p></div>';
@@ -539,6 +542,8 @@
       draw(w);
     }
     var PK = null, myOv = ov;
+    ov.sid = id; ov.day = NV.slice(0, 10); ov.sel = SEL; ov.draw = draw;
+    ov.pk = function () { return PK; }; ov.pick = function (k) { pickHour(k); };
     function paintPred() {
       var el = myOv.querySelector(".dt-pd"), t = PK ? predLine(PK, preds(id, PK), h[PK]) : "";
       el.innerHTML = t; el.hidden = !t;
@@ -569,6 +574,8 @@
       }
     }
     ov.addEventListener("click", function (e) {
+      var rf = e.target.closest && e.target.closest(".dt-rf");
+      if (rf) { rfClick(rf); return; }
       var tb = e.target.closest && e.target.closest(".dt-tabs button");
       if (tb) { showTab(tb.dataset.t); return; }
       var hm = e.target.closest && e.target.closest(".hg-more");
@@ -647,8 +654,8 @@
     var r = e.target.closest(".lv-row[data-id]"); if (r) { e.preventDefault(); open(r.dataset.id); }
   });
 
-  fetch("data/melon.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (db) {
-    NOW = String(db.checked || "").slice(0, 13); DB = db;
+  function applyDb(db) {
+    SONGS = {}; NOW = String(db.checked || "").slice(0, 13); DB = db;
     var ids = Object.keys(db.songs);
     ids.forEach(function (k) { SONGS[k] = db.songs[k]; SONGS[k].id = k; });
     Object.keys(db.charts || {}).forEach(function (ck) {
@@ -673,7 +680,68 @@
       (on.length ? '<div class="lv-list">' + on.map(row).join("") + "</div>" : '<p class="lv-empty">지금 TOP 100 안에 있는 곡이 없어요.</p>') +
       (off.length ? '<h3 class="rec-h">기록 시작 후 차트인했던 곡</h3><div class="lv-list">' + off.map(row).join("") + "</div>" : "");
     var ck = String(db.checked || ""); window.stDates.melon = ck ? +ck.slice(5, 7) + "." + +ck.slice(8, 10) + " " + ck.slice(11, 13) + ":00 기준" : ""; done();
-  }).catch(function () {
+  }
+  getJ("melon").then(applyDb).catch(function () {
     box.innerHTML = '<p class="lv-empty">실시간 순위 기록은 자동 수집이 시작되면 이곳에 표시돼요.</p>';
   });
+
+  // 새 숫자 받기: 팝업의 ↻ 와 자동 갱신이 같이 써요
+  var RL = null, RLT = Date.now(), EXK = ["genie", "bugs", "flo"];
+  function sig() { return [(DB || {}).checked, REPC].concat(EXK.map(function (k) { return (EXT[k] || {}).checked; })).join("|"); }
+  function reload() {
+    if (RL) return RL;
+    RLT = Date.now();
+    var old = sig();
+    RL = Promise.all([getJ("melon"), getJ("report").catch(function () {})].concat(EXK.map(function (k) { return getJ(k).catch(function () {}); }))).then(function (a) {
+      RL = null;
+      if (a[1]) { setRep(a[1]); REPP = Promise.resolve(); REPT = Date.now(); }
+      EXK.forEach(function (k, i) { if (a[i + 2]) EXT[k] = a[i + 2]; });
+      var was = DB; DB = a[0];
+      if (sig() === old) { DB = was; return false; }
+      applyDb(a[0]);
+      if (ov) redraw();
+      window.dispatchEvent(new CustomEvent("mxdata", { detail: { db: a[0], ext: EXT } }));
+      return true;
+    }, function (e) { RL = null; throw e; });
+    return RL;
+  }
+  function redraw() {
+    var o = ov, box = o.querySelector(".dt-box"), top = box.scrollTop, tab = o.querySelector(".dt-tabs .on").dataset.t, pk = o.pk(), st = {};
+    [].forEach.call(o.querySelectorAll(".dt-pane"), function (p) {
+      var on = p.querySelector(".hg-pill.on"), c = [];
+      if (p.querySelector(".dt-scroll.show-old")) c.push(".dt-more");
+      if (p.querySelector(".dt-dg.all")) c.push(".dt-dmore");
+      if (p.querySelector(".hg-pills.show-old")) c.push(".hg-more");
+      if (on && on.dataset.i !== "0") c.push('.hg-pill[data-day="' + on.dataset.day + '"]');
+      st[p.dataset.p] = c;
+    });
+    var day = o.day, sel = o.sel;
+    open(o.sid, tab);
+    if (!ov || ov === o) return;
+    ov.classList.add("re");
+    Object.keys(st).forEach(function (k) {
+      st[k].forEach(function (q) { var b = ov.querySelector('[data-p="' + k + '"] ' + q); if (b) b.click(); });
+      if (sel[k] && sel[k].join() !== day) { ov.sel[k] = sel[k]; ov.draw(k); }
+    });
+    if (pk) ov.pick(pk);
+    var n = ov; loadRep().then(function () { if (ov === n) n.querySelector(".dt-box").scrollTop = top; });
+  }
+  function rfClick(b) {
+    if (b.classList.contains("go")) return;
+    b.classList.add("go");
+    var t0 = Date.now();
+    function end(msg) {
+      setTimeout(function () {
+        var nb = ov && ov.querySelector(".dt-rf"); b.classList.remove("go"); if (!nb) return;
+        var em = nb.parentNode.querySelector("em"), tx = em.textContent; if (em.dataset.m) return;
+        em.dataset.m = 1; em.textContent = msg; setTimeout(function () { em.textContent = tx; delete em.dataset.m; }, 1400);
+      }, Math.max(0, 500 - (Date.now() - t0)));
+    }
+    reload().then(function (c) { end(c ? "새 숫자로 바꿨어요" : "지금이 최신이에요"); }, function () { end("다시 눌러 주세요"); });
+  }
+  // 봇이 저장한 뒤 사이트에 올라올 즈음에만 확인 (화면을 보고 있을 때만)
+  var AT = [3, 5, 7, 15, 25, 33, 35, 43, 45, 53, 55];
+  function quiet() { reload().catch(function () {}); }
+  setInterval(function () { if (!document.hidden && AT.indexOf(new Date().getMinutes()) >= 0 && Date.now() - RLT > 7e4) quiet(); }, 2e4);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - RLT > 18e4) quiet(); });
 })();
