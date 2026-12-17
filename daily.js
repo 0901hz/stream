@@ -28,6 +28,8 @@
     ".dl-src button i{width:9px;height:9px;border-radius:50%;background:var(--c)}",
     ".dl-src button[aria-pressed=true]{border-color: var(--c);color: var(--L-fg-ffffff, #fff);background: rgba(var(--fg-rgb, 255, 255, 255), calc(.06 * var(--wk, 1)))}",
     ".dl-tb{padding:0 16px 14px;overflow-x:auto}",
+    ".dl-mv{display:inline-flex;box-sizing:border-box;width:58px;height:26px;margin-left:auto;flex:none;border:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.12 * var(--wk, 1)));border-radius:99px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.06 * var(--wk, 1)))}.dl-mv[hidden]{display:none}.dl-mv+.dl-sh{box-sizing:border-box;height:26px;margin-left:6px}.dl-mv[hidden]+.dl-sh{margin-left:auto}",
+    ".dl-mv button{flex:1;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--L-fg-c8c8ce, #c8c8ce);cursor:pointer;-webkit-tap-highlight-color:transparent}.dl-mv button:hover{color:var(--L-fg-ffffff, #fff)}.dl-mv button:disabled{opacity:.3;cursor:default}",
     ".dl-tb table{border-collapse:separate;border-spacing:4px;font-size:13px}",
     ".dl-tb th{color: var(--L-fg-9aa0ad, #9aa0ad);font-weight: 600;font-size: 12px;padding: 0 2px;white-space: nowrap}",
     ".dl-tb th.nm{text-align:left;padding-right:10px}",
@@ -79,7 +81,7 @@
     DOM = list; DOMDS = ds;
     return h + '<div class="dl-grid">' + list.map(function (s, si) {
       var img = cov(s.title);
-      return '<div class="dl-card"><div class="dl-hd"><span class="dl-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : "") + '></span><span class="dl-tt"><b>' + esc(s.title) + '</b><small>' + md(s.last) + ' 기준</small></span><button type="button" class="dl-sh" data-sh="d' + si + '" aria-label="' + esc(s.title) + ' 국내 일간 이미지로 공유"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button></div>' +
+      return '<div class="dl-card"><div class="dl-hd"><span class="dl-cv"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : "") + '></span><span class="dl-tt"><b>' + esc(s.title) + '</b><small>' + md(s.last) + ' 기준</small></span><span class="dl-mv" hidden><button type="button" data-mv="-1" aria-label="이전 날짜 보기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-mv="1" aria-label="다음 날짜 보기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span><button type="button" class="dl-sh" data-sh="d' + si + '" aria-label="' + esc(s.title) + ' 국내 일간 이미지로 공유"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button></div>' +
         '<div class="dl-tb"><table><tr><th></th>' + ds.map(function (d) { return "<th>" + md(d) + "</th>"; }).join("") + "</tr>" +
         [["melon", "멜론"], ["genie", "지니"], ["bugs", "벅스"], ["apple", "애플"]].map(function (x) { return '<tr><th class="nm">' + x[1] + "</th>" + ds.map(function (d) { return cell(s.r[x[0]][d]); }).join("") + "</tr>"; }).join("") +
         "</table></div></div>";
@@ -218,8 +220,20 @@
   function draw() {
     box.innerHTML = domestic() + overseas();
     [].forEach.call(box.querySelectorAll(".dl-tb"), function (t) {
-      t.scrollLeft = t.scrollWidth;
-      function sh() { t.classList.toggle("sc", t.scrollLeft > 2); }
+      var mv = t.parentNode.querySelector(".dl-mv"), bs = mv ? mv.children : [], seen = false;
+      function sh() {
+        var max = t.scrollWidth - t.clientWidth;
+        t.classList.toggle("sc", t.scrollLeft > 2);
+        if (!mv || !t.clientWidth) return;
+        mv.hidden = max < 4; bs[0].disabled = t.scrollLeft < 3; bs[1].disabled = t.scrollLeft > max - 3;
+      }
+      function fit() { if (!t.clientWidth) return; if (!seen) { seen = true; t.scrollLeft = t.scrollWidth; } sh(); }
+      fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(t);   // 탭을 열 때 최신 날짜부터 보이게
+      if (mv) mv.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        var c = t.querySelector("td"), w = c ? c.offsetWidth + 4 : 42, hd = t.querySelector("tr>th").offsetWidth + 20;
+        t.scrollBy({ left: b.getAttribute("data-mv") * Math.max(1, Math.floor((t.clientWidth - hd) / w) - 1) * w, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      });
       sh(); t.addEventListener("scroll", sh, { passive: true });
     });
   }
