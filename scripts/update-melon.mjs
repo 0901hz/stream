@@ -22,6 +22,7 @@ const now = new Date();
 const kst = new Date(now.getTime() + 9 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 16);
 const hourKey = kst.slice(0, 13);
 
+const alive = setInterval(() => {}, 1000);   // 재시도를 기다리는 동안 꺼지지 않게
 const list = await getChart();
 if (!Array.isArray(list) || list.length < 50) {
   console.error("차트 응답이 이상해요 (곡 수:", Array.isArray(list) ? list.length : typeof list, ")");
@@ -205,3 +206,4 @@ db.checked = kst; db.checkedAt = now.toISOString();
 fs.mkdirSync("data", { recursive: true });
 fs.writeFileSync(FILE, JSON.stringify(db, null, 1));
 console.log(`저장: 정국 곡 ${Object.values(db.songs).filter((s) => s.rank).length}곡 차트인 / 기록 ${Object.keys(db.songs).length}곡`);
+clearInterval(alive);
