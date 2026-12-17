@@ -21,6 +21,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm install melona
       - run: node scripts/update-melon.mjs
+        continue-on-error: true   # 멜론이 실패해도 나머지 차트와 듣는 사람은 계속 받아요
       - run: node scripts/update-charts.mjs || true   # 지니·벅스 (실패해도 멜론 저장은 계속)
         env:
           BACKFILL: ${{ github.event.inputs.backfill }}
