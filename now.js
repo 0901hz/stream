@@ -344,7 +344,7 @@
   function getLive() {
     LT = Date.now();
     var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 8000);
-    return fetch(LIVE, c ? { signal: c.signal } : {}).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { clearTimeout(t); if (j && j.songs && j.hour && j.count === 100) LJ = j; }).catch(function () {});
+    return fetch(LIVE, c ? { signal: c.signal } : {}).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { clearTimeout(t); if (j && j.songs && j.hour && j.count === 100 && !(LJ && j.hour < LJ.hour)) LJ = j; }).catch(function () {});
   }
   function liveDb(db) {
     if (!db || !LJ || LJ.hour <= String(db.checked).slice(0, 13)) return;
@@ -395,10 +395,10 @@
   }
   function getMore(ks) {
     MT = Date.now();
-    return Promise.all(ks.map(function (k) { return fetch(LIVE + "/more?c=" + k).then(function (r) { return r.json(); }).then(function (j) { if (j[k] && j[k].hour) LM[k] = j[k]; }).catch(function () {}); }));
+    return Promise.all(ks.map(function (k) { return fetch(LIVE + "/more?c=" + k).then(function (r) { return r.json(); }).then(function (j) { if (j[k] && j[k].hour && !(LM[k] && LM[k].hour > j[k].hour)) LM[k] = j[k]; }).catch(function () {}); }));
   }
   function update(a) {
-    if (a) { if (!a[0]) return; CUR = a; }
+    if (a) { if (!a[0]) return; CUR = a.map(function (x, i) { var o = CUR && CUR[i]; return o && (!x || hr13(x.checked) < hr13(o.checked)) ? o : x; }); }   // 옛 순위로는 되돌아가지 않아요
     if (!CUR) return;
     liveDb(CUR[0]);
     var max = hr13(CUR[0].checked);
@@ -416,8 +416,8 @@
   setInterval(function () {   // 화면을 보고 있을 때만: 정각엔 실시간 서버, 조금 뒤엔 봇이 저장한 나머지 차트
     if (document.hidden || !CUR) return;
     var n = Date.now(), sec = (n / 1000) % 3600;
-    if (sec >= 3 && sec < 300 && (!LJ || LJ.hour < kstH()) && n - LT > 12e3) getLive().then(function () { update(); });
-    var need = sec < 600 && n - MT > 15e3 ? lagging(CUR[0], { genie: CUR[1], bugs: CUR[2], flo: CUR[3] }) : [];
+    if (sec >= 3 && hr13(CUR[0] && CUR[0].checked) < kstH() && n - LT > (sec < 300 ? 12e3 : 6e4)) getLive().then(function () { update(); });
+    var need = n - MT > (sec < 600 ? 15e3 : 6e4) ? lagging(CUR[0], { genie: CUR[1], bugs: CUR[2], flo: CUR[3] }) : [];
     if (need.length) getMore(need).then(function () { update(); });
     if (AT.indexOf(Math.floor(sec / 60)) >= 0 && n - ST > 7e4) load().then(update);
   }, 4000);
@@ -446,8 +446,7 @@
     var ref = [topH, gH, bH, fH].sort().pop() || now;
     var bad = { top: topH < ref, hot: !hotH || hotH < ref, genie: !gH || gH < ref, bugs: !bH || bH < ref, flo: !fH || fH < ref };
     var rh = +ref.slice(11, 13), rest = { bugs: bad.bugs && rh >= 2 && rh <= 6 };
-    // 멜론 순위만 실시간으로 먼저 온 1~2분: 나머지 차트는 직전 순위를 흐리게 (공유에는 안 들어가요)
-    var bs = hr(db.base), late = bs && Date.parse(ref.replace(" ", "T") + ":00Z") - Date.parse(bs.replace(" ", "T") + ":00Z") === 36e5;
+    // 이번 시간 순위가 온 차트만 보여 주고, 아직 안 온 차트는 ERROR
     if (topH >= ref) Object.keys(db.songs || {}).forEach(function (id) {
       var s = db.songs[id];
       if (s.rank) { var e0 = add(s.title, s.artist); if (s.img && !e0.img) e0.img = s.img; } if (s.rank) { var e1 = add(s.title, s.artist); (e1.h = e1.h || {}).top = s.history; } if (s.rank) add(s.title, s.artist).c.top = { rank: s.rank, chg: chg(s, now), pk: lateSong(s.title) ? "" : pk(s.rank, best(s.history, now, s.peak), lastBefore(s.history, now)) };
@@ -458,9 +457,7 @@
       var e2 = add(r.title, r.artist); (e2.h = e2.h || {}).hot = h;
       add(r.title, r.artist).c.hot = { rank: r.rank, chg: h ? sign(lastBefore(h, now), r.rank) : "", pk: h && !lateSong(r.title) ? pk(r.rank, best(h, now, (hc.peaks || {})[id]), lastBefore(h, now)) : "" };
     });
-    else if (late && hotH === bs) Object.keys(hp).forEach(function (id) { add(hp[id].title, hp[id].artist).w.hot = hp[id].rank; });
     [["genie", gn, gH], ["bugs", bg, bH], ["flo", fl, fH]].forEach(function (x) {
-      if (late && x[2] === bs) (x[1].songs || []).forEach(function (r) { add(r.title, r.artist).w[x[0]] = r.rank; });
       if (!x[2] || x[2] < ref) return;
       ((x[1] && x[1].songs) || []).forEach(function (r) { var e3 = add(r.title, r.artist); (e3.h = e3.h || {})[x[0]] = x[1].history && x[1].history[r.title]; add(r.title, r.artist).c[x[0]] = { rank: r.rank, chg: "prev" in r ? sign(r.prev, r.rank) : "", pk: x[1].history && !lateSong(r.title) ? pk(r.rank, best(x[1].history[r.title], x[2], (x[1].peaks || {})[r.title]), r.prev) : "" }; });
     });
@@ -478,9 +475,8 @@
     melonCell(lb + show.map(function (m) {
       return '<div class="nc-song"><b class="nc-t">' + esc(m.title) + '</b><span class="nc-a">' + esc(m.artist || "") + '</span><div class="nc-grid">' +
         NAME.map(function (n) {
-          var c = m.c[n[0]], w = !c && !rest[n[0]] && m.w[n[0]], lt = late && bad[n[0]] && !rest[n[0]];
-          if (w) c = { rank: w };
-          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"' + (lt ? ' style="opacity:.45"' : "") + '><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : rest[n[0]] ? '<b class="no err" style="font-size:12px;letter-spacing:-.04em;line-height:1.4;white-space:normal;word-break:keep-all">집계 없음</b>' : bad[n[0]] && !lt ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + "</div>";
+          var c = m.c[n[0]];
+          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : rest[n[0]] ? '<b class="no err" style="font-size:12px;letter-spacing:-.04em;line-height:1.4;white-space:normal;word-break:keep-all">집계 없음</b>' : bad[n[0]] ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + "</div>";
         }).join("") + "</div></div>";
     }).join("") + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
     ago();

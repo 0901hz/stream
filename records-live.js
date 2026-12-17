@@ -146,7 +146,7 @@
   }
   function getMore(ks) {
     MT = Date.now();
-    return Promise.all(ks.map(function (k) { return fetch(LIVE + "/more?c=" + k).then(function (r) { return r.json(); }).then(function (j) { if (j[k] && j[k].hour) LM[k] = j[k]; }).catch(function () {}); }));
+    return Promise.all(ks.map(function (k) { return fetch(LIVE + "/more?c=" + k).then(function (r) { return r.json(); }).then(function (j) { if (j[k] && j[k].hour && !(LM[k] && LM[k].hour > j[k].hour)) LM[k] = j[k]; }).catch(function () {}); }));
   }
   function mergeMore() {
     var max = hr13(DB.checked);
@@ -781,11 +781,11 @@
     var old = sig();
     RL = Promise.all([getJ("melon"), getJ("report").catch(function () {})].concat(EXK.map(function (k) { return getJ(k).catch(function () {}); }), [getLive().catch(function () {})])).then(function (a) {
       RL = null;
-      if (a[5]) LJ = a[5];
+      if (a[5] && !(LJ && a[5].hour < LJ.hour)) LJ = a[5];   // 한 번 받은 시간보다 옛 순위로는 되돌아가지 않아요
       if (a[1]) { setRep(a[1]); REPP = Promise.resolve(); REPT = Date.now(); }
-      EXK.forEach(function (k, i) { if (a[i + 2]) EXT[k] = a[i + 2]; });
+      EXK.forEach(function (k, i) { if (a[i + 2] && !(hr13(a[i + 2].checked) < hr13((EXT[k] || {}).checked))) EXT[k] = a[i + 2]; });
       if (LJ) { liveRep(LJ); liveDb(a[0], LJ); }
-      var was = DB; DB = a[0]; mergeMore();
+      var was = DB; DB = hr13(a[0].checked) < hr13((DB || {}).checked) ? DB : a[0]; mergeMore();
       if (sig() === old) { DB = was; return false; }
       show();
       return true;
@@ -802,14 +802,15 @@
     getLive().then(function (j) {
       if (!DB) return;
       var old = sig();
-      LJ = j; liveRep(j); liveDb(DB, j);
+      if (!(LJ && j.hour < LJ.hour)) LJ = j;
+      liveRep(j); liveDb(DB, j);
       if (sig() !== old) show();
     }).catch(function () {});
   }
   // 멜론이 바뀌는 10분마다, 새 숫자가 올 때까지만 실시간 서버에 물어봐요
   setInterval(function () {
     if (document.hidden || !DB) return;
-    var sec = (Date.now() / 1000) % 3600, need = sec < 600 && Date.now() - MT > 15e3 ? lagging(DB, EXT) : [];
+    var sec = (Date.now() / 1000) % 3600, need = Date.now() - MT > (sec < 600 ? 15e3 : 6e4) ? lagging(DB, EXT) : [];
     if (need.length) getMore(need).then(function () { var old = sig(); mergeMore(); if (sig() !== old) show(); });
     var n = Date.now(), from = Math.floor(n / 6e5) * 6e5;
     if (n - from < 3e3 || liveAt() >= new Date(from + 324e5).toISOString().replace("T", " ").slice(0, 16)) return;

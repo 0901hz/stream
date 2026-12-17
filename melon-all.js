@@ -44,8 +44,8 @@
 
   var TAB = { top: "top", hot100: "hot", genie: "genie", bugs: "bugs", flo: "flo", day: "day" };
   function cell(k, r, chg, err, rest, wait) {
-    return '<div class="ma-c' + (r ? " on" : "") + (wait ? " wait" : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + (k === "top" ? "멜론 TOP" : k === "hot100" ? "멜론 HOT" : TITLE[k]) + '</small>' +
-      (r ? '<b>' + r.rank + '<i>위</i>' + (chg || "") + '</b>' : rest ? '<b class="no err" style="letter-spacing:0">집계 없음</b>' : err ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + '</div>';
+    return '<div class="ma-c' + (r ? " on" : "") + (wait ? ' wait' : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + (k === "top" ? "멜론 TOP" : k === "hot100" ? "멜론 HOT" : TITLE[k]) + '</small>' +
+      (r ? '<b>' + r.rank + '<i>위</i>' + (wait ? '<span class="mc-chg same">' + wait + "</span>" : chg || "") + '</b>' : rest ? '<b class="no err" style="letter-spacing:0">집계 없음</b>' : err ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + '</div>';
   }
 
   function bySong(cs) {
@@ -176,7 +176,7 @@
       return h + '<div class="mc-list' + (like ? "" : " nolike") + '"><div class="mc-hd"><span class="h-rk">순위</span><span class="h-tx">곡정보</span><span class="h-al">앨범</span>' + (like ? '<span class="h-lk">좋아요</span>' : "") + '</div>' + ids.map(function (id) {
         var r = ch.ranks[id], s = (db.songs || {})[id] || {}, img = r.img || s.img || "";
         return '<div class="mc-row" data-id="' + esc(id) + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + ' tabindex="0" role="button" aria-label="' + esc(r.title) + ' 순위 기록 보기">' +
-          '<span class="mc-rk">' + r.rank + '</span><span class="mc-cg">' + chgOf(k, id, ch, r.rank) + pkOf(k, id, ch, r.rank) + '</span>' +
+          '<span class="mc-rk">' + r.rank + '</span><span class="mc-cg">' + (ch.wait ? '<span class="mc-chg same">' + ch.wait + '</span>' : chgOf(k, id, ch, r.rank) + pkOf(k, id, ch, r.rank)) + '</span>' +
           (img ? '<img class="mc-th" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="mc-th"></span>') +
           '<div class="mc-tx"><h3>' + esc(r.title) + '</h3><p>' + esc(ar(r.artist)) + '</p></div>' +
           '<span class="mc-al">' + esc(s.album || "") + '</span>' +
@@ -193,16 +193,14 @@
     var hr = function (x) { return String(x || "").slice(0, 13); }, ref = hr(db.checked);
     KEYS.forEach(function (k) { if (EXT[k] !== undefined && hr(cs[k].at) > ref) ref = hr(cs[k].at); });
     var rh = +ref.slice(11, 13);
-    // 멜론 순위만 실시간으로 먼저 온 1~2분: 나머지 차트는 직전 순위를 흐리게
-    var base = hr(db.base), late = base && Date.parse(ref.replace(" ", "T") + ":00Z") - Date.parse(base.replace(" ", "T") + ":00Z") === 36e5;
-    var hh = (db.charts && db.charts.hot100 && db.charts.hot100.history) || {};
-    if (late && !Object.keys(hh).some(function (id) { return ref in hh[id]; })) cs.hot100.wait = true;
+    // 이번 시간 순위가 온 차트만 보여 주고, 아직 안 온 차트는 ERROR
+    var hh = (db.charts && db.charts.hot100 && db.charts.hot100.history) || {}, hotAt = "";
+    Object.keys(hh).forEach(function (id) { Object.keys(hh[id]).forEach(function (t) { if (t.length === 13 && t > hotAt) hotAt = t; }); });
     KEYS.forEach(function (k) {
-      if (EXT[k] === undefined) return;
-      var at = hr(cs[k].at);
-      if (k === "bugs" && at && at < ref && rh >= 2 && rh <= 6) { cs[k].rest = true; cs[k].ranks = {}; return; }
-      if (late && at === base) { cs[k].wait = true; return; }
-      if (!at || at < ref) { cs[k].err = true; cs[k].ranks = {}; }
+      var at = k === "hot100" ? hotAt : EXT[k] !== undefined || k === "top" ? hr(cs[k].at) : ref;
+      if (at && at >= ref) return;
+      if (k === "bugs" && at && rh >= 2 && rh <= 6) { cs[k].rest = true; cs[k].ranks = {}; return; }
+      cs[k].err = true; cs[k].ranks = {};
     });
     box.innerHTML = (view === "song" ? bySong(cs) : byChart(cs));
     if (dateEl) dateEl.textContent = nice("top", cs.top);
