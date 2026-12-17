@@ -25,6 +25,10 @@ jobs:
         env:
           BACKFILL: ${{ github.event.inputs.backfill }}
           BUGS_PROXY: ${{ secrets.BUGS_PROXY }}
+      - run: node scripts/update-report.mjs || true
+        env:
+          REPORT_LIVE: ${{ secrets.REPORT_LIVE }}
+          REPORT_DAILY: ${{ secrets.REPORT_DAILY }}
       - run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
@@ -33,6 +37,7 @@ jobs:
           git add data/genie.json 2>/dev/null || true
           git add data/bugs.json 2>/dev/null || true
           git add data/flo.json 2>/dev/null || true
+          git add data/report.json 2>/dev/null || true
           git commit -m "update melon" || exit 0
           git pull --rebase -X theirs
           git push
