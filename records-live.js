@@ -61,7 +61,7 @@
     ".dt-pd{margin:8px 0 0;font-size:12px;line-height:18px;color:var(--muted)}.dt-pd b{font-weight:700;color:var(--text)}",
     "[data-p=top] .hg .hc:not(.nt),[data-p=top] .dt-tb td:not(.nt){cursor:pointer}[data-p=top] .hg .hc.pk,[data-p=top] .dt-tb td.pk{box-shadow:inset 0 0 0 2.5px #2f86f0!important}[data-p=top] .hg .hc:not(.nt):active{transform:scale(.95)}@media (hover:hover){[data-p=top] .hg .hc:not(.nt):not(.pk):hover{box-shadow:inset 0 0 0 1px rgba(var(--fg-rgb, 255, 255, 255),.45)}}",
     ".dt-du{margin-top:26px}.dt-du .dt-sec{display:flex;align-items:baseline;justify-content:space-between}.dt-du .dt-sec small{font-size:11.5px;font-weight:500;color:var(--muted)}.du-t{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.du-n{margin:0 0 2px;font-size:11.5px;line-height:1.5;color:var(--muted)}.du-n b{display:block;white-space:nowrap}.du-n b{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text)}",
-    ".du-b{display:grid;grid-auto-flow:column;grid-auto-columns:27px;gap:3px;height:70px;flex:none}.du-b div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:9.5px;white-space:nowrap;color:var(--muted)}.du-b i{width:100%;max-width:14px;margin:3px 0 4px;border-radius:4px 4px 2px 2px;background:rgba(var(--fg-rgb, 255, 255, 255),.18)}.du-b .l{font-weight:700;color:var(--text)}.du-b .l i{background: var(--L-bg-6fb1ff, #6fb1ff)}",
+    ".du-b{display:grid;grid-auto-flow:column;grid-auto-columns:27px;gap:3px;height:70px;flex:none}.du-b button{padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:9.5px;white-space:nowrap;color:var(--muted)}.du-b i{width:100%;max-width:14px;margin:3px 0 4px;border-radius:4px 4px 2px 2px;background:rgba(var(--fg-rgb, 255, 255, 255),.18)}.du-b .l{font-weight:700;color:var(--text)}.du-b .l i{background: var(--L-bg-6fb1ff, #6fb1ff)}",
     ".du-k{margin:14px 0 0;border-top:1px solid rgba(var(--fg-rgb, 255, 255, 255),.1)}.du-k p{display:flex;justify-content:space-between;margin:0;padding:9px 0;font-size:13px;color:var(--muted)}.du-k p+p{border-top:1px solid rgba(var(--fg-rgb, 255, 255, 255),.07)}.du-k b{font-weight:700;color:var(--text)}",
     ".dt-sub .lv-chg{display:inline;margin:0 0 0 6px;font-size:13px}",
     ".lv-row{grid-template-columns: 48px 52px minmax(0,1fr) auto}.lv-th{width: 48px;height: 48px;border-radius: 4px;object-fit: cover;background: var(--L-bg-2a2a2f, #2a2a2f);display: block}.lv-no{text-align: center;line-height: 1.1}.lv-no small{display: none}",
@@ -195,12 +195,16 @@
   function dailyUsers(id) {
     var d = (REP[id] || {}).daily || {}, ks = Object.keys(d).filter(function (k) { return d[k].u; }).sort(), n = ks.length;
     if (!n) return "";
-    var k = ks[n - 1], v = d[k], y = d[addH(k + " 00", -24).slice(0, 10)], df = y && y.u ? v.u - y.u : null, w = ks.slice(-7);
+    var k = ks[n - 1], v = d[k], w = ks.slice(-7);
     var mx = Math.max.apply(null, w.map(function (x) { return d[x].u; })), a = v.age || [], ai = a.indexOf(Math.max.apply(null, a));
     function sh(u) { return u >= 1e4 ? (u / 1e4).toFixed(1) + "만" : u.toLocaleString(); }
+    function df(x) {
+      var y = d[addH(x + " 00", -24).slice(0, 10)], g = y && y.u ? d[x].u - y.u : null;
+      return g == null ? "" : "전날보다 " + (g > 0 ? "+" : g < 0 ? "−" : "") + Math.abs(g).toLocaleString();
+    }
     return '<div class="dt-du"><p class="dt-sec">데일리 감상자<small>매일 오후 3시 갱신</small></p>' +
-      '<div class="du-t"><p class="du-n"><b>' + v.u.toLocaleString() + "명</b>" + (df == null ? "" : "전날보다 " + (df > 0 ? "+" : df < 0 ? "−" : "") + Math.abs(df).toLocaleString()) + "</p>" +
-      '<div class="du-b">' + w.map(function (x) { return "<div" + (x === k ? ' class="l"' : "") + ">" + sh(d[x].u) + '<i style="height:' + Math.max(3, Math.round(d[x].u / mx * 38)) + 'px"></i>' + +x.slice(5, 7) + "/" + +x.slice(8, 10) + "</div>"; }).join("") + "</div></div>" +
+      '<div class="du-t"><p class="du-n"><b>' + v.u.toLocaleString() + "명</b><span>" + (df(k) || "&nbsp;") + "</span></p>" +
+      '<div class="du-b">' + w.map(function (x) { return '<button type="button" aria-label="' + +x.slice(5, 7) + "월 " + +x.slice(8, 10) + "일 " + d[x].u.toLocaleString() + '명" data-u="' + d[x].u.toLocaleString() + '" data-df="' + df(x) + '"' + (x === k ? ' class="l"' : "") + ">" + sh(d[x].u) + '<i style="height:' + Math.max(3, Math.round(d[x].u / mx * 38)) + 'px"></i>' + +x.slice(5, 7) + "/" + +x.slice(8, 10) + "</button>"; }).join("") + "</div></div>" +
       '<div class="du-k">' + (v.tl ? "<p>누적 감상 수<b>" + v.tl.toLocaleString() + "회</b></p>" : "") + (v.tu ? "<p>누적 감상자<b>" + v.tu.toLocaleString() + "명</b></p>" : "") +
       (a.length === 6 && v.f != null ? "<p>많이 듣는 층<b>" + (ai + 1) + "0대 · " + (v.f >= v.m ? "여성 " + v.f : "남성 " + v.m) + "%</b></p>" : "") + "</div></div>";
   }
@@ -690,6 +694,13 @@
         var tb = ft.closest(".dt-vtb"), closed = tb.classList.toggle("fz-closed");
         ft.setAttribute("aria-expanded", closed ? "false" : "true");
         ft.querySelector(".fz-l").textContent = closed ? "펼치기" : "접기";
+        return;
+      }
+      var ub = e.target.closest(".du-b button");   // 데일리 감상자 막대: 그날의 전체 숫자
+      if (ub) {
+        var un = ub.closest(".du-t").querySelector(".du-n");
+        un.firstChild.textContent = ub.getAttribute("data-u") + "명"; un.lastChild.textContent = ub.getAttribute("data-df") || "\u00a0";
+        [].forEach.call(ub.parentNode.children, function (b) { b.classList.toggle("l", b === ub); });
         return;
       }
       if (e.target === ov || e.target.className === "dt-x") close();
