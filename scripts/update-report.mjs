@@ -65,6 +65,9 @@ const FIRST = {
 };
 for (const [id, row] of Object.entries(FIRST)) if (ids.has(id)) (song(id, ids.get(id)).daily ??= {})["2026-12-16"] ??= row;
 let tried = 0, ok = 0;
+let spare;
+const backup = () => spare ??= fetch("https://live.0901hz.workers.dev/", { signal: AbortSignal.timeout(20000) })
+  .then((r) => r.json()).then((j) => j.live ?? {}).catch(() => ({}));
 
 for (const [id, s] of Object.entries(melon)) {
   if (s.rank == null) continue;
@@ -80,7 +83,16 @@ for (const [id, s] of Object.entries(melon)) {
     (song(id, s.title).live ??= {})[slot] = row;
     ok++;
     console.log(`${s.title} ${slot} 듣는 사람 ${n} · 현재 ${row.r}위 · 예측 ${row.p ?? "-"}`);
-  } catch (e) { console.error(`차트 리포트 실패 ${s.title}:`, e.message); }
+  } catch (e) {
+    const v = (await backup())[id];   // 멜론에 바로 연결이 안 되면 실시간 서버가 받은 값으로 채워요
+    if (v?.at?.slice(0, 13) >= kstOf(nowMs - 10 * 60e3).slice(0, 13) && v.n != null) {
+      const row = { n: v.n, r: v.r ?? null };
+      if (v.p > 0) row.p = v.p;
+      (song(id, s.title).live ??= {})[v.at] ??= row;
+      ok++;
+      console.log(`${s.title} ${v.at} 실시간 서버에서 받음 · 예측 ${row.p ?? "-"}`);
+    } else console.error(`차트 리포트 실패 ${s.title}:`, e.message);
+  }
   await sleep(300);
 }
 
