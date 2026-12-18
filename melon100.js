@@ -28,6 +28,7 @@
     ".pk-gap{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 0;font-size:12px;color:var(--muted)}.pk-gap:empty{display:none}.pk-gl{white-space:nowrap}@media (max-width:600px){.pk-gap{display:block}.pk-gap span{display:block}}.pk-gap b{font-weight:800;color:var(--text)}.pk-gap b.up{color:#ff375f}.pk-gap b.dn{color:#4a9eff}",
     ".vs-row{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));max-width:560px;margin:2px auto 4px}.vs-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0 4px}.vs-c i{position:relative;width:56px;height:56px;border-radius:10px;background:var(--line) center/cover;box-shadow:0 0 0 2px var(--cc)}.vs-c i b{position:absolute;right:4px;bottom:0;font-size:22px;font-weight:300;font-style:normal;line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}.vs-c small.vs-n{margin-top:-3px;font-size:11px;font-weight:600;color:var(--muted)}.vs-c small{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:11px;font-weight:700}",
     ".vs-gap{position:absolute;left:0;top:28px;z-index:1;transform:translate(-50%,-50%);white-space:nowrap;padding:4px 9px;font-style:normal;font-size:12.5px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:99px}.vs-gap:empty{visibility:hidden}",
+    ".vs-wrap{position:relative}.vs-i{position:absolute;top:-8px;right:-10px;display:grid;place-items:center;width:20px;height:20px;padding:0;font:italic 700 12px Georgia,serif;color:var(--muted);background:none;border:1px solid var(--line);border-radius:50%;cursor:pointer}",
     ".vs-note{margin:0 0 4px;font-size:11px;color:var(--muted);text-align:center}",
     ".lg-img{flex:none;width:22px!important;height:22px!important;border-radius:50%!important;background:var(--line) center/cover}.lg-dot{flex:none;width:8px!important;height:8px!important;border-radius:50%!important}",
     "@media (max-width:600px){.vs-c i{width:40px;height:40px;border-radius:8px}.vs-c i b{right:3px;font-size:16px}.vs-gap{top:20px;font-size:10px;padding:2px 5px}}",
@@ -193,7 +194,7 @@
         return '<div class="vs-row" style="--k:' + o.length + '">' + o.map(function (x, i) {
           var gap = i && val(o[i - 1]) && val(x) ? '<em class="vs-gap">' + gapTxt(val(o[i - 1]), val(x)) + "</em>" : "";
           return '<span class="vs-c" style="--cc:' + (x.k ? CC[x.k - 1] : "#1fbf5c") + '"><i style="background-image:url(&quot;' + esc(x.s.img) + '&quot;)"><b>' + (x.r || "-") + "</b></i>" + gap + "<small>" + esc(x.s.t) + '</small><small class="vs-n">' + (val(x) ? val(x).toLocaleString() + "명" : "") + "</small></span>";
-        }).join("") + '</div><p class="vs-note">' + note + "</p>";
+        }).join("") + '</div><button type="button" class="vs-i" aria-label="설명 보기">i</button><p class="vs-note" hidden>' + note + "</p>";
       }
       if (!live) {
         ord = [id].concat(cmps).map(function (x, k) { return { id: x, k: k, s: pickJ.songs[x] || {}, r: pp[k][n - 1].r, u: pp[k][n - 1].u }; }).sort(function (a, b) { return (a.r || 999) - (b.r || 999); });
@@ -344,6 +345,7 @@
     }
     if (b.classList.contains("pk-more")) { var q = pick; (view === "day" ? dy(dd) : hr(date)).then(function (j) { open(q, j.songs[q] || {}); }); return; }
     if (b.classList.contains("pk-back")) { var rw = box.querySelector('.mh-r[data-id="' + pick + '"]'); if (rw) rw.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (b.classList.contains("vs-i")) { var nt = b.nextElementSibling; nt.hidden = !nt.hidden; return; }
     if (b.classList.contains("pk-cx")) { cmps.splice(+b.dataset.cx, 1); tipI = -1; drawPick(); return; }
     if (false) { pick = b.dataset.id; tipI = -1; drawPick(); if (pk.getBoundingClientRect().top < 0 || pk.getBoundingClientRect().bottom > innerHeight) pk.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (b.dataset.id) {   // 곡을 누르면 체크 (최대 4곡) → 아래 "그래프 보기/비교"
