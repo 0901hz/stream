@@ -537,7 +537,14 @@ if (concertBox) {
   function measure() {
     lanes.forEach(function (L) {
       const cs = getComputedStyle(L.lane);
-      L.min = Math.min(0, L.lane.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - L.track.offsetWidth);
+      const k = L.track.children, f = k[0], z = k[k.length - 1];
+      const span = f ? z.offsetLeft + z.offsetWidth - f.offsetLeft : 0;   // 첫 칸 왼쪽 끝 ~ 마지막 칸 오른쪽 끝을 직접 재요 (아이폰에서도 맞게)
+      L.min = Math.min(0, L.lane.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - span);
+      if (location.hash === "#lanedebug") {
+        let d = document.getElementById("laneDbg");
+        if (!d) { d = document.createElement("pre"); d.id = "laneDbg"; d.style.cssText = "position:fixed;left:4px;top:60px;z-index:99999;margin:0;padding:6px;font:11px/1.4 monospace;color:#fff;background:rgba(0,0,0,.8);border-radius:6px;pointer-events:none"; document.body.appendChild(d); }
+        d.textContent = lanes.map(function (o) { return o.lane.id + " w" + o.lane.clientWidth + " t" + o.track.offsetWidth + " s" + (o.track.children.length ? o.track.lastElementChild.offsetLeft + o.track.lastElementChild.offsetWidth - o.track.firstElementChild.offsetLeft : 0) + " min" + Math.round(o.min); }).join("\n");
+      }
       L.target = Math.max(L.min, Math.min(0, L.target));
     });
   }
