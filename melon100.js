@@ -18,7 +18,7 @@
     ".mh-ls li:first-child .mh-r,.mh-ls li.c2 .mh-r{border-radius:16px 16px 0 0}.mh-ls li:last-child .mh-r,.mh-ls li.c1 .mh-r{border-bottom:0;border-radius:0 0 16px 16px}.mh-ls li:only-child .mh-r{border-radius:16px}",
     ".mh-k{flex:none;width:34px;text-align:center}.mh-k b{display:block;font-size:16px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}.mh-k .lv-chg{margin:0;line-height:1.3}",
     ".mh-r i{flex:none;width:44px;height:44px;border-radius:8px;background:var(--line) center/cover}.mh-t{flex:1;min-width:0}.mh-t b,.mh-t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mh-t b{font-size:14px;font-weight:700}.mh-t span{margin-top:1px;font-size:12px;color:var(--muted)}",
-    ".mh-v{flex:none;text-align:right;font-variant-numeric:tabular-nums}.mh-v b{display:block;font-size:13px;font-weight:700;white-space:nowrap}.mh-v b em{font-style:normal;color:#ff375f}.mh-v small{font-size:11px;color:var(--muted)}",
+    ".mh-v{flex:none;text-align:right;font-variant-numeric:tabular-nums}.mh-v b{display:block;font-size:13px;font-weight:700;white-space:nowrap}.mh-v b em{font-style:normal;color:#ff375f}.mh-v small{font-size:11px;color:var(--muted)}.mh-v small.up{color:#ff375f}.mh-v small.dn{color:#4a9eff}",
     ".mh-pk{margin:0 0 14px;padding:14px 16px 10px;background:var(--surface);border:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.08 * var(--wk, 1)));border-radius:18px;scroll-margin-top:72px}",
     ".pk-hd{display:flex;align-items:center;gap:12px}.pk-hd i{flex:none;width:46px;height:46px;border-radius:9px;background:var(--line) center/cover}.pk-t{flex:1;min-width:0}.pk-t b,.pk-t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk-t b{font-size:15.5px;font-weight:800}.pk-t span{margin-top:1px;font-size:12px;color:var(--muted)}",
     ".pk-now{flex:none;text-align:right;font-variant-numeric:tabular-nums}.pk-now b{display:block;font-size:22px;font-weight:800;line-height:1.1}.pk-now b i{margin-left:1px;font-size:12px;font-style:normal;font-weight:600;color:var(--muted)}.pk-now small{font-size:11.5px;color:var(--muted)}.pk-now small em{font-style:normal;font-weight:700;color:#1fbf5c}",
@@ -62,6 +62,7 @@
   function today() { return kst().slice(0, 10); }
   function shift(d, n) { return new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
   function sg(n) { return (n < 0 ? "−" : "+") + Math.abs(n).toLocaleString(); }
+  function sm(n) { return '<small class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '">' + sg(n) + "</small>"; }   // 늘면 빨강, 줄면 파랑
   function man(n) { return n >= 1e4 ? (n / 1e4).toFixed(1).replace(/\.0$/, "") + "만" : n.toLocaleString(); }
   function dlb(d) { return (innerWidth < 600 ? d.slice(5).replace("-", ".") + " (" : +d.slice(5, 7) + "월 " + +d.slice(8) + "일 (") + "일월화수목금토"[new Date(d + "T00:00:00Z").getUTCDay()] + ")"; }
   function load(dir, d) {
@@ -272,7 +273,7 @@
       nv[0].disabled = date <= START && !i; nv[1].disabled = i === h.length - 1 && (date >= today() || (date === shift(today(), -1) && !hours(a[2]).length));
       stamp(date.slice(5).replace("-", ".") + " " + hour + ":00 기준");
       list(j, j.hours[hour], i ? j.hours[h[i - 1]] : ph.length ? a[1].hours[ph[ph.length - 1]] : null, function (x, p) {
-        return x[2] == null ? "" : "<b><em>♥</em> " + man(x[2]) + "</b>" + (p && p[2] != null ? "<small>" + sg(x[2] - p[2]) + "</small>" : "");
+        return x[2] == null ? "" : "<b><em>♥</em> " + man(x[2]) + "</b>" + (p && p[2] != null ? sm(x[2] - p[2]) : "");
       });
     });
   }
@@ -293,7 +294,7 @@
       return Promise.all([dy(dd), dy(shift(dd, -1))]).then(function (a) {
         if (me !== seq) return;
         if (!a[0]) { box.innerHTML = '<p class="lv-empty">이 날짜는 기록이 없어요.</p>'; return; }
-        list(a[0], a[0].rows, a[1] && a[1].rows, function (x, p) { return "<b>" + (x[2] ? x[2].toLocaleString() + "명" : "-") + "</b>" + (p && p[2] && x[2] ? "<small>" + sg(x[2] - p[2]) + "</small>" : ""); });
+        list(a[0], a[0].rows, a[1] && a[1].rows, function (x, p) { return "<b>" + (x[2] ? x[2].toLocaleString() + "명" : "-") + "</b>" + (p && p[2] && x[2] ? sm(x[2] - p[2]) : ""); });
       });
     });
   }
