@@ -424,7 +424,10 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && CUR && Date.now() - ST > 18e4) Promise.all([load(), getLive()]).then(function (x) { update(x[0]); });
   });
-  var READY = false;
+  var READY = false, WV = null;
+  function WAIT() { return !READY || new Date(Date.now()).getMinutes() < 20; }   // 정각~20분: 집계 중, 그 뒤에도 없으면 ERROR
+  function waitNote(ks) { var nm = { top: "멜론 TOP", hot: "멜론 HOT", hot100: "멜론 HOT", genie: "지니", bugs: "벅스", flo: "플로" }; return ks.length ? ks.map(function (k) { return nm[k]; }).join("·") + "는" + " 보통 정각 몇 분 뒤에 반영돼요" : ""; }
+  setInterval(function () { var w = WAIT(); if (WV !== null && w !== WV) { SIG = ""; update(); } WV = w; }, 1e4);
   function ready() { if (READY) return; READY = true; SIG = ""; update(); }
   getMore(["hot", "genie", "bugs", "flo"]).then(ready); setTimeout(ready, 8000);   // 처음 물어보는 동안은 ERROR 대신 ···
   load().then(function (a) {
@@ -479,8 +482,8 @@
       return '<div class="nc-song"><b class="nc-t">' + esc(m.title) + '</b><span class="nc-a">' + esc(m.artist || "") + '</span><div class="nc-grid">' +
         NAME.map(function (n) {
           var c = m.c[n[0]];
-          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : rest[n[0]] ? '<b class="no err" style="font-size:12px;letter-spacing:-.04em;line-height:1.4;white-space:normal;word-break:keep-all">집계 없음</b>' : bad[n[0]] ? (READY ? '<b class="no err">ERROR</b>' : '<b class="no" style="letter-spacing:.1em">···</b>') : '<b class="no">-</b>') + "</div>";
-        }).join("") + "</div></div>";
+          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : rest[n[0]] ? '<b class="no err" style="font-size:12px;letter-spacing:-.04em;line-height:1.4;white-space:normal;word-break:keep-all">집계 없음</b>' : bad[n[0]] ? (WAIT() ? '<b class="no" style="letter-spacing:.1em">···</b><span style="font-size:11px;font-weight:500;color:var(--L-fg-8a8a92,#8a8a92)">집계 중</span>' : '<b class="no err" style="font-size:13px;letter-spacing:0;line-height:1.55">ERROR</b>') : '<b class="no">-</b>') + "</div>";
+        }).join("") + "</div>" + (WAIT() ? (function (ks) { return ks.length ? '<p class="now-sub2" style="white-space:normal">' + waitNote(ks) + "</p>" : ""; })(NAME.map(function (n) { return n[0]; }).filter(function (k) { return !m.c[k] && bad[k] && !rest[k]; })) : "") + "</div>";
     }).join("") + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
     ago();
     var sb = document.querySelector(".nc-share"), top = show[0]; window.__top = top; window.__ref = ref;

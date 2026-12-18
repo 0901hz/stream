@@ -45,7 +45,7 @@
   var TAB = { top: "top", hot100: "hot", genie: "genie", bugs: "bugs", flo: "flo", day: "day" };
   function cell(k, r, chg, err, rest, wait) {
     return '<div class="ma-c' + (r ? " on" : "") + (wait ? ' wait' : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + (k === "top" ? "멜론 TOP" : k === "hot100" ? "멜론 HOT" : TITLE[k]) + '</small>' +
-      (r ? '<b>' + r.rank + '<i>위</i>' + (wait ? '<span class="mc-chg same">' + wait + "</span>" : chg || "") + '</b>' : rest ? '<b class="no err" style="letter-spacing:0">집계 없음</b>' : err ? (window.mxReady ? '<b class="no err">ERROR</b>' : '<b class="no" style="letter-spacing:.1em">···</b>') : '<b class="no">-</b>') + '</div>';
+      (r ? '<b>' + r.rank + '<i>위</i>' + (wait ? '<span class="mc-chg same">' + wait + "</span>" : chg || "") + '</b>' : rest ? '<b class="no err" style="letter-spacing:0">집계 없음</b>' : err ? (WAIT() ? '<b class="no" style="letter-spacing:.1em">···</b><span style="font-size:11px;font-weight:500;color:var(--L-fg-8a8a92,#8a8a92)">집계 중</span>' : '<b class="no err">ERROR</b>') : '<b class="no">-</b>') + '</div>';
   }
 
   function bySong(cs) {
@@ -67,7 +67,7 @@
     if (!list.length) return '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
     return list.map(function (s) {
       return '<div class="ma-card" data-id="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.title) + ' 순위 그래프 보기"><div class="ma-hd">' + coverOf(s) + '<div><h3>' + esc(s.title) + '</h3><p>' + esc(s.artist) + '</p></div></div><div class="ma-grid">' +
-        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r && !cs[k].wait ? chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank) : "", cs[k].err, cs[k].rest, cs[k].wait); }).join("") + '</div>' + dod(s, cs) + '</div>';
+        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r && !cs[k].wait ? chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank) : "", cs[k].err, cs[k].rest, cs[k].wait); }).join("") + '</div>' + (WAIT() ? (function (ks) { return ks.length ? '<p class="lv-hint" style="display:block;margin:8px 0 0;font-size:12px">' + waitNote(ks) + "</p>" : ""; })(KEYS.filter(function (k) { return cs[k].err; })) : "") + dod(s, cs) + '</div>';
     }).join("");
   }
 
@@ -170,7 +170,7 @@
       var ch = cs[k], ids = Object.keys(ch.ranks).sort(function (a, b) { return ch.ranks[a].rank - ch.ranks[b].rank; });
       var h = '<h3 class="rec-h">' + (EXT[k] !== undefined ? "" : "멜론 ") + TITLE[k] + ' <span class="lv-hint">' + esc(nice(k, ch)) + '</span></h3>';
       if (ch.rest) return h + '<p class="lv-empty">벅스는 새벽 2~6시에 순위를 집계하지 않아요. 7시부터 다시 보여요.</p>';
-      if (ch.err && !window.mxReady) return h + '<p class="lv-empty">불러오는 중...</p>';
+      if (ch.err && WAIT()) return h + '<p class="lv-empty">집계 중이에요. ' + waitNote([k]) + '.</p>';
       if (ch.err) return h + '<p class="lv-empty"><b class="ma-err">ERROR</b> 아직 이번 시간 차트를 못 가져왔어요.</p>';
       if (!ids.length) return h + '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
       var like = k === "top";
@@ -186,6 +186,9 @@
     }).join("");
   }
 
+  function WAIT() { return !window.mxReady || new Date(Date.now()).getMinutes() < 20; }   // 정각~20분: 집계 중, 그 뒤에도 없으면 ERROR
+  function waitNote(ks) { var nm = { top: "멜론 TOP", hot: "멜론 HOT", hot100: "멜론 HOT", genie: "지니", bugs: "벅스", flo: "플로" }; return ks.length ? ks.map(function (k) { return nm[k]; }).join("·") + "는" + " 보통 정각 몇 분 뒤에 반영돼요" : ""; }
+  var WV = null; setInterval(function () { var w = WAIT(); if (WV !== null && w !== WV && db) render(); WV = w; }, 1e4);
   function render() {
     if (seg) [].forEach.call(seg.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.dataset.v === view ? "true" : "false"); });
     if (!db) { box.innerHTML = '<p class="lv-empty">불러오는 중...</p>'; return; }
