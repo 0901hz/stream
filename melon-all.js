@@ -45,7 +45,7 @@
   var TAB = { top: "top", hot100: "hot", genie: "genie", bugs: "bugs", flo: "flo", day: "day" };
   function cell(k, r, chg, err, rest, wait) {
     return '<div class="ma-c' + (r ? " on" : "") + (wait ? ' wait' : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + (k === "top" ? "멜론 TOP" : k === "hot100" ? "멜론 HOT" : TITLE[k]) + '</small>' +
-      (r ? '<b>' + r.rank + '<i>위</i>' + (wait ? '<span class="mc-chg same">' + wait + "</span>" : chg || "") + '</b>' : rest ? '<b class="no err" style="letter-spacing:0">집계 없음</b>' : err ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + '</div>';
+      (r ? '<b>' + r.rank + '<i>위</i>' + (wait ? '<span class="mc-chg same">' + wait + "</span>" : chg || "") + '</b>' : rest ? '<b class="no err" style="letter-spacing:0">집계 없음</b>' : err ? (window.mxReady ? '<b class="no err">ERROR</b>' : '<b class="no" style="letter-spacing:.1em">···</b>') : '<b class="no">-</b>') + '</div>';
   }
 
   function bySong(cs) {
@@ -170,6 +170,7 @@
       var ch = cs[k], ids = Object.keys(ch.ranks).sort(function (a, b) { return ch.ranks[a].rank - ch.ranks[b].rank; });
       var h = '<h3 class="rec-h">' + (EXT[k] !== undefined ? "" : "멜론 ") + TITLE[k] + ' <span class="lv-hint">' + esc(nice(k, ch)) + '</span></h3>';
       if (ch.rest) return h + '<p class="lv-empty">벅스는 새벽 2~6시에 순위를 집계하지 않아요. 7시부터 다시 보여요.</p>';
+      if (ch.err && !window.mxReady) return h + '<p class="lv-empty">불러오는 중...</p>';
       if (ch.err) return h + '<p class="lv-empty"><b class="ma-err">ERROR</b> 아직 이번 시간 차트를 못 가져왔어요.</p>';
       if (!ids.length) return h + '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
       var like = k === "top";

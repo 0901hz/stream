@@ -554,6 +554,8 @@
     Object.keys(e.history).forEach(function (t) { if (bkey(t) === bkey(s.title)) { var hh = e.history[t]; Object.keys(hh).forEach(function (x) { out[x] = hh[x]; }); } });
     return out;
   }
+  function ready() { if (window.mxReady) return; window.mxReady = true; if (DB) { mergeMore(); show(); } else reload().catch(function () {}); }
+  getMore(["hot", "genie", "bugs", "flo"]).then(ready); setTimeout(ready, 8000);
   ["genie", "bugs", "flo"].forEach(function (k) { fetch("data/" + k + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) EXT[k] = d; }).catch(function () {}); });
   var ov = null;
   function close() {

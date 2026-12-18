@@ -424,6 +424,9 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && CUR && Date.now() - ST > 18e4) Promise.all([load(), getLive()]).then(function (x) { update(x[0]); });
   });
+  var READY = false;
+  function ready() { if (READY) return; READY = true; SIG = ""; update(); }
+  getMore(["hot", "genie", "bugs", "flo"]).then(ready); setTimeout(ready, 8000);   // 처음 물어보는 동안은 ERROR 대신 ···
   load().then(function (a) {
     if (!a[0]) throw 0;
     update(a);
@@ -476,7 +479,7 @@
       return '<div class="nc-song"><b class="nc-t">' + esc(m.title) + '</b><span class="nc-a">' + esc(m.artist || "") + '</span><div class="nc-grid">' +
         NAME.map(function (n) {
           var c = m.c[n[0]];
-          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : rest[n[0]] ? '<b class="no err" style="font-size:12px;letter-spacing:-.04em;line-height:1.4;white-space:normal;word-break:keep-all">집계 없음</b>' : bad[n[0]] ? '<b class="no err">ERROR</b>' : '<b class="no">-</b>') + "</div>";
+          return '<div class="nc' + (c ? " on" : "") + (c && c.pk ? " pk" : "") + '"><small>' + n[1] + "</small>" + (c ? "<b>" + c.rank + "<i>위</i></b><span>" + (c.chg || "") + (c.pk ? '<em class="nc-pk">' + c.pk + "</em>" : "") + "</span>" : rest[n[0]] ? '<b class="no err" style="font-size:12px;letter-spacing:-.04em;line-height:1.4;white-space:normal;word-break:keep-all">집계 없음</b>' : bad[n[0]] ? (READY ? '<b class="no err">ERROR</b>' : '<b class="no" style="letter-spacing:.1em">···</b>') : '<b class="no">-</b>') + "</div>";
         }).join("") + "</div></div>";
     }).join("") + (more ? '<p class="now-sub2">그 외 ' + more + "곡 진입 ›</p>" : ""));
     ago();
