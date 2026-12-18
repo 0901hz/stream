@@ -202,11 +202,12 @@
       var tip = tap && tipI >= 0 ? '<p class="pk-tip"><b>' + p[tipI].l + "</b>" + pp.map(function (r, k) { var v = V(r[tipI]); return '<span><i style="background:' + cols[k] + '"></i>' + (v ? F(v) + (user ? "" : "위") : "-") + "</span>"; }).join("") + "</p>" : "";
       var now = p[n - 1].r;
       var head = "", ord = null;
-      function vsRow(o, val, note) {   // 윗줄: 앨범(+사이 차이), 아랫줄: "지금 듣는 사람 | 숫자 숫자 …"
+      function vsRow(o, val, note) {   // 앨범 줄 · 곡 이름 아래 숫자 · ⓘ 설명
+        var any = o.some(function (x) { return val(x); });
         return '<div class="vs-row" style="--k:' + o.length + '">' + o.map(function (x, i) {
           var gap = i && val(o[i - 1]) && val(x) ? '<em class="vs-gap">' + gapTxt(val(o[i - 1]), val(x)) + "</em>" : "";
-          return '<span class="vs-c" style="--cc:' + (x.k ? CC[x.k - 1] : "#1fbf5c") + '"><i style="background-image:url(&quot;' + esc(x.s.img) + '&quot;)"><b>' + (x.r || "-") + "</b></i>" + gap + "<small>" + esc(x.s.t) + '</small><small class="vs-n">' + (val(x) ? val(x).toLocaleString() + "명" : "–") + "</small></span>";
-        }).join("") + '</div><p class="vs-cap"><i>i</i>' + note + "</p>";
+          return '<span class="vs-c" style="--cc:' + (x.k ? CC[x.k - 1] : "#1fbf5c") + '"><i style="background-image:url(&quot;' + esc(x.s.img) + '&quot;)"><b>' + (x.r || "-") + "</b></i>" + gap + "<small>" + esc(x.s.t) + "</small>" + (any ? '<small class="vs-n">' + (val(x) ? val(x).toLocaleString() + "명" : "–") + "</small>" : "") + "</span>";
+        }).join("") + "</div>" + (any ? '<p class="vs-cap"><i>i</i>' + note + "</p>" : "");
       }
       if (!live) {
         ord = [id].concat(cmps).map(function (x, k) { return { id: x, k: k, s: pickJ.songs[x] || {}, r: pp[k][n - 1].r, u: (pp[k].filter(function (x) { return x.u; }).pop() || {}).u }; }).sort(function (a, b) { return (a.r || 999) - (b.r || 999); });
@@ -221,11 +222,12 @@
         '<button type="button" class="pk-back">목록으로 ↓</button>';
       [].forEach.call(box.querySelectorAll(".mh-r"), function (b) { var k = cmps.indexOf(b.dataset.id); b.classList.toggle("pick", b.dataset.id === id); b.classList.toggle("cmp", k >= 0); b.style.setProperty("--cc", k >= 0 ? CC[k] : ""); var si = sel.indexOf(b.dataset.id); b.classList.toggle("sel", si >= 0); if (si >= 0) b.setAttribute("data-n", si + 1); else b.removeAttribute("data-n"); });
       bar();
-      if (view !== "day" && date === today()) fetch(LIVE + "/song?id=" + id).then(function (r) { return r.json(); }).then(function (r) {
+      var NOW = !day && date === today() && pickJ && pickJ.hours && Object.keys(pickJ.hours).sort().pop() === hour;   // 지난 시간을 볼 때는 "지금 듣는 사람" 안 보여요
+      if (NOW) fetch(LIVE + "/song?id=" + id).then(function (r) { return r.json(); }).then(function (r) {
         var v = r.live, el = pk.querySelector(".pk-live"); if (!v || !el || my !== seqP) return;
         el.innerHTML = "지금 <em>" + v.n.toLocaleString() + "</em>명";
       }).catch(function () {});
-      if (head && !day && date === today()) {
+      if (head && NOW) {
         var NN = {}, ps = [id].concat(cmps).map(function (x) { return fetch(LIVE + "/song?id=" + x).then(function (r) { return r.json(); }).then(function (r) { if (r.live) NN[x] = r.live.n; }).catch(function () {}); });
         Promise.all(ps).then(function () {   // 실시간: 순위순 그대로, 앨범 아래에 지금 듣는 사람만
           var w = pk.querySelector(".vs-wrap"); if (my !== seqP || !w) return;
@@ -348,7 +350,7 @@
     var ti = e.target.closest("[data-ti]"); if (ti) { tipI = +ti.getAttribute("data-ti"); drawPick(); return; }   // 점을 누르면 그날 숫자
     var b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.dataset.v || b.dataset.mv) shut();
-    if (b.dataset.v) { if (b.dataset.v !== view) { sel = []; marks(); bar(); cmps = []; picking = false; view = b.dataset.v; metric = "rank"; span = view === "day" ? 7 : 12; tipI = -1; draw(); } return; }
+    if (b.dataset.v) { if (b.dataset.v !== view) { sel = []; marks(); bar(); cmps = []; picking = false; view = b.dataset.v; window.m100View = view; if (window.stRender && location.hash === "#top100") window.stRender(); metric = "rank"; span = view === "day" ? 7 : 12; tipI = -1; draw(); } return; }
     if (b.classList.contains("mh-jk")) { only = !only; b.setAttribute("aria-pressed", only); draw(); return; }
     if (b.dataset.mv) {
       var n = +b.dataset.mv;
