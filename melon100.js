@@ -53,7 +53,7 @@
     '<button type="button" class="mh-jk" aria-pressed="false">정국<span> 곡만</span></button></div><div class="mh-pk" hidden></div><div class="mh-b"><p class="lv-empty">불러오는 중...</p></div>';
   var $ = function (q) { return root.querySelector(q); };
   var box = $(".mh-b"), nv = $(".mh-nv").querySelectorAll("[data-mv]"), lb = $(".mh-lb"), cal = null, cm = null;
-  var pk = root.querySelector(".mh-pk"), pick = null, pickJ = null, cmps = [], sel = [], tcmp = 24, dcmp = 7, MJ = null, metric = "rank", span = 12, tipI = -1;
+  var pk = root.querySelector(".mh-pk"), pick = null, pickJ = null, cmps = [], sel = [], picking = false, tcmp = 24, dcmp = 7, MJ = null, metric = "rank", span = 12, tipI = -1;
   var view = "live", only = false, C = {}, date = null, hour = null, dd = null, dLast = null, seq = 0, on = false;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
@@ -203,9 +203,10 @@
       }
       pk.innerHTML = (head ? head : '<div class="pk-hd"><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="pk-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="pk-now">' + (now ? "<b>" + now + "<i>위</i></b>" : "<b>-</b>") + '<small class="pk-live">' + (view === "day" ? "일간" : +hour + "시") + "</small></span></div>") +
         (head ? "" : '<p class="pk-gap"></p>') +
-        '<p class="pk-sec">' + (view === "day" ? '<select class="pk-sel" data-k="metric" aria-label="항목">' + [["rank", "일간 순위"], ["user", "일간 이용자수"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === metric ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" : "<span>TOP100 순위</span>") + (!live ? "" : '<select class="pk-sel" data-k="tcmp" aria-label="비교">' + (day ? [[7, "지난주와 비교"], [0, "비교 안 함"]] : [[24, "어제와 비교"], [168, "지난주와 비교"], [0, "비교 안 함"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === tc ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + '<select class="pk-sel" data-k="span" aria-label="기간">' + (view === "day" ? [7, 14] : [12, 24, 48]).map(function (o) { return '<option value="' + o + '"' + (o === span ? " selected" : "") + ">최근 " + o + (view === "day" ? "일" : "시간") + "</option>"; }).join("") + '</select>' + (s.j ? '<button type="button" class="pk-more" style="margin-left:auto">자세히</button>' : "") + "</p>" +
+        '<p class="pk-sec">' + (view === "day" ? '<select class="pk-sel" data-k="metric" aria-label="항목">' + [["rank", "일간 순위"], ["user", "일간 이용자수"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === metric ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" : "<span>TOP100 순위</span>") + (!live ? "" : '<select class="pk-sel" data-k="tcmp" aria-label="비교">' + (day ? [[7, "지난주와 비교"], [0, "비교 안 함"]] : [[24, "어제와 비교"], [168, "지난주와 비교"], [0, "비교 안 함"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === tc ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + '<select class="pk-sel" data-k="span" aria-label="기간">' + (view === "day" ? [7, 14] : [12, 24, 48]).map(function (o) { return '<option value="' + o + '"' + (o === span ? " selected" : "") + ">최근 " + o + (view === "day" ? "일" : "시간") + "</option>"; }).join("") + '</select>' + ('<span style="margin-left:auto;display:flex;gap:6px"><button type="button" class="pk-vs"' + (!picking && cmps.length >= 3 ? " disabled" : "") + ">" + (picking ? "취소" : "비교") + "</button>" + (s.j ? '<button type="button" class="pk-more">자세히</button>' : "") + "</span>") + "</p>" +
         '<div class="pk-g"><svg class="pk-svg" viewBox="0 0 ' + W + " " + (GH + 58) + '" role="img" aria-label="순위 추이">' + g + out + "</svg></div>" + (day && p[n - 1].r && p[n - 1].u == null ? '<p class="vs-note" style="margin-top:4px">' + p[n - 1].l + " 이용자 수는 오후 3시쯤 채워져요</p>" : "") + tip +
         (names.length > 1 ? '<div class="pk-cmp' + (live ? " tm" : "") + '">' + names.map(function (x, k) { return '<span class="pk-li">' + (live ? '<i style="background:' + cols[k] + '"></i>' : '<i class="lg-img" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></i>') + "<b>" + esc(x.t) + "</b>" + (live ? "" : '<i class="lg-dot" style="background:' + cols[k] + '"></i>') + (live ? "" : '<button type="button" class="pk-cx" data-cx="' + (k - 1) + '" aria-label="비교에서 빼기"' + (k ? "" : ' style="visibility:hidden" tabindex="-1"') + ">×</button>") + "</span>"; }).join("") + "</div>" : "") +
+        (picking ? '<p class="pk-wait">비교할 곡을 목록에서 눌러 주세요 (최대 3곡)</p>' : "") +
         '<button type="button" class="pk-back">목록으로 ↓</button>';
       [].forEach.call(box.querySelectorAll(".mh-r"), function (b) { var k = cmps.indexOf(b.dataset.id); b.classList.toggle("pick", b.dataset.id === id); b.classList.toggle("cmp", k >= 0); b.style.setProperty("--cc", k >= 0 ? CC[k] : ""); var si = sel.indexOf(b.dataset.id); b.classList.toggle("sel", si >= 0); if (si >= 0) b.setAttribute("data-n", si + 1); else b.removeAttribute("data-n"); });
       bar();
@@ -336,7 +337,7 @@
     var ti = e.target.closest("[data-ti]"); if (ti) { tipI = +ti.getAttribute("data-ti"); drawPick(); return; }   // 점을 누르면 그날 숫자
     var b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.dataset.v || b.dataset.mv) shut();
-    if (b.dataset.v) { if (b.dataset.v !== view) { sel = []; marks(); bar(); cmps = []; view = b.dataset.v; metric = "rank"; span = view === "day" ? 7 : 12; tipI = -1; draw(); } return; }
+    if (b.dataset.v) { if (b.dataset.v !== view) { sel = []; marks(); bar(); cmps = []; picking = false; view = b.dataset.v; metric = "rank"; span = view === "day" ? 7 : 12; tipI = -1; draw(); } return; }
     if (b.classList.contains("mh-jk")) { only = !only; b.setAttribute("aria-pressed", only); draw(); return; }
     if (b.dataset.mv) {
       var n = +b.dataset.mv;
@@ -347,12 +348,19 @@
     if (b.classList.contains("pk-more")) { var q = pick; (view === "day" ? dy(dd) : hr(date)).then(function (j) { open(q, j.songs[q] || {}); }); return; }
     if (b.classList.contains("pk-back")) { var rw = box.querySelector('.mh-r[data-id="' + pick + '"]'); if (rw) rw.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (b.classList.contains("vs-i")) { var nt = b.nextElementSibling; nt.hidden = !nt.hidden; return; }
+    if (b.classList.contains("pk-vs")) { picking = !picking; drawPick(); return; }
     if (b.classList.contains("pk-cx")) { cmps.splice(+b.dataset.cx, 1); tipI = -1; drawPick(); return; }
     if (false) { pick = b.dataset.id; tipI = -1; drawPick(); if (pk.getBoundingClientRect().top < 0 || pk.getBoundingClientRect().bottom > innerHeight) pk.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    if (b.dataset.id) {   // 곡을 누르면 체크 (최대 4곡) → 아래 "그래프 보기/비교"
-      var k = sel.indexOf(b.dataset.id);
-      if (k >= 0) sel.splice(k, 1); else if (sel.length < 4) sel.push(b.dataset.id);
-      marks(); bar();
+    if (b.dataset.id) {   // 평소: 그 곡 그래프 · "비교" 누른 뒤: 비교에 추가 (최대 3곡)
+      var nid = b.dataset.id;
+      if (picking) {
+        if (nid !== pick && cmps.indexOf(nid) < 0 && cmps.length < 3) cmps.push(nid);
+        picking = false;
+        var J = function (x) { return ((pickJ && pickJ.songs[x]) || {}).j; }, all = [pick].concat(cmps), jk = all.filter(J);
+        if (jk.length && !J(pick)) { all = jk.concat(all.filter(function (x) { return !J(x); })); pick = all[0]; cmps = all.slice(1); }   // 정국 곡을 가운데로
+      } else { pick = nid; cmps = []; }
+      tipI = -1; drawPick();
+      var rc = pk.getBoundingClientRect(); if (rc.top < 0 || rc.bottom > innerHeight) pk.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
   });
