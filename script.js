@@ -542,6 +542,7 @@ if (concertBox) {
     });
   }
   measure();
+  if ("ResizeObserver" in window) { const ro = new ResizeObserver(measure); lanes.forEach(function (L) { ro.observe(L.track); ro.observe(L.lane); }); }   // 사진·글꼴이 늦게 들어와 폭이 바뀌어도 끝이 맞게 다시 재요
   window.addEventListener("resize", measure);
   window.addEventListener("load", measure);
 
@@ -565,6 +566,7 @@ if (concertBox) {
     L.lane.addEventListener("dragstart", function (e) { e.preventDefault(); });
 
     L.lane.addEventListener("pointerdown", function (e) {
+      measure();
       down = { x: e.clientX, t: L.target };
       moved = false; lastX = e.clientX; lastT = performance.now(); vel = 0;
     });
