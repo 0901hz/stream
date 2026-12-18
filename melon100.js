@@ -140,10 +140,11 @@
       var lo = Math.min.apply(null, vs.concat([1e9])), hi = Math.max.apply(null, vs.concat([0])), sp = user ? Math.max(1, hi - lo) : Math.max(4, hi - lo);
       function Y(v) { return user ? 20 + (1 - (v - lo) / sp) * (GH - 4) : 18 + (v - lo) / sp * GH; }
       function F(v) { return user ? man(v) : v; }
+      function lastV(r) { for (var q2 = r.length - 1; q2 >= 0; q2--) if (V(r[q2])) return q2; return -1; }   // 마지막 날 값이 아직 없으면 그 전날
       function lab(i, r) {   // 숫자를 적을지: 많으면 마지막 날·누른 날만
         if (i === tipI) return !tap;   // 누른 날 숫자는 그래프 아래 줄에
-        if (crowd) return i === n - 1;
-        if (few) { var bi = -1; r.forEach(function (y, k) { var v = V(y); if (v && (bi < 0 || (user ? v > V(r[bi]) : v < V(r[bi])))) bi = k; }); return i === 0 || i === n - 1 || i === bi; }
+        if (crowd) return i === lastV(r);
+        if (few) { var bi = -1; r.forEach(function (y, k) { var v = V(y); if (v && (bi < 0 || (user ? v > V(r[bi]) : v < V(r[bi])))) bi = k; }); return i === 0 || i === lastV(r) || i === bi; }
         return true;
       }
       var g = "", bare = tap;   // 숫자가 줄어들면 오른쪽에 축
@@ -163,7 +164,7 @@
         q.forEach(function (x, i) {
           if (!V(x)) return;
           ln += (pv === i - 1 ? "L" : "M") + X(i).toFixed(1) + " " + Y(V(x)).toFixed(1); pv = i;
-          if (crowd && i === n - 1) { ends.push({ y: Y(V(x)), c: c, v: F(V(x)) }); t += '<circle cx="' + X(i) + '" cy="' + Y(V(x)) + '" r="3" fill="' + c + '"/>'; return; }
+          if (crowd && i === lastV(q)) { ends.push({ y: Y(V(x)), c: c, v: F(V(x)) }); t += '<circle cx="' + X(i) + '" cy="' + Y(V(x)) + '" r="3" fill="' + c + '"/>'; return; }
           if (live && V(x) === V(p[i])) return;   // 같은 순위면 초록 상자만
           t += '<circle cx="' + X(i) + '" cy="' + Y(V(x)) + '" r="3" fill="' + c + '"/>' + (lab(i, q) ? '<text x="' + X(i) + '" y="' + (Y(V(x)) + off) + '" text-anchor="middle" font-size="' + (m ? 9.5 : 11) + '" font-weight="700" fill="' + c + '">' + F(V(x)) + "</text>" : "");
         });
@@ -197,13 +198,13 @@
         }).join("") + '</div><button type="button" class="vs-i" aria-label="설명 보기">i</button><p class="vs-note" hidden>' + note + "</p>";
       }
       if (!live) {
-        ord = [id].concat(cmps).map(function (x, k) { return { id: x, k: k, s: pickJ.songs[x] || {}, r: pp[k][n - 1].r, u: pp[k][n - 1].u }; }).sort(function (a, b) { return (a.r || 999) - (b.r || 999); });
+        ord = [id].concat(cmps).map(function (x, k) { return { id: x, k: k, s: pickJ.songs[x] || {}, r: pp[k][n - 1].r, u: (pp[k].filter(function (x) { return x.u; }).pop() || {}).u }; }).sort(function (a, b) { return (a.r || 999) - (b.r || 999); });
         head = '<div class="vs-wrap">' + vsRow(ord, function (x) { return day ? x.u : 0; }, day ? "앨범 아래 = 일간 이용자 수 · 사이 = 두 곡 차이" : "앨범 아래 = 지금 듣는 사람") + "</div>";
       }
       pk.innerHTML = (head ? head : '<div class="pk-hd"><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="pk-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="pk-now">' + (now ? "<b>" + now + "<i>위</i></b>" : "<b>-</b>") + '<small class="pk-live">' + (view === "day" ? "일간" : +hour + "시") + "</small></span></div>") +
         (head ? "" : '<p class="pk-gap"></p>') +
         '<p class="pk-sec">' + (view === "day" ? '<select class="pk-sel" data-k="metric" aria-label="항목">' + [["rank", "일간 순위"], ["user", "일간 이용자수"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === metric ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" : "<span>TOP100 순위</span>") + (!live ? "" : '<select class="pk-sel" data-k="tcmp" aria-label="비교">' + (day ? [[7, "지난주와 비교"], [0, "비교 안 함"]] : [[24, "어제와 비교"], [168, "지난주와 비교"], [0, "비교 안 함"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === tc ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + '<select class="pk-sel" data-k="span" aria-label="기간">' + (view === "day" ? [7, 14] : [12, 24, 48]).map(function (o) { return '<option value="' + o + '"' + (o === span ? " selected" : "") + ">최근 " + o + (view === "day" ? "일" : "시간") + "</option>"; }).join("") + '</select>' + (s.j ? '<button type="button" class="pk-more" style="margin-left:auto">자세히</button>' : "") + "</p>" +
-        '<div class="pk-g"><svg class="pk-svg" viewBox="0 0 ' + W + " " + (GH + 58) + '" role="img" aria-label="순위 추이">' + g + out + "</svg></div>" + tip +
+        '<div class="pk-g"><svg class="pk-svg" viewBox="0 0 ' + W + " " + (GH + 58) + '" role="img" aria-label="순위 추이">' + g + out + "</svg></div>" + (day && p[n - 1].r && p[n - 1].u == null ? '<p class="vs-note" style="margin-top:4px">' + p[n - 1].l + " 이용자 수는 오후 3시쯤 채워져요</p>" : "") + tip +
         (names.length > 1 ? '<div class="pk-cmp' + (live ? " tm" : "") + '">' + names.map(function (x, k) { return '<span class="pk-li">' + (live ? '<i style="background:' + cols[k] + '"></i>' : '<i class="lg-img" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></i>') + "<b>" + esc(x.t) + "</b>" + (live ? "" : '<i class="lg-dot" style="background:' + cols[k] + '"></i>') + (live ? "" : '<button type="button" class="pk-cx" data-cx="' + (k - 1) + '" aria-label="비교에서 빼기"' + (k ? "" : ' style="visibility:hidden" tabindex="-1"') + ">×</button>") + "</span>"; }).join("") + "</div>" : "") +
         '<button type="button" class="pk-back">목록으로 ↓</button>';
       [].forEach.call(box.querySelectorAll(".mh-r"), function (b) { var k = cmps.indexOf(b.dataset.id); b.classList.toggle("pick", b.dataset.id === id); b.classList.toggle("cmp", k >= 0); b.style.setProperty("--cc", k >= 0 ? CC[k] : ""); var si = sel.indexOf(b.dataset.id); b.classList.toggle("sel", si >= 0); if (si >= 0) b.setAttribute("data-n", si + 1); else b.removeAttribute("data-n"); });
