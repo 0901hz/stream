@@ -146,12 +146,13 @@
       var m = innerWidth < 600, W = Math.max(300, pk.clientWidth - 34), n = p.length, user = metric !== "rank";
       var few = n > (m ? 12 : 16), crowd = L >= 3, tap = few || crowd, step = Math.ceil(n / (m ? 6 : 12));
       var PAD = user ? (m ? 20 : 30) : 22, GH = innerWidth > 860 ? 80 : 62;
-      var PR = crowd && user ? PAD + 40 : crowd || (n > (m ? 12 : 16) && metric === "rank") ? PAD + 22 : PAD; function X(i) { return PAD + i * (W - PAD - PR) / (n - 1); }
+      var PR = crowd && user ? PAD + (m ? 64 : 84) : crowd || (n > (m ? 12 : 16) && metric === "rank") ? PAD + 22 : PAD; function X(i) { return PAD + i * (W - PAD - PR) / (n - 1); }
       function V(x) { return user ? x.u : x.r; }
       var vs = []; pp.forEach(function (r) { r.forEach(function (x) { if (V(x)) vs.push(V(x)); }); });
       var lo = Math.min.apply(null, vs.concat([1e9])), hi = Math.max.apply(null, vs.concat([0])), sp = user ? Math.max(1, hi - lo) : Math.max(4, hi - lo);
       function Y(v) { return user ? 20 + (1 - (v - lo) / sp) * (GH - 4) : 18 + (v - lo) / sp * GH; }
       function F(v) { return user ? man(v) : v; }
+      function pct(r, i) { if (!user) return ""; for (var k = i - 1; k >= 0; k--) if (V(r[k])) { var d = (V(r[i]) - V(r[k])) / V(r[k]) * 100; return " " + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d).toFixed(1) + "%"; } return ""; }   // 확대돼 보여도 실제 크기를 알 수 있게
       function lastV(r) { for (var q2 = r.length - 1; q2 >= 0; q2--) if (V(r[q2])) return q2; return -1; }   // 마지막 날 값이 아직 없으면 그 전날
       function lab(i, r) {   // 숫자를 적을지: 많으면 마지막 날·누른 날만
         if (i === tipI) return !tap;   // 누른 날 숫자는 그래프 아래 줄에
@@ -176,7 +177,7 @@
         q.forEach(function (x, i) {
           if (!V(x)) return;
           ln += (pv === i - 1 ? "L" : "M") + X(i).toFixed(1) + " " + Y(V(x)).toFixed(1); pv = i;
-          if (crowd && i === lastV(q)) { ends.push({ y: Y(V(x)), c: c, v: F(V(x)) }); t += '<circle cx="' + X(i) + '" cy="' + Y(V(x)) + '" r="3" fill="' + c + '"/>'; return; }
+          if (crowd && i === lastV(q)) { ends.push({ y: Y(V(x)), c: c, v: F(V(x)), p: pct(q, i) }); t += '<circle cx="' + X(i) + '" cy="' + Y(V(x)) + '" r="3" fill="' + c + '"/>'; return; }
           if (live && V(x) === V(p[i])) return;   // 같은 순위면 초록 상자만
           t += '<circle cx="' + X(i) + '" cy="' + Y(V(x)) + '" r="3" fill="' + c + '"/>' + (lab(i, q) ? '<text x="' + X(i) + '" y="' + (Y(V(x)) + off) + '" text-anchor="middle" font-size="' + (m ? 9.5 : 11) + '" font-weight="700" fill="' + c + '">' + F(V(x)) + "</text>" : "");
         });
@@ -188,7 +189,8 @@
         if (!V(x)) { if (x.has && !L) t += ""; return; }
         ln += (pv === i - 1 ? "L" : "M") + X(i).toFixed(1) + " " + Y(V(x)).toFixed(1); pv = i;
         var last = i === n - 1;
-        if (user) t += '<circle cx="' + X(i) + '" cy="' + Y(x.u) + '" r="' + (last || i === tipI ? 4.5 : 3.5) + '" fill="#1fbf5c"/>' + (lab(i, p) ? '<text x="' + X(i) + '" y="' + (Y(x.u) + (mainUp ? -8 : 16)) + '" text-anchor="middle" font-size="' + (m ? 9 : 11) + '" font-weight="700" fill="#1fbf5c">' + man(x.u) + "</text>" : "");
+        if (user && crowd && i === lastV(p)) { ends.push({ y: Y(x.u), c: "#1fbf5c", v: man(x.u), p: pct(p, i) }); t += '<circle cx="' + X(i) + '" cy="' + Y(x.u) + '" r="4.5" fill="#1fbf5c"/>'; }
+        else if (user) t += '<circle cx="' + X(i) + '" cy="' + Y(x.u) + '" r="' + (last || i === tipI ? 4.5 : 3.5) + '" fill="#1fbf5c"/>' + (lab(i, p) ? '<text x="' + X(i) + '" y="' + (Y(x.u) + (mainUp ? -8 : 16)) + '" text-anchor="middle" font-size="' + (m ? 9 : 11) + '" font-weight="700" fill="#1fbf5c">' + man(x.u) + (i === lastV(p) ? pct(p, i) : "") + "</text>" : "");
         else if ((!crowd && !few) || lab(i, p)) { var w = String(x.r).length * 6 + 8; t += '<rect x="' + (X(i) - w / 2) + '" y="' + (Y(x.r) - 8.5) + '" width="' + w + '" height="17" rx="5" fill="' + (last || L > 1 ? "#1fbf5c" : "#6b6b73") + '"/><text x="' + X(i) + '" y="' + (Y(x.r) + 3.8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">' + x.r + "</text>"; }
         else t += '<circle cx="' + X(i) + '" cy="' + Y(x.r) + '" r="3.5" fill="' + (L > 1 ? "#1fbf5c" : "#6b6b73") + '"/>';
       });
@@ -196,7 +198,7 @@
       if (ends.length) {   // 겹치면 위아래로 벌려요
         ends.sort(function (a, b) { return a.y - b.y; });
         var my0 = -99, gap = 12;
-        ends.forEach(function (e, k) { var ty = e.y + 4; if (Math.abs(ty - my0) < gap) ty = my0 + (ty >= my0 ? gap : -gap); if (k && ty - ends[k - 1].ty < gap) ty = ends[k - 1].ty + gap; e.ty = ty; out += '<text x="' + (X(n - 1) + (String(e.v).length * 3.5 + 10)) + '" y="' + ty + '" text-anchor="start" font-size="' + (m ? 9.5 : 11) + '" font-weight="700" fill="' + e.c + '">' + e.v + "</text>"; });
+        ends.forEach(function (e, k) { var ty = e.y + 4; if (Math.abs(ty - my0) < gap) ty = my0 + (ty >= my0 ? gap : -gap); if (k && ty - ends[k - 1].ty < gap) ty = ends[k - 1].ty + gap; e.ty = ty; out += '<text x="' + (X(n - 1) + 9) + '" y="' + ty + '" text-anchor="start" font-size="' + (m ? 9.5 : 11) + '" font-weight="700" fill="' + e.c + '">' + e.v + (e.p ? '<tspan font-weight="500" font-size="' + (m ? 8.5 : 10) + '"> ' + e.p + "</tspan>" : "") + "</text>"; });
       }
       if (tap) p.forEach(function (x, i) { out += '<rect data-ti="' + i + '" x="' + (X(i) - (W - PAD - PR) / (n - 1) / 2) + '" y="0" width="' + (W - PAD - PR) / (n - 1) + '" height="' + (GH + 58) + '" fill="transparent" style="cursor:pointer"/>'; });
       var names = live ? [{ t: "최근 " + span + (day ? "일" : "시간") }].concat(tc ? [{ t: day ? "지난주 같은 요일" : tc === 24 ? "어제 같은 시간" : "지난주 같은 시간" }] : []) : [s].concat(cmps.map(function (c) { return pickJ.songs[c] || {}; })), cols = ["#1fbf5c"].concat(live ? ["#8a8a92"] : CC);
