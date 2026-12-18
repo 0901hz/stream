@@ -25,7 +25,7 @@
     ".pk-sec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 2px;font-size:12px;font-weight:700;color:var(--muted)}.pk-sec button{margin-left:auto;padding:3px 10px;font:inherit;font-size:11.5px;font-weight:600;color:var(--text);background:none;border:1px solid var(--line);border-radius:99px;cursor:pointer}",
     ".pk-sec button{white-space:nowrap}.pk-mt{display:inline-flex;padding:2px;border-radius:99px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)))}.pk-sec .pk-mt button{margin:0;padding:3px 11px;border:0;color:var(--muted)}.pk-sec .pk-mt button[aria-pressed=true]{color:var(--bg);background:var(--text)}",
     "@media (max-width:600px){.pk-cmp .pk-li{flex-basis:100%}}",
-    ".pk-gap{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 0;font-size:12px;color:var(--muted)}.pk-gap:empty{display:none}.pk-pd{margin-top:2px}.pk-gap b{font-weight:800;color:var(--text)}.pk-gap b.up{color:#ff375f}.pk-gap b.dn{color:#4a9eff}",
+    ".pk-gap{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 0;font-size:12px;color:var(--muted)}.pk-gap:empty{display:none}.pk-gl{white-space:nowrap}@media (max-width:600px){.pk-gap{display:block}.pk-gap span{display:block}}.pk-gap b{font-weight:800;color:var(--text)}.pk-gap b.up{color:#ff375f}.pk-gap b.dn{color:#4a9eff}",
     ".pk-svg{display:block;width:100%;height:auto}.pk-back{display:block;width:100%;margin:8px 0 0;padding:8px;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);background:none;border:0;border-top:1px solid var(--line);cursor:pointer}",
     ".pk-cmp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0 0;padding:7px 10px;font-size:12px;border-radius:10px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.05 * var(--wk, 1)))}.pk-li{display:flex;align-items:center;gap:6px;flex:1 1 40%;min-width:0}.pk-n{flex:none;margin-left:auto;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}.pk-n:empty{display:none}.pk-tip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0 0;font-size:12px;font-variant-numeric:tabular-nums}.pk-tip b{font-weight:800}.pk-tip span{display:inline-flex;align-items:center;gap:4px;font-weight:700}.pk-tip i{width:8px;height:8px;border-radius:50%}.pk-cmp i{flex:none;width:14px;height:3px;border-radius:2px}.pk-cmp b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.pk-cmp button{flex:none;padding:0 4px;font:inherit;font-size:15px;line-height:1;color:var(--muted);background:none;border:0;cursor:pointer}",
     ".pk-wait{margin:10px 0 0;padding:8px;font-size:12.5px;font-weight:600;text-align:center;color:#4a9eff;border:1px dashed #4a9eff;border-radius:10px}",
@@ -47,7 +47,7 @@
     '<button type="button" class="mh-jk" aria-pressed="false">정국<span> 곡만</span></button></div><div class="mh-pk" hidden></div><div class="mh-b"><p class="lv-empty">불러오는 중...</p></div>';
   var $ = function (q) { return root.querySelector(q); };
   var box = $(".mh-b"), nv = $(".mh-nv").querySelectorAll("[data-mv]"), lb = $(".mh-lb"), cal = null, cm = null;
-  var pk = root.querySelector(".mh-pk"), pick = null, pickJ = null, cmps = [], sel = [], tcmp = 24, dcmp = 7, REPP = null, metric = "rank", span = 12, tipI = -1;
+  var pk = root.querySelector(".mh-pk"), pick = null, pickJ = null, cmps = [], sel = [], tcmp = 24, dcmp = 7, metric = "rank", span = 12, tipI = -1;
   var view = "live", only = false, C = {}, date = null, hour = null, dd = null, dLast = null, seq = 0, on = false;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
@@ -183,7 +183,7 @@
       var tip = tap && tipI >= 0 ? '<p class="pk-tip"><b>' + p[tipI].l + "</b>" + pp.map(function (r, k) { var v = V(r[tipI]); return '<span><i style="background:' + cols[k] + '"></i>' + (v ? F(v) + (user ? "" : "위") : "-") + "</span>"; }).join("") + "</p>" : "";
       var now = p[n - 1].r;
       pk.innerHTML = '<div class="pk-hd"><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="pk-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="pk-now">' + (now ? "<b>" + now + "<i>위</i></b>" : "<b>-</b>") + '<small class="pk-live">' + (view === "day" ? "일간" : +hour + "시") + "</small></span></div>" +
-        '<p class="pk-gap"></p><p class="pk-gap pk-pd"></p>' +
+        '<p class="pk-gap"></p>' +
         '<p class="pk-sec">' + (view === "day" ? '<select class="pk-sel" data-k="metric" aria-label="항목">' + [["rank", "일간 순위"], ["user", "일간 이용자수"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === metric ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" : "<span>TOP100 순위</span>") + (!live ? "" : '<select class="pk-sel" data-k="tcmp" aria-label="비교">' + (day ? [[7, "지난주와 비교"], [0, "비교 안 함"]] : [[24, "어제와 비교"], [168, "지난주와 비교"], [0, "비교 안 함"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === tc ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + '<select class="pk-sel" data-k="span" aria-label="기간">' + (view === "day" ? [7, 14] : [12, 24, 48]).map(function (o) { return '<option value="' + o + '"' + (o === span ? " selected" : "") + ">최근 " + o + (view === "day" ? "일" : "시간") + "</option>"; }).join("") + '</select><button type="button" class="pk-more" style="margin-left:auto">자세히</button></p>' +
         '<div class="pk-g"><svg class="pk-svg" viewBox="0 0 ' + W + " " + (GH + 58) + '" role="img" aria-label="순위 추이">' + g + out + "</svg></div>" + tip +
         (names.length > 1 ? '<div class="pk-cmp' + (live ? " tm" : "") + '">' + names.map(function (x, k) { return '<span class="pk-li"><i style="background:' + cols[k] + '"></i><b>' + esc(x.t) + "</b>" + (live ? "" : '<button type="button" class="pk-cx" data-cx="' + (k - 1) + '" aria-label="비교에서 빼기"' + (k ? "" : ' style="visibility:hidden" tabindex="-1"') + ">×</button>") + "</span>"; }).join("") + "</div>" : "") +
@@ -194,7 +194,7 @@
         var v = r.live, el = pk.querySelector(".pk-live"); if (!v || !el || my !== seqP) return;
         el.innerHTML = "지금 <em>" + v.n.toLocaleString() + "</em>명";
       }).catch(function () {});
-      gapLine(id, my); if (s.j && !day) predLine(id, my);
+      gapLine(id, my);
       [].forEach.call(pk.querySelectorAll(".pk-n"), function (el) {   // 비교 곡마다 지금 듣는 사람
         fetch(LIVE + "/song?id=" + el.dataset.id).then(function (r) { return r.json(); }).then(function (r) { if (r.live && my === seqP) el.textContent = r.live.n.toLocaleString() + "명"; }).catch(function () {});
       });
@@ -209,29 +209,11 @@
         var el = pk.querySelector(".pk-gap"); if (!j || !el || my !== seqP) return;
         var rows = j.rows.slice().sort(function (a, b) { return a[1] - b[1]; }), i = rows.map(function (x) { return x[0]; }).indexOf(id); if (i < 0 || !rows[i][2]) return;
         var me = rows[i], up = rows[i - 1], dn = rows[i + 1], md = +l.slice(5, 7) + "/" + +l.slice(8);
-        el.innerHTML = '<span>' + md + " 일간 <b>" + me[1] + "위</b> · " + man(me[2]) + "명</span>" + (up && up[2] ? '<span>위 곡까지 <b class="up">+' + (up[2] - me[2]).toLocaleString() + "명</b></span>" : "") + (dn && dn[2] ? '<span>아래 곡과 <b class="dn">' + (me[2] - dn[2]).toLocaleString() + "명</b> 차이</span>" : "");
+        el.innerHTML = '<span>' + md + " 일간 <b>" + me[1] + "위</b> · " + man(me[2]) + "명</span>" + ((up && up[2]) || (dn && dn[2]) ? '<span class="pk-gl">' + (up && up[2] ? '위 곡까지 <b class="up">+' + (up[2] - me[2]).toLocaleString() + "명</b>" : "") + (up && up[2] && dn && dn[2] ? " · " : "") + (dn && dn[2] ? '아래 곡과 <b class="dn">' + (me[2] - dn[2]).toLocaleString() + "명</b> 차이" : "") + "</span>" : "");
       });
     });
   }
   function day0() { return last(); }
-  // 정국 곡: 최근 24시간 예측(전 시간 50분) vs 실제 순위
-  function predLine(id, my) {
-    REPP = REPP || fetch("data/report.json?t=" + Math.floor(Date.now() / 6e4)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-    Promise.all([REPP, hr(shift(date, -1)), hr(date)]).then(function (a) {
-      var lv = a[0] && a[0].songs && a[0].songs[id] && a[0].songs[id].live; if (!lv || my !== seqP) return;
-      var ok = 0, near = 0, all = 0, H = +hour;
-      for (var k = 0; k < 24; k++) {
-        var t = H - k, j = t < 0 ? a[1] : a[2], d = t < 0 ? shift(date, -1) : date, hh = (t + 24) % 24, h = (hh < 10 ? "0" : "") + hh;
-        var row = j && j.hours[h] ? map(j.hours[h])[id] : null; if (!row) continue;
-        var pt = new Date(Date.parse(d + "T" + h + ":00:00Z") - 36e5).toISOString(), ph = pt.slice(0, 10) + " " + pt.slice(11, 13), pr = null;
-        ["50", "40", "30"].some(function (mm) { var v = lv[ph + ":" + mm]; if (v && v.p) { pr = v.p; return true; } });
-        if (pr == null) continue;
-        all++; if (pr === row[1]) ok++; if (Math.abs(pr - row[1]) <= 1) near++;
-      }
-      var el = pk.querySelector(".pk-pd"); if (!all || !el || my !== seqP) return;
-      el.innerHTML = ('<span>최근 24시간 예측 <b>' + ok + "/" + all + "</b> 적중 · ±1위 " + near + "/" + all + "</span>");
-    });
-  }
   function stamp(t) { (window.stDates = window.stDates || {}).m100 = t; if (window.stRender && location.hash === "#top100") document.getElementById("stDate").textContent = t; }
 
   // 실시간
