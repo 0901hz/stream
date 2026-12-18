@@ -188,13 +188,16 @@
       var names = live ? [{ t: "최근 " + span + (day ? "일" : "시간") }].concat(tc ? [{ t: day ? "지난주 같은 요일" : tc === 24 ? "어제 같은 시간" : "지난주 같은 시간" }] : []) : [s].concat(cmps.map(function (c) { return pickJ.songs[c] || {}; })), cols = ["#1fbf5c"].concat(live ? ["#8a8a92"] : CC);
       var tip = tap && tipI >= 0 ? '<p class="pk-tip"><b>' + p[tipI].l + "</b>" + pp.map(function (r, k) { var v = V(r[tipI]); return '<span><i style="background:' + cols[k] + '"></i>' + (v ? F(v) + (user ? "" : "위") : "-") + "</span>"; }).join("") + "</p>" : "";
       var now = p[n - 1].r;
-      var head = "";
+      var head = "", ord = null;
+      function vsRow(o, val, note) {
+        return '<div class="vs-row" style="--k:' + o.length + '">' + o.map(function (x, i) {
+          var gap = i && val(o[i - 1]) && val(x) ? '<em class="vs-gap">' + gapTxt(val(o[i - 1]), val(x)) + "</em>" : "";
+          return '<span class="vs-c" style="--cc:' + (x.k ? CC[x.k - 1] : "#1fbf5c") + '"><i style="background-image:url(&quot;' + esc(x.s.img) + '&quot;)"><b>' + (x.r || "-") + "</b></i>" + gap + "<small>" + esc(x.s.t) + '</small><small class="vs-n">' + (val(x) ? val(x).toLocaleString() + "명" : "") + "</small></span>";
+        }).join("") + '</div><p class="vs-note">' + note + "</p>";
+      }
       if (!live) {
-        var ids = [id].concat(cmps), ord = ids.map(function (x, k) { return { id: x, k: k, s: pickJ.songs[x] || {}, r: pp[k][n - 1].r, u: pp[k][n - 1].u }; }).sort(function (a, b) { return (a.r || 999) - (b.r || 999); });
-        head = '<div class="vs-row" style="--k:' + ord.length + '">' + ord.map(function (o, i) {
-          var gap = i ? '<em class="vs-gap" data-a="' + esc(ord[i - 1].id) + '" data-b="' + esc(o.id) + '">' + (day && ord[i - 1].u && o.u ? gapTxt(ord[i - 1].u, o.u) : "") + "</em>" : "";
-          return '<span class="vs-c" style="--cc:' + (o.k ? CC[o.k - 1] : "#1fbf5c") + '"><i style="background-image:url(&quot;' + esc(o.s.img) + '&quot;)"><b>' + (o.r || "-") + "</b></i>" + gap + "<small>" + esc(o.s.t) + '</small><small class="vs-n" data-id="' + esc(o.id) + '">' + (day && o.u ? o.u.toLocaleString() + "명" : "") + "</small></span>";
-        }).join("") + '</div><p class="vs-note">앨범 아래 = ' + (day ? "일간 이용자 수" : "지금 듣는 사람") + " · 사이 = 차이 (화살표 쪽이 더 많아요)</p>";
+        ord = [id].concat(cmps).map(function (x, k) { return { id: x, k: k, s: pickJ.songs[x] || {}, r: pp[k][n - 1].r, u: pp[k][n - 1].u }; }).sort(function (a, b) { return (a.r || 999) - (b.r || 999); });
+        head = '<div class="vs-wrap">' + vsRow(ord, function (x) { return day ? x.u : 0; }, day ? "앨범 아래 = 일간 이용자 수 · 사이 = 두 곡 차이" : "앨범 아래 = 지금 듣는 사람") + "</div>";
       }
       pk.innerHTML = (head ? head : '<div class="pk-hd"><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="pk-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="pk-now">' + (now ? "<b>" + now + "<i>위</i></b>" : "<b>-</b>") + '<small class="pk-live">' + (view === "day" ? "일간" : +hour + "시") + "</small></span></div>") +
         (head ? "" : '<p class="pk-gap"></p>') +
@@ -210,8 +213,11 @@
       }).catch(function () {});
       if (head && !day && date === today()) {
         var NN = {}, ps = [id].concat(cmps).map(function (x) { return fetch(LIVE + "/song?id=" + x).then(function (r) { return r.json(); }).then(function (r) { if (r.live) NN[x] = r.live.n; }).catch(function () {}); });
-        Promise.all(ps).then(function () { if (my !== seqP) return; [].forEach.call(pk.querySelectorAll(".vs-gap"), function (e) { var a = NN[e.dataset.a], b2 = NN[e.dataset.b]; if (a != null && b2 != null) e.textContent = gapTxt(a, b2); });
-          [].forEach.call(pk.querySelectorAll(".vs-n"), function (e) { var v = NN[e.dataset.id]; if (v != null) e.textContent = v.toLocaleString() + "명"; }); });
+        Promise.all(ps).then(function () {   // 실시간: 순위순 그대로, 앨범 아래에 지금 듣는 사람만
+          var w = pk.querySelector(".vs-wrap"); if (my !== seqP || !w) return;
+          ord.forEach(function (x) { x.n = NN[x.id]; });
+          w.innerHTML = vsRow(ord, function (x) { return x.n; }, "앨범 아래 = 지금 듣는 사람").replace(/<em class="vs-gap">[^<]*<\/em>/g, "");
+        });
       }
       if (!head && day) gapLine(id, my);   // 위·아래 곡 차이는 일간에서만
       [].forEach.call(pk.querySelectorAll(".pk-n"), function (el) {   // 비교 곡마다 지금 듣는 사람
@@ -220,7 +226,7 @@
     });
   }
   var seqP = 0;
-  function gapTxt(a, b) { var d = a - b, f = function (v) { return v >= 1e4 && innerWidth < 600 ? man(v) : v.toLocaleString(); }; return d === 0 ? "같음" : d > 0 ? "◀ " + f(d) : f(-d) + " ▶"; }
+  function gapTxt(a, b) { var d = a - b, f = function (v) { return v >= 1e4 && innerWidth < 600 ? man(v) : v.toLocaleString(); }; return d === 0 ? "같음" : innerWidth < 600 ? "◀" + f(Math.abs(d)) + "▶" : "◀ " + f(Math.abs(d)) + " ▶"; }
   // 일간 기준 위·아래 곡과의 데일리 감상자 차이
   function gapLine(id, my) {
     (day0() ).then(function (l) {
