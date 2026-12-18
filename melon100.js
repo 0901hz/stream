@@ -26,7 +26,7 @@
     ".pk-sec button{white-space:nowrap}.pk-mt{display:inline-flex;padding:2px;border-radius:99px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)))}.pk-sec .pk-mt button{margin:0;padding:3px 11px;border:0;color:var(--muted)}.pk-sec .pk-mt button[aria-pressed=true]{color:var(--bg);background:var(--text)}",
     "@media (max-width:600px){.pk-cmp .pk-li{flex-basis:100%}}",
     ".pk-gap{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 0;font-size:12px;color:var(--muted)}.pk-gap:empty{display:none}.pk-gl{white-space:nowrap}@media (max-width:600px){.pk-gap{display:block}.pk-gap span{display:block}}.pk-gap b{font-weight:800;color:var(--text)}.pk-gap b.up{color:#ff375f}.pk-gap b.dn{color:#4a9eff}",
-    ".vs-row{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));max-width:560px;margin:2px auto 4px}.vs-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0 4px}.vs-c i{position:relative;width:56px;height:56px;border-radius:10px;background:var(--line) center/cover;box-shadow:0 0 0 2px var(--cc)}.vs-c i b{position:absolute;right:4px;bottom:0;font-size:22px;font-weight:300;font-style:normal;line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}.vs-c small.vs-n{margin-top:-3px;font-size:11px;font-weight:600;color:var(--muted)}.vs-c small{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:11px;font-weight:700}",
+    ".vs-row{display:grid;grid-template-columns:auto repeat(var(--k),minmax(0,1fr));align-items:center;row-gap:4px;max-width:600px;margin:2px auto 4px}.vs-nw{font-style:normal}.vs-lb{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;padding-right:6px}.vs-row>.vs-n{text-align:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);margin:0}@media (max-width:600px){.vs-row{grid-template-columns:repeat(var(--k),minmax(0,1fr))}.vs-lb:first-child{display:none}.vs-lb{grid-column:1/-1;margin-top:2px;padding:0;font-size:10.5px;text-align:center}.vs-row>.vs-n{font-size:11px}}.vs-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0 4px}.vs-c i{position:relative;width:56px;height:56px;border-radius:10px;background:var(--line) center/cover;box-shadow:0 0 0 2px var(--cc)}.vs-c i b{position:absolute;right:4px;bottom:0;font-size:22px;font-weight:300;font-style:normal;line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}.vs-c small.vs-n{margin-top:-3px;font-size:11px;font-weight:600;color:var(--muted)}.vs-c small{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:11px;font-weight:700}",
     ".vs-gap{position:absolute;left:0;top:28px;z-index:1;transform:translate(-50%,-50%);white-space:nowrap;padding:4px 9px;font-style:normal;font-size:12.5px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:99px}.vs-gap:empty{visibility:hidden}",
     ".vs-wrap{position:relative}.vs-i{position:absolute;top:-8px;right:-10px;display:grid;place-items:center;width:20px;height:20px;padding:0;font:italic 700 12px Georgia,serif;color:var(--muted);background:none;border:1px solid var(--line);border-radius:50%;cursor:pointer}",
     ".vs-note{margin:0 0 4px;font-size:11px;color:var(--muted);text-align:center}",
@@ -191,15 +191,15 @@
       var tip = tap && tipI >= 0 ? '<p class="pk-tip"><b>' + p[tipI].l + "</b>" + pp.map(function (r, k) { var v = V(r[tipI]); return '<span><i style="background:' + cols[k] + '"></i>' + (v ? F(v) + (user ? "" : "위") : "-") + "</span>"; }).join("") + "</p>" : "";
       var now = p[n - 1].r;
       var head = "", ord = null;
-      function vsRow(o, val, note) {
-        return '<div class="vs-row" style="--k:' + o.length + '">' + o.map(function (x, i) {
+      function vsRow(o, val, note) {   // 윗줄: 앨범(+사이 차이), 아랫줄: "지금 듣는 사람 | 숫자 숫자 …"
+        return '<div class="vs-row" style="--k:' + o.length + '"><span class="vs-lb"></span>' + o.map(function (x, i) {
           var gap = i && val(o[i - 1]) && val(x) ? '<em class="vs-gap">' + gapTxt(val(o[i - 1]), val(x)) + "</em>" : "";
-          return '<span class="vs-c" style="--cc:' + (x.k ? CC[x.k - 1] : "#1fbf5c") + '"><i style="background-image:url(&quot;' + esc(x.s.img) + '&quot;)"><b>' + (x.r || "-") + "</b></i>" + gap + "<small>" + esc(x.s.t) + '</small><small class="vs-n">' + (val(x) ? val(x).toLocaleString() + "명" : "") + "</small></span>";
-        }).join("") + '</div><button type="button" class="vs-i" aria-label="설명 보기">i</button><p class="vs-note" hidden>' + note + "</p>";
+          return '<span class="vs-c" style="--cc:' + (x.k ? CC[x.k - 1] : "#1fbf5c") + '"><i style="background-image:url(&quot;' + esc(x.s.img) + '&quot;)"><b>' + (x.r || "-") + "</b></i>" + gap + "<small>" + esc(x.s.t) + "</small></span>";
+        }).join("") + '<span class="vs-lb">' + note + "</span>" + o.map(function (x) { return '<span class="vs-n">' + (val(x) ? val(x).toLocaleString() + "명" : "–") + "</span>"; }).join("") + "</div>";
       }
       if (!live) {
         ord = [id].concat(cmps).map(function (x, k) { return { id: x, k: k, s: pickJ.songs[x] || {}, r: pp[k][n - 1].r, u: (pp[k].filter(function (x) { return x.u; }).pop() || {}).u }; }).sort(function (a, b) { return (a.r || 999) - (b.r || 999); });
-        head = '<div class="vs-wrap">' + vsRow(ord, function (x) { return day ? x.u : 0; }, day ? "앨범 아래 = 일간 이용자 수 · 사이 = 두 곡 차이" : "앨범 아래 = 지금 듣는 사람") + "</div>";
+        head = '<div class="vs-wrap">' + vsRow(ord, function (x) { return day ? x.u : 0; }, day ? "일간 이용자" : '<i class="vs-nw">지금 </i>듣는 사람') + "</div>";
       }
       pk.innerHTML = (head ? head : '<div class="pk-hd"><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="pk-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="pk-now">' + (now ? "<b>" + now + "<i>위</i></b>" : "<b>-</b>") + '<small class="pk-live">' + (view === "day" ? "일간" : +hour + "시") + "</small></span></div>") +
         (head ? "" : '<p class="pk-gap"></p>') +
@@ -218,7 +218,7 @@
         Promise.all(ps).then(function () {   // 실시간: 순위순 그대로, 앨범 아래에 지금 듣는 사람만
           var w = pk.querySelector(".vs-wrap"); if (my !== seqP || !w) return;
           ord.forEach(function (x) { x.n = NN[x.id]; });
-          w.innerHTML = vsRow(ord, function (x) { return x.n; }, "앨범 아래 = 지금 듣는 사람").replace(/<em class="vs-gap">[^<]*<\/em>/g, "");
+          w.innerHTML = vsRow(ord, function (x) { return x.n; }, '<i class="vs-nw">지금 </i>듣는 사람').replace(/<em class="vs-gap">[^<]*<\/em>/g, "");
         });
       }
       if (!head && day) gapLine(id, my);   // 위·아래 곡 차이는 일간에서만
