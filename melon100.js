@@ -49,7 +49,7 @@
   document.head.appendChild(css);
 
   var AR = function (d) { return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
-  root.innerHTML = '<div class="mh-top"><div class="mx-seg" role="group" aria-label="차트 종류"><button type="button" data-v="live" aria-pressed="true">실시간</button><button type="button" data-v="day" aria-pressed="false">일간</button></div>' +
+  root.innerHTML = '<div class="mh-top"><div class="mx-seg" role="group" aria-label="차트 종류"><button type="button" data-v="live" aria-pressed="true">TOP100</button><button type="button" data-v="day" aria-pressed="false">일간</button></div>' +
     '<span class="mh-nv"><button type="button" data-mv="-1" aria-label="이전">' + AR("M15 5l-7 7 7 7") + '</button><button type="button" class="mh-lb" aria-haspopup="dialog" aria-expanded="false"><span class="mh-d"></span><span class="mh-h"></span> ▾</button><button type="button" data-mv="1" aria-label="다음">' + AR("M9 5l7 7-7 7") + "</button></span>" +
     '<button type="button" class="mh-jk" aria-pressed="false">정국<span> 곡만</span></button></div><div class="mh-pk" hidden></div><div class="mh-b"><p class="lv-empty">불러오는 중...</p></div>';
   var $ = function (q) { return root.querySelector(q); };

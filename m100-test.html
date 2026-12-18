@@ -106,8 +106,8 @@
   <script>
     window.stDates = window.stDates || {};
     var SUB = { spotify: "스포티파이 곡별 누적 스트리밍과 일간 증가량이에요. 원곡만 모았어요.", daily: "멜론 · 지니 · 벅스 일간 순위와 애플 뮤직 · 스포티파이 나라별 일간 순위예요.",
-        top100: "멜론 실시간 TOP100 전체 순위예요. 곡을 누르면 위 차트가 그 곡으로 바뀌고, 아래 “그래프 비교”로 여러 곡을 함께 볼 수 있어요.",
-        top100d: "멜론 일간 TOP100 전체 순위예요. 곡을 누르면 위 차트가 그 곡으로 바뀌고, 아래 “그래프 비교”로 여러 곡을 함께 볼 수 있어요.",
+        top100: "멜론 TOP100 전체 순위예요.",
+        top100d: "멜론 일간 전체 순위예요.",
         melon: "실시간 차트에 오른 발매곡과 참여곡이에요. 차트 칸을 누르면 순위 기록이 열려요." };
     window.stRender = function () {
       var h = location.hash.replace("#", ""), id = h === "spotify" || h === "daily" || h === "top100" ? h : "melon";
@@ -132,7 +132,7 @@
   <script src="itunes-globe.js?v=1213"></script>
   <script src="albums-data.js?v=4"></script>
   <script src="daily.js?v=1213"></script>
-  <script src="melon100.js?v=1219x"></script>
+  <script src="melon100.js?v=1219y"></script>
 
   <script type="module">
     const ID = "6HaGTQPmzraVmaVxvz6EUc";
