@@ -555,8 +555,8 @@
     return out;
   }
   function ready() { if (window.mxReady) return; window.mxReady = true; if (DB) { mergeMore(); show(); } else reload().catch(function () {}); }
-  getMore(["hot", "genie", "bugs", "flo"]).then(ready); setTimeout(ready, 8000);
-  ["genie", "bugs", "flo"].forEach(function (k) { fetch("data/" + k + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) EXT[k] = d; }).catch(function () {}); });
+  var BOT = ["genie", "bugs", "flo"].map(function (k) { return fetch("data/" + k + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && !(hr13(d.checked) < hr13((EXT[k] || {}).checked))) { EXT[k] = d; if (DB) { mergeMore(); show(); } } }).catch(function () {}); });
+  Promise.all(BOT.concat(getMore(["hot", "genie", "bugs", "flo"]))).then(ready); setTimeout(ready, 8000);   // 봇 기록과 실시간 답이 다 온 뒤에야 ERROR 여부를 정해요
   var ov = null;
   function close() {
     if (ov) { ov.remove(); ov = null; document.body.style.overflow = ""; document.removeEventListener("keydown", onKey); }

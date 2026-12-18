@@ -229,7 +229,7 @@
 
   ["genie", "bugs", "flo"].forEach(function (k) {
     EXT[k] = null;
-    fetch("data/" + k + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { EXT[k] = d || {}; if (db) render(); }).catch(function () {});
+    fetch("data/" + k + ".json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (EXT[k]) return; EXT[k] = d || {}; if (db) render(); }).catch(function () {});
   });
   window.addEventListener("mxdata", function (e) {   // 새 순위가 들어오면 카드도 바꿔요 (펼쳐 둔 표는 그대로)
     var op = [].map.call(box.querySelectorAll(".ma-dod.open"), function (w) { return (w.closest("[data-id]") || w.parentNode).dataset.id; });
