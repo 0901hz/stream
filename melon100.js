@@ -119,7 +119,7 @@
       var m = innerWidth < 600, W = Math.max(300, pk.clientWidth - 34), n = p.length, user = metric !== "rank";
       var few = n > (m ? 12 : 16), crowd = L >= 3, tap = few || crowd, step = Math.ceil(n / (m ? 6 : 12));
       var PAD = user ? (m ? 20 : 30) : 22, GH = innerWidth > 860 ? 80 : 62;
-      function X(i) { return PAD + i * (W - PAD * 2) / (n - 1); }
+      var PR = crowd ? PAD + 22 : PAD; function X(i) { return PAD + i * (W - PAD - PR) / (n - 1); }
       function V(x) { return user ? x.u : x.r; }
       var vs = []; pp.forEach(function (r) { r.forEach(function (x) { if (V(x)) vs.push(V(x)); }); });
       var lo = Math.min.apply(null, vs.concat([1e9])), hi = Math.max.apply(null, vs.concat([0])), sp = user ? Math.max(1, hi - lo) : Math.max(4, hi - lo);
@@ -139,12 +139,13 @@
       // 위 선은 숫자를 위에, 아래 선은 아래에 (두 곡일 때)
       var av = function (r) { var v = r.map(V).filter(Boolean); return v.length ? v.reduce(function (a, b) { return a + b; }) / v.length : 0; };
       var mainUp = L === 2 ? (user ? av(p) >= av(qs[0]) : av(p) <= av(qs[0])) : true;
-      var out = "";
+      var out = "", ends = [];
       qs.forEach(function (q, k) {
         var c = CC[k], ln = "", pv = null, t = "", off = L === 2 ? (mainUp ? 15 : -8) : -8;
         q.forEach(function (x, i) {
           if (!V(x)) return;
           ln += (pv === i - 1 ? "L" : "M") + X(i).toFixed(1) + " " + Y(V(x)).toFixed(1); pv = i;
+          if (crowd && i === n - 1) { ends.push({ y: Y(V(x)), c: c, v: F(V(x)) }); t += '<circle cx="' + X(i) + '" cy="' + Y(V(x)) + '" r="3" fill="' + c + '"/>'; return; }
           t += '<circle cx="' + X(i) + '" cy="' + Y(V(x)) + '" r="3" fill="' + c + '"/>' + (lab(i, q) ? '<text x="' + X(i) + '" y="' + (Y(V(x)) + off) + '" text-anchor="middle" font-size="' + (m ? 9.5 : 11) + '" font-weight="700" fill="' + c + '">' + F(V(x)) + "</text>" : "");
         });
         out += '<path d="' + ln + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-dasharray="4 3"/>' + t;
@@ -156,11 +157,16 @@
         ln += (pv === i - 1 ? "L" : "M") + X(i).toFixed(1) + " " + Y(V(x)).toFixed(1); pv = i;
         var last = i === n - 1;
         if (user) t += '<circle cx="' + X(i) + '" cy="' + Y(x.u) + '" r="' + (last || i === tipI ? 4.5 : 3.5) + '" fill="#1fbf5c"/>' + (lab(i, p) ? '<text x="' + X(i) + '" y="' + (Y(x.u) + (mainUp ? -8 : 16)) + '" text-anchor="middle" font-size="' + (m ? 9 : 11) + '" font-weight="700" fill="#1fbf5c">' + man(x.u) + "</text>" : "");
-        else if ((!crowd && !few) || lab(i, p)) { var w = String(x.r).length * (m ? 6 : 7) + (m ? 7 : 12); t += '<rect x="' + (X(i) - w / 2) + '" y="' + (Y(x.r) - (m ? 8.5 : 10)) + '" width="' + w + '" height="' + (m ? 17 : 20) + '" rx="5" fill="' + (last ? "#1fbf5c" : "#6b6b73") + '"/><text x="' + X(i) + '" y="' + (Y(x.r) + (m ? 3.8 : 4.5)) + '" text-anchor="middle" font-size="' + (m ? 10.5 : 12) + '" font-weight="800" fill="#fff">' + x.r + "</text>"; }
-        else t += '<circle cx="' + X(i) + '" cy="' + Y(x.r) + '" r="3.5" fill="#6b6b73"/>';
+        else if ((!crowd && !few) || lab(i, p)) { var w = String(x.r).length * (m ? 6 : 7) + (m ? 7 : 12); t += '<rect x="' + (X(i) - w / 2) + '" y="' + (Y(x.r) - (m ? 8.5 : 10)) + '" width="' + w + '" height="' + (m ? 17 : 20) + '" rx="5" fill="' + (last || L > 1 ? "#1fbf5c" : "#6b6b73") + '"/><text x="' + X(i) + '" y="' + (Y(x.r) + (m ? 3.8 : 4.5)) + '" text-anchor="middle" font-size="' + (m ? 10.5 : 12) + '" font-weight="800" fill="#fff">' + x.r + "</text>"; }
+        else t += '<circle cx="' + X(i) + '" cy="' + Y(x.r) + '" r="3.5" fill="' + (L > 1 ? "#1fbf5c" : "#6b6b73") + '"/>';
       });
-      out += '<path d="' + ln + '" fill="none" stroke="' + (user ? "#1fbf5c" : "#8a8a92") + '" stroke-width="' + (user ? 2.2 : 1.6) + '"/>' + t;
-      if (tap) p.forEach(function (x, i) { out += '<rect data-ti="' + i + '" x="' + (X(i) - (W - PAD * 2) / (n - 1) / 2) + '" y="0" width="' + (W - PAD * 2) / (n - 1) + '" height="' + (GH + 58) + '" fill="transparent" style="cursor:pointer"/>'; });
+      out += '<path d="' + ln + '" fill="none" stroke="' + (user || L > 1 ? "#1fbf5c" : "#8a8a92") + '" stroke-width="' + (user || L > 1 ? 2.2 : 1.6) + '"/>' + t;
+      if (ends.length) {   // 겹치면 위아래로 벌려요
+        ends.sort(function (a, b) { return a.y - b.y; });
+        var my0 = -99, gap = 12;
+        ends.forEach(function (e, k) { var ty = e.y + 4; if (Math.abs(ty - my0) < gap) ty = my0 + (ty >= my0 ? gap : -gap); if (k && ty - ends[k - 1].ty < gap) ty = ends[k - 1].ty + gap; e.ty = ty; out += '<text x="' + (X(n - 1) + (String(e.v).length * 3.5 + 10)) + '" y="' + ty + '" text-anchor="start" font-size="' + (m ? 9.5 : 11) + '" font-weight="700" fill="' + e.c + '">' + e.v + "</text>"; });
+      }
+      if (tap) p.forEach(function (x, i) { out += '<rect data-ti="' + i + '" x="' + (X(i) - (W - PAD - PR) / (n - 1) / 2) + '" y="0" width="' + (W - PAD - PR) / (n - 1) + '" height="' + (GH + 58) + '" fill="transparent" style="cursor:pointer"/>'; });
       var names = [s].concat(cmps.map(function (c) { return pickJ.songs[c] || {}; })), cols = ["#1fbf5c"].concat(CC);
       var tip = tap && tipI >= 0 ? '<p class="pk-tip"><b>' + p[tipI].l + "</b>" + pp.map(function (r, k) { var v = V(r[tipI]); return '<span><i style="background:' + cols[k] + '"></i>' + (v ? F(v) + (user ? "" : "위") : "-") + "</span>"; }).join("") + "</p>" : "";
       var now = p[n - 1].r;
