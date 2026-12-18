@@ -112,9 +112,9 @@
   var CC = ["#4a9eff", "#ff9f40", "#b57bff"];
   function marks() { [].forEach.call(box.querySelectorAll(".mh-r"), function (b) { var si = sel.indexOf(b.dataset.id); b.classList.toggle("sel", si >= 0); if (si >= 0) b.setAttribute("data-n", si + 1); else b.removeAttribute("data-n"); }); }
   var fb = document.createElement("div"); fb.className = "mh-fb"; fb.hidden = true;
-  fb.innerHTML = '<button type="button" class="fb-go">그래프 비교<span></span></button><button type="button" class="fb-x">해제</button>';
+  fb.innerHTML = '<button type="button" class="fb-go">그래프 비교<span></span></button><button type="button" class="fb-x">취소</button>';
   document.body.appendChild(fb);
-  function bar() { fb.hidden = !(picking || sel.length > 1) || location.hash !== "#top100"; fb.querySelector("span").textContent = sel.length; fb.querySelector(".fb-go").disabled = sel.length < 2; }
+  function bar() { fb.hidden = !picking || location.hash !== "#top100"; fb.querySelector("span").textContent = sel.length; fb.querySelector(".fb-go").disabled = sel.length < 2; }
   fb.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.classList.contains("fb-go")) {
@@ -350,13 +350,12 @@
     if (b.classList.contains("pk-more")) { var q = pick; (view === "day" ? dy(dd) : hr(date)).then(function (j) { open(q, j.songs[q] || {}); }); return; }
     if (b.classList.contains("pk-back")) { var rw = box.querySelector('.mh-r[data-id="' + pick + '"]'); if (rw) rw.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (b.classList.contains("vs-i")) { var nt = b.nextElementSibling; nt.hidden = !nt.hidden; return; }
-    if (b.classList.contains("pk-vs")) { picking = !picking; if (picking) [pick].concat(cmps).forEach(function (x) { if (sel.indexOf(x) < 0 && sel.length < 4) sel.push(x); }); else sel = []; marks(); bar(); drawPick(); return; }
+    if (b.classList.contains("pk-vs")) { picking = !picking; sel = picking ? [pick].concat(cmps) : []; marks(); drawPick(); return; }
     if (b.classList.contains("pk-cx")) { cmps.splice(+b.dataset.cx, 1); tipI = -1; drawPick(); return; }
     if (false) { pick = b.dataset.id; tipI = -1; drawPick(); if (pk.getBoundingClientRect().top < 0 || pk.getBoundingClientRect().bottom > innerHeight) pk.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (b.dataset.id) {   // 평소: 그 곡 그래프 · 비교 고르는 중: 체크 (최대 4곡) → 아래 "그래프 비교"
       var nid = b.dataset.id;
-      var k = sel.indexOf(nid); if (k >= 0) sel.splice(k, 1); else if (sel.length < 4) sel.push(nid);   // 누를 때마다 체크 → 2곡부터 아래 "그래프 비교"
-      marks(); bar(); if (picking) return;
+      if (picking) { var k = sel.indexOf(nid); if (k >= 0) sel.splice(k, 1); else if (sel.length < 4) sel.push(nid); marks(); bar(); return; }
       pick = nid; cmps = []; tipI = -1; drawPick();
       var rc = pk.getBoundingClientRect(); if (rc.top < 0 || rc.bottom > innerHeight) pk.scrollIntoView({ behavior: "smooth", block: "start" });
     }
