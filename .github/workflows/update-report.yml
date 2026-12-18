@@ -2,6 +2,7 @@ name: update-report
 on:
   schedule:
     - cron: "32,42,52 * * * *"   # 정확한 시각은 cron-job.org 가 맡고, 이건 예비예요
+    - cron: "7,12 6 * * *"   # 오후 3시 7분·12분(한국): 데일리 감상자 갱신 직후 (예비)
   workflow_dispatch:
 permissions:
   contents: write
