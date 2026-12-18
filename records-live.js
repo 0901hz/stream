@@ -700,7 +700,7 @@
     function pickHour(k) { PK = !k || PK === k ? null : k; markCells(); paintPred(); }
     loadRep().then(function () {
       if (ov !== myOv) return;
-      myOv.querySelector(".dt-stats").insertAdjacentHTML("afterend", liveRow(id) + (M100 ? liveGraph(id) : nextRow(id)));
+      myOv.querySelector(".dt-stats").insertAdjacentHTML("afterend", liveRow(id) + nextRow(id) + (M100 ? liveGraph(id) : ""));
       myOv.querySelector("[data-p=day]").insertAdjacentHTML("beforeend", dailyUsers(id));
       OPT.top.next = nextPred(id); draw("top"); markCells(); paintPred();
     });
