@@ -39,11 +39,13 @@ while (y <= Y) {
   console.log(k, rows.map((r) => r[0] + " " + r[1] + "위 " + r[2] + "/" + r[3]).join(" | ") || "-");
   w++; await wait(400);
 }
-// 앨범마다 가장 최근 누적 (차트에서 빠진 뒤에도 마지막 값)
-const tot = {};
-for (const k of Object.keys(db.weeks).sort()) for (const r of db.weeks[k]) tot[r[0]] = { total: r[3], week: k, rank: r[1] };
+// 써클차트의 Total_CNT 는 "그 해 합계"예요 (차트 밖 주까지 포함). 해마다 마지막 값을 더하면 발매 뒤 누적이 돼요
+const tot = {}, yr = {};
+for (const k of Object.keys(db.weeks).sort()) for (const r of db.weeks[k]) { (yr[r[0]] = yr[r[0]] || {})[k.slice(0, 4)] = r[3]; tot[r[0]] = { week: k, rank: r[1] }; }
+for (const a in tot) { tot[a].years = yr[a]; tot[a].total = Object.values(yr[a]).reduce((x, y) => x + y, 0); }
+const changed = JSON.stringify(db.albums) !== JSON.stringify(tot);
 db.albums = tot;
-if (got || !fs.existsSync(FILE)) {
+if (got || changed || !fs.existsSync(FILE)) {
   db.updated = new Date().toISOString();
   fs.mkdirSync("data", { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(db));
 }
