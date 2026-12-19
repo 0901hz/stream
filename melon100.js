@@ -326,6 +326,17 @@
 
   // 열어 둔 채로 정각이 지나면 (3분쯤부터) 새 순위를 알아서 받아요. 이번 시간 순위가 올 때까지 5분마다 다시 확인
   var tryAt = 0;
+  setInterval(function () {   // 곡 그래프를 열어 둔 동안 1분마다 "지금 ○명"과 예측 순위를 새로 받아요
+    if (location.hash !== "#top100" || document.hidden || !pick || pk.hidden || view === "day") return;
+    if (!(date === today() && pickJ && pickJ.hours && Object.keys(pickJ.hours).sort().pop() === hour)) return;
+    var id = pick, h = hour;
+    fetch(LIVE + "/song?id=" + id).then(function (r) { return r.json(); }).then(function (r) {
+      var v = r.live, el = pk.querySelector(".pk-live"); if (!v || id !== pick || h !== hour) return;
+      if (el) el.innerHTML = "지금 <em>" + v.n.toLocaleString() + "</em>명";
+      var o = PRED[id]; PRED[id] = { p: v.p || 0, h: h };
+      if ((v.p || 0) !== (o && o.h === h ? o.p : 0) && !cmps.length && metric === "rank") drawPick();
+    }).catch(function () {});
+  }, 6e4);
   setInterval(function () {
     if (location.hash !== "#top100" || document.hidden || view === "day" || picking || Date.now() - tryAt < 29e4) return;
     var k = kst(), t = k.slice(0, 10), H = k.slice(11, 13);
