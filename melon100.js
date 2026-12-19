@@ -153,9 +153,9 @@
       pk.hidden = false;
       var m = innerWidth < 600, W = Math.max(300, pk.clientWidth - 34), n = p.length, user = metric !== "rank";
       var NR = withP ? n - 2 : n - 1;   // 실제 마지막(현재) 칸
-      var few = n > (m ? 12 : 16), crowd = L >= 3, tap = few || crowd, step = Math.ceil(n / (m ? 6 : 12));
+      var n0 = NR + 1, few = n0 > (m ? 12 : 16), crowd = L >= 3, tap = few || crowd, step = Math.ceil(n0 / (m ? 6 : 12));   // 예측 칸은 세지 않아요
       var PAD = user ? (m ? 20 : 30) : 22, GH = innerWidth > 860 ? 80 : 62;
-      var PR = crowd && user ? PAD + (m ? 64 : 84) : crowd || (n > (m ? 12 : 16) && metric === "rank") ? PAD + 22 : PAD; if (withP) PR = Math.max(PR, PAD + 14); function X(i) { return PAD + i * (W - PAD - PR) / (n - 1); }
+      var PR = crowd && user ? PAD + (m ? 64 : 84) : crowd || (n0 > (m ? 12 : 16) && metric === "rank") ? PAD + 22 : PAD; if (withP) PR = Math.max(PR, PAD + 14); function X(i) { return PAD + i * (W - PAD - PR) / (n - 1); }
       function V(x) { return user ? x.u : x.r; }
       var vs = []; pp.forEach(function (r) { r.forEach(function (x) { if (V(x)) vs.push(V(x)); }); });
       var lo = Math.min.apply(null, vs.concat([1e9])), hi = Math.max.apply(null, vs.concat([0])), sp = user ? Math.max(1, hi - lo) : Math.max(4, hi - lo);
@@ -175,7 +175,7 @@
       if (bare && !user && !crowd) [lo, Math.round((lo + hi) / 2), hi].filter(function (v, k, a) { return a.indexOf(v) === k; }).forEach(function (v) { g += '<text x="' + (W - 2) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end" font-size="9.5" fill="#8a8a92">' + v + "</text>"; });
       p.forEach(function (x, i) {
         g += '<line x1="' + X(i) + '" x2="' + X(i) + '" y1="8" y2="' + (GH + 34) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),' + (i === tipI ? ".28" : ".06") + ')"/>';
-        g += '<text x="' + X(i) + '" y="' + (GH + 52) + '" text-anchor="middle" font-size="' + (m ? 9.5 : 11) + '" fill="' + (i >= NR ? "#1fbf5c" : "#8a8a92") + '">' + (((n - 1 - i) % (few ? step : m && view !== "day" ? 2 : 1)) && i !== tipI ? "" : x.l) + "</text>";
+        g += '<text x="' + X(i) + '" y="' + (GH + 52) + '" text-anchor="middle" font-size="' + (m ? 9.5 : 11) + '" fill="' + (i >= NR ? "#1fbf5c" : "#8a8a92") + '">' + (i <= NR && ((NR - i) % (few ? step : m && view !== "day" ? 2 : 1)) && i !== tipI ? "" : x.l) + "</text>";
       });
       // 위 선은 숫자를 위에, 아래 선은 아래에 (두 곡일 때)
       var av = function (r) { var v = r.map(V).filter(Boolean); return v.length ? v.reduce(function (a, b) { return a + b; }) / v.length : 0; };
@@ -197,10 +197,10 @@
       p.forEach(function (x, i) {
         if (!V(x)) { if (x.has && !L) t += ""; return; }
         if (x.pred) {   // 예측: 현재에서 점선으로 이어요
-          var pw = Math.max(22, String(x.r).length * 7 + 10), px = p[i - 1];
-          var dx = X(i) - X(i - 1), dy = Y(x.r) - Y(px.r), k = 1 - Math.min(pw / 2 / Math.abs(dx || 1e-9), 9 / Math.abs(dy || 1e-9), 1);   // 점선은 상자 가장자리에서 멈춰요
+          var pw = String(x.r).length * 6 + 8, px = p[i - 1];
+          var dx = X(i) - X(i - 1), dy = Y(x.r) - Y(px.r), k = 1 - Math.min(pw / 2 / Math.abs(dx || 1e-9), 8.5 / Math.abs(dy || 1e-9), 1);   // 점선은 상자 가장자리에서 멈춰요
           t = '<path d="M' + X(i - 1).toFixed(1) + " " + Y(px.r).toFixed(1) + "L" + (X(i - 1) + dx * k).toFixed(1) + " " + (Y(px.r) + dy * k).toFixed(1) + '" fill="none" stroke="#1fbf5c" stroke-width="2" stroke-dasharray="4 3"/>' + t +   // 점선은 상자 뒤로
-            '<rect x="' + (X(i) - pw / 2) + '" y="' + (Y(x.r) - 9) + '" width="' + pw + '" height="18" rx="5" fill="rgba(31,191,92,.14)" stroke="#1fbf5c" stroke-width="1.5"/><text x="' + X(i) + '" y="' + (Y(x.r) + 3.8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1fbf5c">' + x.r + "</text>";
+            '<rect x="' + (X(i) - pw / 2) + '" y="' + (Y(x.r) - 8.5) + '" width="' + pw + '" height="17" rx="5" fill="rgba(31,191,92,.14)" stroke="#1fbf5c" stroke-width="1.2"/><text x="' + X(i) + '" y="' + (Y(x.r) + 3.8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1fbf5c">' + x.r + "</text>";
           return;
         }
         ln += (pv === i - 1 ? "L" : "M") + X(i).toFixed(1) + " " + Y(V(x)).toFixed(1); pv = i;
