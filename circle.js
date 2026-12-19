@@ -51,7 +51,7 @@
         Object.keys(yrs).sort().map(function (y) { return '<div class="cc-yd" data-y="' + y + '" hidden>' + vs.map(function (n) { var v = (j.albums[n].years || {})[y]; return v ? "<span>" + ver(n) + " <b>" + f(v) + "</b></span>" : ""; }).join("") + "</div>"; }).join("") + "</div></div>";
     });
     var ws = 0; Object.keys(j.weeks).forEach(function (k) { j.weeks[k].forEach(function (x) { ws += x[2]; }); });   // 주간 차트(100위)에 나온 숫자 단순 합
-    html += '<p class="cc-ft"><i class="cc-i">i</i><span>써클차트 연도별 판매량 합계예요. 단, 위버스반은 차트인 할 때 받은 그 해 누적값이에요.<br>주간 차트 단순 합은 <b>' + f(ws) + "장</b>이에요.</span></p>" +
+    html += '<p class="cc-ft"><i class="cc-i">i</i><span>써클차트가 주는 연도별 누적을 더한 값이에요. 100위 밖 주 판매까지 들어가요.<br>주간 차트 단순 합은 <b>' + f(ws) + "장</b>이에요.</span></p>" +
       '<p class="cc-ft cc-ft2">써클차트 기준 · ' + wkName(L) + " (" + wkDate(L) + ") · 출하량(−반품량) · 매주 목요일 발표</p>";
     return html;
   }
