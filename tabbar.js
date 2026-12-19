@@ -235,7 +235,7 @@
   function scan() {
     busy = false;
     skel();
-    if (!calm) document.querySelectorAll(".ma-c.on > b:not([data-od]), .nc.on > b:not([data-od])").forEach(function (b) { b.setAttribute("data-od", ""); roll(b); });
+    // 순위 숫자가 굴러가는 효과는 뺐어요 (정각에 새 순위가 올 때 헷갈려서)
     pillGo();
   }
   new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(scan); } })

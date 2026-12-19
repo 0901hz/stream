@@ -245,7 +245,11 @@
   });
   fetch("data/melon.json?t=" + Date.now())
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (d) { var c = window.mxCur; db = c && String(c.checked) > String(d.checked) ? c : d; render(); })
+    .then(function (d) {
+      // 실시간 서버에서 받은 새 순위(mxCur/db)가 이미 있으면 파일로 되돌리지 않아요. 파일이 더 새로울 때만 바꿔요
+      var c = db || window.mxCur;
+      db = c && String(c.checked) >= String(d.checked) ? c : d; render();
+    })
     .catch(function () { db = { songs: {}, charts: {} }; render(); });
 
   render();
