@@ -874,7 +874,7 @@
       if (!DB) return;
       var old = sig();
       if (!(LJ && j.hour < LJ.hour)) LJ = j;
-      liveRep(j); liveDb(DB, j);
+      liveRep(j); liveDb(DB, j); mergeMore();   // 멜론이 새 시간으로 바뀌면 이미 받아 둔 HOT·벅스·플로도 바로 합쳐요
       if (sig() !== old) show();
     }).catch(function () {});
   }

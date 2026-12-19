@@ -104,10 +104,11 @@
     MJ = MJ || fetch("data/melon.json?t=" + Math.floor(Date.now() / 6e4)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     return Promise.all(ds.map(function (d) { return d < START ? null : hr(d); }).concat([MJ])).then(function (a) {
       var out = [], H = +hour, jh = (a[a.length - 1] && a[a.length - 1].songs && a[a.length - 1].songs[id] || {}).history || {};   // 정국 곡은 멜론 기록(2주)으로 빈 시간을 채워요
-      for (var k = span - 1; k >= 0; k--) {
+      for (var k = span - 1; k >= (off ? -1 : 0); k--) {
         var t = H - k - off, dI = back + Math.floor(t / 24), j = a[dI], hh = ((t % 24) + 24) % 24, h = (hh < 10 ? "0" : "") + hh, row = j && j.hours[h] ? map(j.hours[h])[id] : null;
         out.push({ l: k ? (hh ? h + "시" : +shift(date, dI - back).slice(8) + "일") : "현재", r: row ? row[1] : (jh[shift(date, dI - back) + " " + h] || null), u: row ? row[2] : null, has: !!(j && j.hours[h]) || (shift(date, dI - back) + " " + h) in jh, hh: hh });
       }
+      if (off) out[out.length - 1].nx = 1;   // 예측 칸에 맞춰 그릴 다음 시간
       return out;
     });
   }
@@ -147,6 +148,8 @@
       var isNow = !day && date === today() && pickJ && pickJ.hours && Object.keys(pickJ.hours).sort().pop() === hour, pr = PRED[id];
       var withP = isNow && live && metric === "rank" && pr && pr.h === hour && p.length && p[p.length - 1].r;
       if (withP) { p = p.concat([{ l: "예측", r: pr.p, pred: 1 }]); pp[0] = p; }
+      pp.forEach(function (r, k) { if (k && r.length && r[r.length - 1].nx && !withP) pp[k] = r.slice(0, -1); });   // 예측이 없으면 어제 다음 시간도 빼요
+      qs = pp.slice(1);
       pk.hidden = false;
       var m = innerWidth < 600, W = Math.max(300, pk.clientWidth - 34), n = p.length, user = metric !== "rank";
       var NR = withP ? n - 2 : n - 1;   // 실제 마지막(현재) 칸
@@ -194,9 +197,10 @@
       p.forEach(function (x, i) {
         if (!V(x)) { if (x.has && !L) t += ""; return; }
         if (x.pred) {   // 예측: 현재에서 점선으로 이어요
-          var pw = String(x.r).length * 6 + 8, px = p[i - 1];
-          t += '<path d="M' + X(i - 1).toFixed(1) + " " + Y(px.r).toFixed(1) + "L" + X(i).toFixed(1) + " " + Y(x.r).toFixed(1) + '" fill="none" stroke="#1fbf5c" stroke-width="2" stroke-dasharray="4 3"/>' +
-            '<rect x="' + (X(i) - pw / 2) + '" y="' + (Y(x.r) - 8.5) + '" width="' + pw + '" height="17" rx="5" fill="none" stroke="#1fbf5c" stroke-width="1.5"/><text x="' + X(i) + '" y="' + (Y(x.r) + 3.8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1fbf5c">' + x.r + "</text>";
+          var pw = Math.max(22, String(x.r).length * 7 + 10), px = p[i - 1];
+          var dx = X(i) - X(i - 1), dy = Y(x.r) - Y(px.r), k = 1 - Math.min(pw / 2 / Math.abs(dx || 1e-9), 9 / Math.abs(dy || 1e-9), 1);   // 점선은 상자 가장자리에서 멈춰요
+          t = '<path d="M' + X(i - 1).toFixed(1) + " " + Y(px.r).toFixed(1) + "L" + (X(i - 1) + dx * k).toFixed(1) + " " + (Y(px.r) + dy * k).toFixed(1) + '" fill="none" stroke="#1fbf5c" stroke-width="2" stroke-dasharray="4 3"/>' + t +   // 점선은 상자 뒤로
+            '<rect x="' + (X(i) - pw / 2) + '" y="' + (Y(x.r) - 9) + '" width="' + pw + '" height="18" rx="5" fill="rgba(31,191,92,.14)" stroke="#1fbf5c" stroke-width="1.5"/><text x="' + X(i) + '" y="' + (Y(x.r) + 3.8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1fbf5c">' + x.r + "</text>";
           return;
         }
         ln += (pv === i - 1 ? "L" : "M") + X(i).toFixed(1) + " " + Y(V(x)).toFixed(1); pv = i;
