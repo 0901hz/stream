@@ -37,7 +37,8 @@
         '<div class="cc-r"><div class="cc-bar">' + bar + '</div><ul class="cc-leg">' + leg + "</ul>" +
         '<div class="cc-yr">' + Object.keys(yrs).sort().map(function (y) { return "<span><i>" + y + "년</i>" + f(yrs[y]) + "</span>"; }).join("") + "</div></div></div>";
     });
-    html += '<p class="cc-ft">써클차트 기준 · ' + wkName(L) + " (" + wkDate(L) + ") · 출하량(−반품량) · 매주 목요일 발표<br>누적은 해마다 합계를 더한 값이에요.</p>";
+    var ws = 0; Object.keys(j.weeks).forEach(function (k) { j.weeks[k].forEach(function (x) { ws += x[2]; }); });   // 주간 차트(100위)에 나온 숫자 단순 합
+    html += '<p class="cc-ft"><i class="cc-i">i</i><span>써클차트 연도별 판매량 합계예요. 100위 밖 주 판매까지 들어가요.<br>주간 차트 단순 합은 <b>' + f(ws) + "장</b>이에요. (" + wkName(L) + " 기준)</span></p>";
     return html;
   }
   document.head.insertAdjacentHTML("beforeend", "<style>" +
@@ -50,6 +51,7 @@
     "#stCircle .cc-leg{list-style:none;margin:12px 0 0;padding:0}#stCircle .cc-leg li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13.5px}#stCircle .cc-leg li>i{width:8px;height:8px;border-radius:50%}#stCircle .cc-leg span{min-width:44px;color:var(--muted)}#stCircle .cc-leg b{margin-left:auto;font-variant-numeric:tabular-nums}#stCircle .cc-leg em{width:52px;text-align:right;font-style:normal;font-size:12px;color:var(--muted)}" +
     "#stCircle .cc-yr{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(var(--fg-rgb,255,255,255),.08)}#stCircle .cc-yr span{padding:8px 6px;border-radius:12px;background:rgba(var(--fg-rgb,255,255,255),.05);font-size:13px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}#stCircle .cc-yr i{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-bottom:1px}" +
         "@media(min-width:860px){#stCircle{max-width:none}#stCircle .cc-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center;padding:24px 28px}#stCircle .cc-card .cc-big{margin-bottom:0}#stCircle .cc-big b{font-size:30px}}" +
+    "#stCircle .cc-ft{display:flex;gap:6px;align-items:flex-start}#stCircle .cc-i{flex:none;display:inline-grid;place-items:center;width:14px;height:14px;margin-top:2px;border:1px solid currentColor;border-radius:50%;font-size:9.5px;font-weight:700;font-style:normal;line-height:1}#stCircle .cc-ft b{font-weight:700;color:var(--text,inherit)}" +
     "#stCircle .cc-ft{margin:2px 2px 0;font-size:11.5px;line-height:1.6;color:var(--muted)}" +
     "</style>");
   fetch("data/circle.json?t=" + Math.floor(Date.now() / 36e5)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { J = j || false; render(); }).catch(function () { J = false; render(); });
