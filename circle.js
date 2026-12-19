@@ -19,12 +19,17 @@
     if (location.hash === "#album") document.getElementById("stDate").textContent = window.stDates.album;
     box.innerHTML = total(J);
   }
-  box.addEventListener("click", function (e) {   // 연도 상자를 누르면 그 해 버전별 숫자를 펼쳐요
+  // 연도 상자: 마우스를 올리면(PC) 또는 손으로 누르면(폰) 그 해 버전별 숫자가 아래에 떠요
+  function yShow(b, show) {
+    var card = b.closest(".cc-card");
+    [].forEach.call(card.querySelectorAll(".cc-yr button"), function (x) { x.setAttribute("aria-pressed", String(show && x === b)); });
+    [].forEach.call(card.querySelectorAll(".cc-yd"), function (x) { x.hidden = !show || x.dataset.y !== b.dataset.y; });
+  }
+  box.addEventListener("pointerover", function (e) { var b = e.target.closest(".cc-yr button"); if (b && e.pointerType === "mouse") yShow(b, true); });
+  box.addEventListener("pointerout", function (e) { var r = e.target.closest(".cc-yr"); if (r && e.pointerType === "mouse" && !r.contains(e.relatedTarget)) { var b = r.querySelector("button"); if (b) yShow(b, false); } });
+  box.addEventListener("click", function (e) {
     var b = e.target.closest(".cc-yr button"); if (!b) return;
-    var card = b.closest(".cc-card"), on = b.getAttribute("aria-pressed") === "true";
-    [].forEach.call(card.querySelectorAll(".cc-yr button"), function (x) { x.setAttribute("aria-pressed", "false"); });
-    [].forEach.call(card.querySelectorAll(".cc-yd"), function (x) { x.hidden = on || x.dataset.y !== b.dataset.y; });
-    if (!on) b.setAttribute("aria-pressed", "true");
+    yShow(b, b.getAttribute("aria-pressed") !== "true" || e.pointerType === "mouse");
   });
   function total(j) {
     if (!j || !j.albums) return '<p class="lv-empty">' + (J === null ? "불러오는 중..." : "기록을 불러오지 못했어요.") + "</p>";
