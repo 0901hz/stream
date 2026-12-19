@@ -136,24 +136,30 @@
     picking = false; sel = []; marks(); bar(); drawPick(); if (go) pk.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   addEventListener("hashchange", bar);   // 비교 곡 색 (최대 3곡)
+  var PRED = {};   // 곡별 다음 시간 예측 순위 (실시간 서버)
   function drawPick() {
     var id = pick, s = (pickJ && pickJ.songs[id]) || {}, my = ++seqP;
     var day = view === "day", tc = day ? dcmp : tcmp, live = !cmps.length, others = live ? (tc ? [pts(id, tc)] : []) : cmps.map(function (c) { return pts(c); });
     Promise.all([pts(id)].concat(others)).then(function (pp) {
       if (my !== seqP) return;
       var p = pp[0], qs = pp.slice(1), L = pp.length;
+      // 멜론 앱처럼 "현재" 다음에 예측 순위를 점선으로 (한 곡 · 순위 · 지금 시간을 볼 때만)
+      var isNow = !day && date === today() && pickJ && pickJ.hours && Object.keys(pickJ.hours).sort().pop() === hour, pr = PRED[id];
+      var withP = isNow && live && metric === "rank" && pr && pr.h === hour && p.length && p[p.length - 1].r;
+      if (withP) { p = p.concat([{ l: "예측", r: pr.p, pred: 1 }]); pp[0] = p; }
       pk.hidden = false;
       var m = innerWidth < 600, W = Math.max(300, pk.clientWidth - 34), n = p.length, user = metric !== "rank";
+      var NR = withP ? n - 2 : n - 1;   // 실제 마지막(현재) 칸
       var few = n > (m ? 12 : 16), crowd = L >= 3, tap = few || crowd, step = Math.ceil(n / (m ? 6 : 12));
       var PAD = user ? (m ? 20 : 30) : 22, GH = innerWidth > 860 ? 80 : 62;
-      var PR = crowd && user ? PAD + (m ? 64 : 84) : crowd || (n > (m ? 12 : 16) && metric === "rank") ? PAD + 22 : PAD; function X(i) { return PAD + i * (W - PAD - PR) / (n - 1); }
+      var PR = crowd && user ? PAD + (m ? 64 : 84) : crowd || (n > (m ? 12 : 16) && metric === "rank") ? PAD + 22 : PAD; if (withP) PR = Math.max(PR, PAD + 14); function X(i) { return PAD + i * (W - PAD - PR) / (n - 1); }
       function V(x) { return user ? x.u : x.r; }
       var vs = []; pp.forEach(function (r) { r.forEach(function (x) { if (V(x)) vs.push(V(x)); }); });
       var lo = Math.min.apply(null, vs.concat([1e9])), hi = Math.max.apply(null, vs.concat([0])), sp = user ? Math.max(1, hi - lo) : Math.max(4, hi - lo);
       function Y(v) { return user ? 20 + (1 - (v - lo) / sp) * (GH - 4) : 18 + (v - lo) / sp * GH; }
       function F(v) { return user ? man(v) : v; }
       function pct(r, i) { if (!user) return ""; for (var k = i - 1; k >= 0; k--) if (V(r[k])) { var d = (V(r[i]) - V(r[k])) / V(r[k]) * 100; return " " + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d).toFixed(1) + "%"; } return ""; }   // 확대돼 보여도 실제 크기를 알 수 있게
-      function lastV(r) { for (var q2 = r.length - 1; q2 >= 0; q2--) if (V(r[q2])) return q2; return -1; }   // 마지막 날 값이 아직 없으면 그 전날
+      function lastV(r) { for (var q2 = r.length - 1; q2 >= 0; q2--) if (V(r[q2]) && !r[q2].pred) return q2; return -1; }   // 마지막 날 값이 아직 없으면 그 전날
       function lab(i, r) {   // 숫자를 적을지: 많으면 마지막 날·누른 날만
         if (i === tipI) return !tap;   // 누른 날 숫자는 그래프 아래 줄에
         if (crowd) return i === lastV(r);
@@ -166,7 +172,7 @@
       if (bare && !user && !crowd) [lo, Math.round((lo + hi) / 2), hi].filter(function (v, k, a) { return a.indexOf(v) === k; }).forEach(function (v) { g += '<text x="' + (W - 2) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end" font-size="9.5" fill="#8a8a92">' + v + "</text>"; });
       p.forEach(function (x, i) {
         g += '<line x1="' + X(i) + '" x2="' + X(i) + '" y1="8" y2="' + (GH + 34) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),' + (i === tipI ? ".28" : ".06") + ')"/>';
-        g += '<text x="' + X(i) + '" y="' + (GH + 52) + '" text-anchor="middle" font-size="' + (m ? 9.5 : 11) + '" fill="' + (i === n - 1 ? "#1fbf5c" : "#8a8a92") + '">' + (((n - 1 - i) % (few ? step : m && view !== "day" ? 2 : 1)) && i !== tipI ? "" : x.l) + "</text>";
+        g += '<text x="' + X(i) + '" y="' + (GH + 52) + '" text-anchor="middle" font-size="' + (m ? 9.5 : 11) + '" fill="' + (i >= NR ? "#1fbf5c" : "#8a8a92") + '">' + (((n - 1 - i) % (few ? step : m && view !== "day" ? 2 : 1)) && i !== tipI ? "" : x.l) + "</text>";
       });
       // 위 선은 숫자를 위에, 아래 선은 아래에 (두 곡일 때)
       var av = function (r) { var v = r.map(V).filter(Boolean); return v.length ? v.reduce(function (a, b) { return a + b; }) / v.length : 0; };
@@ -187,8 +193,14 @@
       var ln = "", pv = null, t = "";
       p.forEach(function (x, i) {
         if (!V(x)) { if (x.has && !L) t += ""; return; }
+        if (x.pred) {   // 예측: 현재에서 점선으로 이어요
+          var pw = String(x.r).length * 6 + 8, px = p[i - 1];
+          t += '<path d="M' + X(i - 1).toFixed(1) + " " + Y(px.r).toFixed(1) + "L" + X(i).toFixed(1) + " " + Y(x.r).toFixed(1) + '" fill="none" stroke="#1fbf5c" stroke-width="2" stroke-dasharray="4 3"/>' +
+            '<rect x="' + (X(i) - pw / 2) + '" y="' + (Y(x.r) - 8.5) + '" width="' + pw + '" height="17" rx="5" fill="none" stroke="#1fbf5c" stroke-width="1.5"/><text x="' + X(i) + '" y="' + (Y(x.r) + 3.8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1fbf5c">' + x.r + "</text>";
+          return;
+        }
         ln += (pv === i - 1 ? "L" : "M") + X(i).toFixed(1) + " " + Y(V(x)).toFixed(1); pv = i;
-        var last = i === n - 1;
+        var last = i === NR;
         if (user && crowd && i === lastV(p)) { ends.push({ y: Y(x.u), c: "#1fbf5c", v: man(x.u), p: pct(p, i) }); t += '<circle cx="' + X(i) + '" cy="' + Y(x.u) + '" r="4.5" fill="#1fbf5c"/>'; }
         else if (user) t += '<circle cx="' + X(i) + '" cy="' + Y(x.u) + '" r="' + (last || i === tipI ? 4.5 : 3.5) + '" fill="#1fbf5c"/>' + (lab(i, p) ? '<text x="' + X(i) + '" y="' + (Y(x.u) + (mainUp ? -8 : 16)) + '" text-anchor="middle" font-size="' + (m ? 9 : 11) + '" font-weight="700" fill="#1fbf5c">' + man(x.u) + (i === lastV(p) ? pct(p, i) : "") + "</text>" : "");
         else if ((!crowd && !few) || lab(i, p)) { var w = String(x.r).length * 6 + 8; t += '<rect x="' + (X(i) - w / 2) + '" y="' + (Y(x.r) - 8.5) + '" width="' + w + '" height="17" rx="5" fill="' + (last || L > 1 ? "#1fbf5c" : "#6b6b73") + '"/><text x="' + X(i) + '" y="' + (Y(x.r) + 3.8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">' + x.r + "</text>"; }
@@ -203,7 +215,7 @@
       if (tap) p.forEach(function (x, i) { out += '<rect data-ti="' + i + '" x="' + (X(i) - (W - PAD - PR) / (n - 1) / 2) + '" y="0" width="' + (W - PAD - PR) / (n - 1) + '" height="' + (GH + 58) + '" fill="transparent" style="cursor:pointer"/>'; });
       var names = live ? [{ t: "최근 " + span + (day ? "일" : "시간") }].concat(tc ? [{ t: day ? "지난주 같은 요일" : tc === 24 ? "어제 같은 시간" : "지난주 같은 시간" }] : []) : [s].concat(cmps.map(function (c) { return pickJ.songs[c] || {}; })), cols = ["#1fbf5c"].concat(live ? ["#8a8a92"] : CC);
       var tip = tap && tipI >= 0 ? '<p class="pk-tip"><b>' + p[tipI].l + "</b>" + pp.map(function (r, k) { var v = V(r[tipI]); return '<span><i style="background:' + cols[k] + '"></i>' + (v ? F(v) + (user ? "" : "위") : "-") + "</span>"; }).join("") + "</p>" : "";
-      var now = p[n - 1].r;
+      var now = p[NR].r;
       var head = "", ord = null;
       function vsRow(o, val, note) {   // 앨범 줄 · 곡 이름 아래 숫자 · ⓘ 설명
         var any = o.some(function (x) { return val(x); });
@@ -229,6 +241,8 @@
       if (NOW) fetch(LIVE + "/song?id=" + id).then(function (r) { return r.json(); }).then(function (r) {
         var v = r.live, el = pk.querySelector(".pk-live"); if (!v || !el || my !== seqP) return;
         el.innerHTML = "지금 <em>" + v.n.toLocaleString() + "</em>명";
+        var o = PRED[id]; PRED[id] = { p: v.p || 0, h: hour };
+        if (v.p && (!o || o.p !== v.p || o.h !== hour) && !cmps.length && metric === "rank" && view !== "day") drawPick();   // 예측이 새로 오면 그래프에 넣어요
       }).catch(function () {});
       if (head && NOW) {
         var NN = {}, ps = [id].concat(cmps).map(function (x) { return fetch(LIVE + "/song?id=" + x).then(function (r) { return r.json(); }).then(function (r) { if (r.live) NN[x] = r.live.n; }).catch(function () {}); });
@@ -305,6 +319,29 @@
     [].forEach.call($(".mx-seg").children, function (b) { b.setAttribute("aria-pressed", b.dataset.v === view); });
     if (view === "day") drawDay(); else drawLive();
   }
+
+  // 열어 둔 채로 정각이 지나면 (3분쯤부터) 새 순위를 알아서 받아요. 이번 시간 순위가 올 때까지 5분마다 다시 확인
+  var tryAt = 0;
+  setInterval(function () {
+    if (location.hash !== "#top100" || document.hidden || view === "day" || picking || Date.now() - tryAt < 29e4) return;
+    var k = kst(), t = k.slice(0, 10), H = k.slice(11, 13);
+    if (+k.slice(14, 16) < 3) return;
+    var c = C["melon100" + t];
+    (c ? c.p : Promise.resolve(null)).then(function (j0) {
+      var h0 = hours(j0), last = h0[h0.length - 1];
+      if (last === H) return;   // 이미 이번 시간 순위가 있어요
+      tryAt = Date.now();
+      return Promise.resolve(date ? hr(date) : null).then(function (jd) {
+        var hd = hours(jd), at = !date || hour === hd[hd.length - 1];   // 맨 마지막 시간을 보고 있었나
+        delete C["melon100" + t];
+        return hr(t).then(function (j) {
+          var h = hours(j); if (!h.length || h[h.length - 1] === last) return;
+          if (at) { date = t; hour = "last"; }
+          if (!picking && view !== "day") draw();
+        });
+      });
+    });
+  }, 3e4);
 
   // 곡 창 (정국 곡은 원래 있는 자세한 창)
   var ov = null;
