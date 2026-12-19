@@ -1,0 +1,36 @@
+name: update-circle
+on:
+  schedule:
+    - cron: "23 4,9 * * 4"   # 목요일 13:23, 18:23 (써클차트 주간 발표 뒤)
+    - cron: "23 1 * * 5"     # 금요일 10:23 (놓친 경우)
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "1 = 2023년부터 전부 다시 채우기"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/update-circle.mjs
+        env:
+          CIRCLE_PAGE: ${{ secrets.CIRCLE_PAGE }}
+          CIRCLE_API: ${{ secrets.CIRCLE_API }}
+          BACKFILL: ${{ github.event.inputs.backfill }}
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/circle.json
+          git commit -m "update circle" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep 5
+          done
+          exit 1
