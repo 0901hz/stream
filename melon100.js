@@ -146,7 +146,7 @@
       var p = pp[0], qs = pp.slice(1), L = pp.length;
       // 멜론 앱처럼 "현재" 다음에 예측 순위를 점선으로 (한 곡 · 순위 · 지금 시간을 볼 때만)
       var isNow = !day && date === today() && pickJ && pickJ.hours && Object.keys(pickJ.hours).sort().pop() === hour, pr = PRED[id];
-      var withP = isNow && live && metric === "rank" && pr && pr.h === hour && p.length && p[p.length - 1].r;
+      var withP = isNow && live && metric === "rank" && pr && pr.p && pr.h === hour && p.length && p[p.length - 1].r;
       if (withP) { p = p.concat([{ l: "예측", r: pr.p, pred: 1 }]); pp[0] = p; }
       pp.forEach(function (r, k) { if (k && r.length && r[r.length - 1].nx && !withP) pp[k] = r.slice(0, -1); });   // 예측이 없으면 어제 다음 시간도 빼요
       qs = pp.slice(1);
