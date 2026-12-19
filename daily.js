@@ -5,7 +5,7 @@
   css.textContent = [
     ".dl-h{margin:22px 0 4px;font-size:19px;font-weight:800}.dl-h:first-child{margin-top:4px}",
     ".dl-sub{margin: 0 0 12px;color: var(--L-fg-9aa0ad, #9aa0ad);font-size: 13px}",
-    ".dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}",
+    ".dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(300px,calc((100% - 12px) / 2)),1fr));gap:12px;align-items:start}",   // 실시간 탭처럼 PC에서는 두 장이 폭을 꽉 채워요
     ".dl-sh{margin-left: auto;flex: none;display: inline-flex;align-items: center;gap: 3px;padding: 3px 9px;font: inherit;font-size: 11.5px;font-weight: 600;color: var(--L-fg-c8c8ce, #c8c8ce);background: rgba(var(--fg-rgb, 255, 255, 255), calc(.06 * var(--wk, 1)));border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.12 * var(--wk, 1)));border-radius: 99px;cursor: pointer}.dl-sh:hover{color: var(--L-fg-ffffff, #fff);background: rgba(var(--fg-rgb, 255, 255, 255), calc(.1 * var(--wk, 1)))}.dl-sh svg{width: 13px;height: 13px}",
     ".dl-sh.wide{display:flex;width:max-content;margin:10px 12px 14px auto}",
     ".dl-card{background: var(--L-bg-17171b, #17171b);border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.08 * var(--wk, 1)));border-radius: 16px;overflow: hidden}",
@@ -231,7 +231,7 @@
       function cols() {   // 보이는 날짜 칸이 반만 잘리지 않게 칸 너비를 맞춰요
         if (!lab) return;
         if (!lw) { lab.style.minWidth = ""; lw = Math.ceil(lab.getBoundingClientRect().width); }
-        var room = t.clientWidth - 40 - lw, n = Math.min(ths.length - 1, Math.max(7, Math.floor(room / 42)));
+        var room = t.clientWidth - 40 - lw, n = Math.min(ths.length - 1, Math.max(7, Math.floor(room / 38)));   // 칸 너비는 그전(약 35px)처럼 두고, 넓으면 날짜를 더 보여 줘요
         step = Math.floor(room / n);
         if (ths.length - 1 <= n) step = Math.min(step, 60);
         var w = lw + (ths.length - 1 > n ? room - step * n : 0);
