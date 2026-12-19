@@ -60,6 +60,7 @@
       <a href="#daily" data-id="daily" style="--c:#d98a2b"><i></i><b>일간</b><span>국내 · 해외</span></a>
       <a href="#spotify" data-id="spotify" style="--c:#0f9d8a"><i></i><b>스트리밍</b><span>스포티파이 누적</span></a>
       <a href="#top100" data-id="top100" style="--c:#1fa24f"><i></i><b>멜론</b><span>TOP100 전체</span></a>
+      <a href="#album" data-id="album" style="--c:#8b7bff"><i></i><b>써클</b><span>앨범 판매량</span></a>
     </div>
 
     <section id="stSpotify" class="st-pane" hidden>
@@ -79,6 +80,7 @@
     </section>
 
     <section id="stM100" class="st-pane" hidden></section>
+    <section id="stCircle" class="st-pane" hidden></section>
 
     <section id="stMelon" class="st-pane">
       <div class="mx-seg" id="maSeg" role="group" aria-label="보기 방식">
@@ -107,19 +109,21 @@
     var SUB = { spotify: "스포티파이 곡별 누적 스트리밍과 일간 증가량이에요. 원곡만 모았어요.", daily: "멜론 · 지니 · 벅스 일간 순위와 애플 뮤직 · 스포티파이 나라별 일간 순위예요.",
         top100: "",
         top100d: "",
+        album: "써클차트 앨범 판매량이에요. 버전별 숫자를 합쳐서 보여 줘요.",
         melon: "실시간 차트에 오른 발매곡과 참여곡이에요. 차트 칸을 누르면 순위 기록이 열려요." };
     window.stRender = function () {
-      var h = location.hash.replace("#", ""), id = h === "spotify" || h === "daily" || h === "top100" ? h : "melon";
+      var h = location.hash.replace("#", ""), id = h === "spotify" || h === "daily" || h === "top100" || h === "album" ? h : "melon";
       document.getElementById("stSpotify").hidden = id !== "spotify";
       document.getElementById("stMelon").hidden = id !== "melon";
       document.getElementById("stDaily").hidden = id !== "daily";
       document.getElementById("stM100").hidden = id !== "top100";
+      document.getElementById("stCircle").hidden = id !== "album";
       var sb = document.getElementById("stSub"); sb.textContent = SUB[id === "top100" && window.m100View === "day" ? "top100d" : id]; sb.hidden = !sb.textContent;   // 멜론 탭: 실시간/일간에 맞춰
       document.getElementById("stDate").textContent = window.stDates[id === "top100" ? "m100" : id] || "";
       document.querySelectorAll("#stTabs a").forEach(function (a) {
         if (a.dataset.id === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
       });
-      document.title = ({ melon: "실시간", daily: "일간", spotify: "스포티파이", top100: "멜론 TOP100" })[id] + " 차트 - 정국 음원정보팀";
+      document.title = ({ melon: "실시간", daily: "일간", spotify: "스포티파이", top100: "멜론 TOP100", album: "써클 앨범 판매량" })[id] + " 차트 - 정국 음원정보팀";
     };
     window.addEventListener("hashchange", function () { window.stRender(); window.scrollTo(0, 0); });
     window.stRender();
@@ -131,7 +135,8 @@
   <script src="itunes-globe.js?v=1213"></script>
   <script src="albums-data.js?v=4"></script>
   <script src="daily.js?v=1213"></script>
-  <script src="melon100.js?v=1220e"></script>
+  <script src="melon100.js?v=1220g"></script>
+  <script src="circle.js?v=1219c"></script>
 
   <script type="module">
     const ID = "6HaGTQPmzraVmaVxvz6EUc";
