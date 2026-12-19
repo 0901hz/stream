@@ -39,6 +39,24 @@ while (y <= Y) {
   console.log(k, rows.map((r) => r[0] + " " + r[1] + "위 " + r[2] + "/" + r[3]).join(" | ") || "-");
   w++; await wait(400);
 }
+// 누적 새로 받기: 그 해 누적은 "요청한 순간까지" 값이라, 버전마다 올해 마지막으로 든 주차를 다시 받으면
+// 100위 밖이던 주의 판매도 더해진 최신 누적이 와요 (1월에는 지난해 최종값도 한 번 더 받아요)
+const years = [String(Y)].concat(now.getUTCMonth() === 0 ? [String(Y - 1)] : []), again = new Set();
+for (const yy of years) {
+  const lastWk = {};
+  for (const k of Object.keys(db.weeks).sort()) if (k.startsWith(yy)) for (const r of db.weeks[k]) lastWk[r[0]] = k;
+  Object.values(lastWk).forEach((k) => again.add(k));
+}
+for (const k of [...again].sort()) {
+  const [yy, ww] = k.split("-").map(Number), rows = await week(yy, ww);
+  if (!rows) { console.log(k, "다시 받기 실패"); continue; }
+  for (const r of rows) {
+    const old = (db.weeks[k] || []).find((x) => x[0] === r[0]);
+    if (old && old[3] !== r[3]) console.log("누적 갱신", k, r[0], old[3], "→", r[3]);
+  }
+  db.weeks[k] = rows; await wait(400);
+}
+
 // 써클차트의 Total_CNT 는 "그 해 합계"예요 (차트 밖 주까지 포함). 해마다 마지막 값을 더하면 발매 뒤 누적이 돼요
 const tot = {}, yr = {};
 for (const k of Object.keys(db.weeks).sort()) for (const r of db.weeks[k]) { (yr[r[0]] = yr[r[0]] || {})[k.slice(0, 4)] = r[3]; tot[r[0]] = { week: k, rank: r[1] }; }
