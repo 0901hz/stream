@@ -51,7 +51,7 @@
         Object.keys(yrs).sort().map(function (y) { return '<div class="cc-yd" data-y="' + y + '" hidden>' + vs.map(function (n) { var v = (j.albums[n].years || {})[y]; return v ? "<span>" + ver(n) + " <b>" + f(v) + "</b></span>" : ""; }).join("") + "</div>"; }).join("") + "</div></div>";
     });
     var ws = 0; Object.keys(j.weeks).forEach(function (k) { j.weeks[k].forEach(function (x) { ws += x[2]; }); });   // 주간 차트(100위)에 나온 숫자 단순 합
-    html += '<p class="cc-ft"><i class="cc-i">i</i><span>써클차트 연도별 판매량 합계예요. 100위 밖 주 판매까지 들어가요.<br>주간 차트 단순 합은 <b>' + f(ws) + "장</b>이에요.</span></p>" +
+    html += '<p class="cc-ft"><i class="cc-i">i</i><span>써클차트 연도별 판매량 합계예요. 단, 위버스반은 차트인 할 때 받은 그 해 누적값이에요.<br>주간 차트 단순 합은 <b>' + f(ws) + "장</b>이에요.</span></p>" +
       '<p class="cc-ft cc-ft2">써클차트 기준 · ' + wkName(L) + " (" + wkDate(L) + ") · 출하량(−반품량) · 매주 목요일 발표</p>";
     return html;
   }
@@ -66,7 +66,7 @@
     "#stCircle .cc-yr button[aria-pressed=true]{border-color:rgba(var(--fg-rgb,255,255,255),.35)}#stCircle .cc-yd{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(var(--fg-rgb,255,255,255),.04);font-size:12.5px;color:var(--muted)}#stCircle .cc-yd[hidden]{display:none}#stCircle .cc-yd b{color:var(--text,inherit);font-variant-numeric:tabular-nums}" +
     "#stCircle .cc-yr{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(var(--fg-rgb,255,255,255),.08)}#stCircle .cc-yr button{font:inherit;color:inherit;border:1px solid transparent;cursor:pointer;padding:8px 6px;border-radius:12px;background:rgba(var(--fg-rgb,255,255,255),.05);font-size:13px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}#stCircle .cc-yr i{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-bottom:1px}" +
         "@media(min-width:860px){#stCircle{max-width:none}#stCircle .cc-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center;padding:24px 28px}#stCircle .cc-card .cc-big{margin-bottom:0}#stCircle .cc-big b{font-size:30px}}" +
-    "#stCircle .cc-ft2{display:block!important;margin-top:4px!important;padding-left:20px}" +
+    "#stCircle .cc-ft{word-break:keep-all}#stCircle .cc-ft2{display:block!important;margin-top:4px!important;padding-left:20px}" +
     "#stCircle .cc-ft{display:flex;gap:6px;align-items:flex-start}#stCircle .cc-i{flex:none;display:inline-grid;place-items:center;width:14px;height:14px;margin-top:2px;border:1px solid currentColor;border-radius:50%;font-size:9.5px;font-weight:700;font-style:normal;line-height:1}#stCircle .cc-ft b{font-weight:700;color:var(--text,inherit)}" +
     "#stCircle .cc-ft{margin:2px 2px 0;font-size:11.5px;line-height:1.6;color:var(--muted)}" +
     "</style>");
