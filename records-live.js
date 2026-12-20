@@ -28,7 +28,7 @@
     ".hg-pill.old{display: none}.hg-pills.show-old .hg-pill.old{display: inline-block}.hg-more{flex: none;padding: 6px 11px;font: inherit;font-size: 12px;font-weight: 600;color: var(--L-fg-a8a8b0, #a8a8b0);background: none;border: 1px dashed rgba(var(--fg-rgb, 255, 255, 255), calc(.2 * var(--wk, 1)));border-radius: 99px;cursor: pointer}",
     ".dt-dmore,.dt-more{display: block;width: 100%;margin: 8px 0 0;padding: 9px;font: inherit;font-size: 12.5px;font-weight: 600;color: var(--L-fg-a8a8b0, #a8a8b0);background: rgba(var(--fg-rgb, 255, 255, 255), calc(.04 * var(--wk, 1)));border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.08 * var(--wk, 1)));border-radius: 12px;cursor: pointer}.dt-more:hover{color: var(--L-fg-ffffff, #fff)}",
     ".dt-sec2.has-ord{gap: 0;min-width: 0}.dt-sec2.has-ord small{flex: 1 1 auto;min-width: 0;margin-left: 12px;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;text-align: right;font-size: 11.5px;font-weight: 500;color: var(--L-fg-7a7a82, #7a7a82)}.dt-sec2.has-ord .dt-ord{flex: none;margin-left: 10px}.dt-sec2.has-ord .hg-share{flex: none;margin-left: 8px}",
-    "@media (max-width:600px){.dt-sec2.has-ord small,.dt-sec2.has-ord .dt-ord{display:none}.dt-sec2.has-ord .hg-share{margin-left:auto}}",
+    "@media (max-width:600px){.dt-sec2.has-ord .dt-ord{display:none}.dt-sec2.has-ord small{margin:0 8px 0 10px;font-size:11px}.dt-sec2.has-ord .hg-share{margin-left:auto}}",
     ".dt-days{display: flex;flex-wrap: wrap;gap: 5px;margin: 8px 0 8px}.dt-dp{padding: 4px 11px;font: inherit;font-size: 12px;color: var(--L-fg-a8a8b0, #a8a8b0);background: none;border: 1px solid var(--L-bd-3a3a42, #3a3a42);border-radius: 99px;cursor: pointer}.dt-dp.on{color: var(--L-fg-141416, #141416);font-weight: 700;background: var(--L-bg-6fb1ff, #6fb1ff);border-color: var(--L-bd-6fb1ff, #6fb1ff)}@media (min-width:601px){.dt-days{display: none}}",
     ".dt-sec2 .hg-share{gap: 3px;padding: 3px 9px;font-size: 11.5px}.dt-sec2 .hg-share svg{width: 13px;height: 13px}.dt-sec2{margin-top: 30px}.dt-sec{margin: 0 0 8px;font-size: 14px;font-weight: 800;color: var(--L-fg-e8ecf5, #e8ecf5)}",
     "@media (max-width:600px){.dt-hero img{width:64px;height:64px}.dt-hero h3{font-size:17px}.dt-stats{flex-wrap:wrap}.dt-st{flex:1 1 30%;padding:6px 8px}.dt-st b{font-size:16px}}",
@@ -37,6 +37,7 @@
     ".dt-sub{margin: 0 0 16px;color: var(--L-fg-9a9aa2, #9a9aa2);font-size: 14px}",
     ".dt-box h4{margin: 20px 0 8px;font-size: 15px;color: var(--L-fg-cfcfd4, #cfcfd4)}",
     ".dt-svg{width:100%;height:auto;display:block}",
+    ".dt-box .dt-tabs{margin-bottom:10px!important}.dt-box .dt-pane .dt-sec2{margin-top:18px!important}:root[data-theme=light] .dt-svg .bxn{fill:#fff}:root[data-theme=light] .dt-svg .bxf{fill:#ececf0}:root[data-theme=light] .dt-svg .txn{fill:#1a1a1e}:root[data-theme=light] .dt-svg .txf{fill:#7a7a82}.dt-st{white-space:nowrap}.dt-st em{white-space:nowrap}",
     ".dt-wrap{position:relative}.dt-hit{cursor:pointer}.dt-scrub{touch-action:pan-y;cursor:crosshair}.dt-tip.dt-tip2{transform:translate(-50%,0);padding:6px 10px;border-radius:10px;font-weight:600;color:var(--L-fg-e8e8ee,#e8e8ee);background:var(--L-bg-26262c,#26262c);border:1px solid rgba(var(--fg-rgb,255,255,255),.14);box-shadow:0 6px 16px rgba(0,0,0,.35);line-height:1.55}.dt-tip2 b{display:block;font-size:11px;font-weight:700;color:var(--L-fg-9a9aa2,#9a9aa2)}.dt-tip2 span{display:flex;align-items:center;gap:6px;font-size:12px}.dt-tip2 i{width:10px;height:3px;border-radius:2px;background:#6fb1ff}.dt-tip2 i.y{background:#8f8f98}.dt-tip2 em{font-style:normal;font-weight:800;margin-left:auto;padding-left:8px}:root[data-theme=light] .dt-tip.dt-tip2{color:#1a1a1e;background:#fff;border-color:rgba(0,0,0,.12);box-shadow:0 6px 16px rgba(0,0,0,.14)}:root[data-theme=light] .dt-tip2 b{color:#6a6a72}",
     ".dt-tb.dt-day{min-width:0;width:auto;table-layout:auto}.dt-tb.dt-day th,.dt-tb.dt-day td{min-width:44px}",
     ".dt-tip{position: absolute;margin: 0;padding: 4px 10px;font-size: 12px;font-weight: 700;color: var(--L-fg-0b0b0d, #0b0b0d);background: var(--L-bg-6fb1ff, #6fb1ff);border-radius: 99px;white-space: nowrap;pointer-events: none;transform: translate(-50%,-130%)}",
@@ -354,18 +355,18 @@
     var ticks = []; for (var tk = Math.ceil(lo / step) * step; tk <= hi; tk += step) if (tk >= 1) ticks.push(tk);
     if (ticks[0] !== lo) ticks.unshift(lo);
     // 1~100위 고정 대신 이 곡 순위 범위에 맞춰 눈금을 늘려요 (작은 변화도 보이게)
-    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 240, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
+    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 190, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
     function X(i) { return L + P + i / 23 * (W - L - R - P); }
     function Y(r) { return T + (r - lo) / (hi - lo) * (H - T - B); }
     function fz(i) { var x = hr(i); return opt.freeze === "hot" || opt.freeze === "bugs" ? x >= 2 && x <= 6 : opt.freeze !== false && x >= 1 && x <= 7; }
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="시간별 순위 추이">';
     ticks.forEach(function (r) {
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),.1)"/>' +
-             '<text x="' + (L - 8) + '" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="end" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
+             '<text x="0" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="start" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
     });
     for (var gi = 0; gi < 24; gi++) {
       if (gi % 6 === 0) svg += '<line x1="' + X(gi).toFixed(1) + '" x2="' + X(gi).toFixed(1) + '" y1="' + (T - 8) + '" y2="' + (H - B + 2) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),' + ".08" + ')"/>';
-      if (gi % 3 === 0) svg += '<text x="' + X(gi).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10) + '" fill="#8a8a92">' + hr(gi) + "시</text>";
+      if (gi % 3 === 0 || gi === 23) svg += '<text x="' + X(gi).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10) + '" fill="#8a8a92">' + hr(gi) + "시</text>";
     }
     if (opt.freeze !== false && opt.freeze !== "hot") {
       var fs0 = -1;
@@ -374,7 +375,7 @@
         if (fs0 >= 0) {
           var fx1 = X(fs0), fx2 = X(fi - 1);
           svg += '<rect x="' + fx1.toFixed(1) + '" y="' + (T - 8) + '" width="' + (fx2 - fx1).toFixed(1) + '" height="' + (H - B - T + 10) + '" style="fill:rgba(var(--fg-rgb, 255, 255, 255),.045)"/>' +
-                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (T + 4) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#6a6a72">' + (opt.freeze === "bugs" ? "집계 없음" : "프리징") + '</text>';
+                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (H - B - 5) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#6a6a72">' + (opt.freeze === "bugs" ? "집계 없음" : "프리징") + '</text>';
           fs0 = -1;
         }
       }
@@ -391,7 +392,7 @@
       return out;
     }
     svg += lines(yest, "#8f8f98", 2, "#8f8f98");
-    svg += lines(today, "#6fb1ff", 2.5, "#55555d", "5 3");
+    svg += lines(today, "#6fb1ff", 2.5, "#55555d");
     var on = [];
     today.forEach(function (p, i) { if (typeof p.r === "number") on.push({ i: i, r: p.r }); });
     yest.forEach(function (p, i) {
@@ -411,8 +412,8 @@
       var last = j === on.length - 1, yr = yest[p.i].r, f = fz(p.i);
       if (keep[j]) {
         var s = String(p.r), fs = last ? 11.5 : mob ? 9 : 10, cw = s.length * fs * 0.62 + (mob ? 6 : 8), ch = fs + 6;
-        svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3" fill="' + (f ? "#2a2a30" : last ? bc(p.r) : "#1a1a1e") + '" stroke="' + bc(p.r) + '" stroke-width="' + (last ? 1 : 1.4) + '"' + (f ? ' stroke-dasharray="3 2"' : "") + '/>' +
-               '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '" fill="' + (f ? "#b8b8c0" : last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + s + "</text>";
+        svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3"' + (f ? ' class="bxf"' : last ? "" : ' class="bxn"') + ' fill="' + (f ? "#2a2a30" : last ? bc(p.r) : "#1a1a1e") + '" stroke="' + bc(p.r) + '" stroke-width="' + (last ? 1 : 1.4) + '"' + (f ? ' stroke-dasharray="3 2"' : "") + '/>' +
+               '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '"' + (f ? ' class="txf"' : last ? "" : ' class="txn"') + ' fill="' + (f ? "#b8b8c0" : last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + s + "</text>";
       } else svg += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="2.5" fill="' + (f ? "#55555d" : "#6fb1ff") + '"/>';
     });
     var lg = '<p class="dt-lg"><span><i></i>' + lab(day) + "</span>" + (cn ? '<span><i class="y"></i>' + cn + "</span>" : "") + "</p>";
@@ -450,13 +451,13 @@
     var d = s.daily || {}, ks = dayKeys(s).slice(-14), n = ks.length, on = [];
     ks.forEach(function (k, i) { if (typeof d[k] === "number") on.push({ i: i, k: k, r: d[k] }); });
     if (!on.length) return '<p class="dt-empty">일간 TOP 100에 오른 기록이 아직 없어요.</p>';
-    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 240, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
+    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 190, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
     function X(i) { return n > 1 ? L + P + i / (n - 1) * (W - L - R - P) : (L + W - R) / 2; }
     function Y(r) { return T + (Math.min(100, r) - 1) / 99 * (H - T - B); }
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="일간 순위 추이">';
     [1, 20, 40, 60, 80, 100].forEach(function (r) {
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),.1)"/>' +
-             '<text x="' + (L - 8) + '" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="end" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
+             '<text x="0" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="start" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
     });
     var every = n > 8 ? 2 : 1;
     ks.forEach(function (k, i) {
@@ -468,8 +469,8 @@
     });
     on.forEach(function (p, j) {
       var last = j === on.length - 1, t = String(p.r), fs = last ? 11.5 : mob ? 9 : 10, cw = t.length * fs * 0.62 + (mob ? 6 : 8), ch = fs + 6, x = X(p.i), y = Y(p.r), pv = d[keyOf(new Date(dateOf(p.k + " 00").getTime() - 864e5)).slice(0, 10)];
-      svg += '<rect x="' + (x - cw / 2).toFixed(1) + '" y="' + (y - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3" fill="' + (last ? bc(p.r) : "#1a1a1e") + '" stroke="' + bc(p.r) + '" stroke-width="' + (last ? 1 : 1.4) + '"/>' +
-             '<text x="' + x.toFixed(1) + '" y="' + (y + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '" fill="' + (last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + t + "</text>" +
+      svg += '<rect x="' + (x - cw / 2).toFixed(1) + '" y="' + (y - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3"' + (last ? "" : ' class="bxn"') + ' fill="' + (last ? bc(p.r) : "#1a1a1e") + '" stroke="' + bc(p.r) + '" stroke-width="' + (last ? 1 : 1.4) + '"/>' +
+             '<text x="' + x.toFixed(1) + '" y="' + (y + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '"' + (last ? "" : ' class="txn"') + ' fill="' + (last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + t + "</text>" +
              '<circle class="dt-hit" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11" fill="transparent" data-t="' + dmd(p.k) + " · " + p.r + "위" + (typeof pv === "number" ? " (전날 " + pv + "위)" : "") + '"/>';
     });
     return '<div class="dt-wrap"><p class="dt-lg"><span><i></i>일간 ' + dmd(ks[0]) + " ~ " + dmd(ks[n - 1]) + "</span></p>" + svg + '</svg><p class="dt-tip" hidden></p></div>';
@@ -552,7 +553,7 @@
       return '<div class="hg"' + (i ? " hidden" : "") + ">" + cells + "</div>";
     }).join("");
     return legend +
-      '<div class="dt-ordrow"><small>날짜를 누르면 그래프에 보여요 · 2개까지 비교</small><button type="button" class="dt-ord">최신순 ↓</button></div>' +
+      '<div class="dt-ordrow"><small>날짜를 누르면 비교 (최대 2개)</small><button type="button" class="dt-ord">최신순 ↓</button></div>' +
       '<div class="dt-scroll dt-h"><table class="dt-tb">' + head + "</tr>" + rows + "</table></div>" +
       (order.length > 7 ? '<button type="button" class="dt-more dt-h" data-n="' + (order.length - 7) + '">이전 ' + (order.length - 7) + "일 더보기 ▾</button>" : "") +
       '<div class="dt-vert">' + pills + grids + '<p class="hg-note">▲▼ 어제 같은 시간 대비 · 파란 점 = 그래프 표시</p></div>';
