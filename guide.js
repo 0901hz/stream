@@ -146,10 +146,10 @@ function render() {
           D.rules.map(function (t) { return "<li>" + fmt(t) + "</li>"; }).join("") + "</ul>" : "";
         if (D.info) rl += '<p class="dn-info">' + D.info + "</p>";
         var dv = D.mobile && D.pc ? dnDev : "mobile", part = D[dv] || D;
-        var dvBar = D.mobile && D.pc ? '<div class="oc-pills dn-dev"><span class="mx-seg dn-seg" role="group" aria-label="기기 고르기">' +
+        var dvBar = D.mobile && D.pc ? '<div class="oc-pills dn-dev" role="group" aria-label="기기 고르기">' +
           [["mobile", D.mobile.label || "모바일"], ["pc", D.pc.label || "PC"]].map(function (m) {
             return '<button type="button" class="oc-pill" data-dndev="' + m[0] + '" aria-pressed="' + (m[0] === dv) + '">' + m[1] + (m[0] === dnMine ? "<small>지금 기기</small>" : "") + "</button>";
-          }).join("") + "</span>" + (id === "melon" ? '<a class="oc-pill dn-cash" href="melon-cash.html">멜론 캐시 충전<em>›</em></a><a class="oc-pill dn-cash" href="melon-down.html">멜론 곡 다운로드<em>›</em></a>' : "") + "</div>" : "";
+          }).join("") + (id === "melon" ? '<a class="oc-pill dn-cash" href="melon-cash.html">멜론 캐시 충전<em>›</em></a><a class="oc-pill dn-cash" href="melon-down.html">멜론 곡 다운로드<em>›</em></a>' : "") + "</div>" : "";
         views.detail.innerHTML = modeBar + rl + dvBar + renderChecklist({ groups: part.groups, shots: part.shots }, id + "-down-" + dv) +
           (D.tip ? '<div class="g-tip"><b>TIP</b><p>' + D.tip + "</p></div>" : "");
       } else {
@@ -240,7 +240,7 @@ function render() {
     box.style.setProperty("--c", sv.c || "#bdbdc4");
     box.innerHTML =
       '<div class="oc-step"><p class="oc-st">① 앱</p><div class="oc-pills">' + apps + "</div></div>" +
-      '<div class="oc-step"><p class="oc-st">② 기기</p><div class="oc-pills"><span class="mx-seg dn-seg" role="group" aria-label="기기 고르기">' + devs + "</span></div></div>" +
+      '<div class="oc-step"><p class="oc-st">② 기기</p><div class="oc-pills">' + devs + "</div></div>" +
       '<div class="oc-step oc-go"><p class="oc-st">③ ' + (many ? "1번부터 차례로 담기" : "눌러서 담기") +
         (links.length ? '<span class="oc-cnt">' + cnt + " / " + links.length + " 담음</span>" : "") + "</p>" +
         (links.length ? '<p class="oc-clear">담기 전에 앱의 <b>재생목록을 먼저 비워</b> 주세요. 기존 곡 뒤에 이어서 담겨요.</p>' : "") +
