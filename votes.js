@@ -4,7 +4,7 @@
   var css = document.createElement("style");
   css.textContent = [
     ".vt-h{margin:30px 0 4px;font-size:19px;font-weight:800;letter-spacing:-.02em}",
-    ".vt-sub{margin: 0 0 12px;color: var(--muted);font-size: 13px}.vt-key{color: var(--text);font-weight: 800;background: linear-gradient(transparent 60%,rgba(242,184,64,.38) 0);padding: 0 1px}",
+    ".vt-sub{margin: 0 0 12px;color: var(--muted);font-size: 13px}.vt-key{color: var(--text);font-weight: 800;background: linear-gradient(transparent 60%,color-mix(in srgb,var(--gold) 40%,transparent) 0);padding: 0 1px}",
     ".vt-none{margin: 4px 0 0;padding: 14px 16px;border-radius: 14px;background: var(--gold-soft);border: 1px solid var(--gold-line);color: var(--L-fg-e9e3d2, #e9e3d2);font-size: 13.5px;line-height: 1.6}",
     ".vt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}",
     ".vt-c{padding:16px;border-radius:16px;background:linear-gradient(180deg,var(--gold-soft),var(--surface) 75%);border:1px solid var(--gold-line)}",
@@ -33,7 +33,7 @@
     /* 펼친 판 가독성: 구역 나눔, 기간 알약, 순서 동그라미, 소멸 기한 분리 */
     ".vt-p .vt-sec{margin-top:16px;padding-top:16px;border-top:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.08 * var(--wk, 1)))}.vt-p .vt-sec h4{display:flex;align-items:center;font-size:14px;color:var(--text);letter-spacing:0}.vt-p .vt-sec h4 em{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(242,184,64,.16)}",
     ".vt-row .a span{font-size:12.5px!important;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(242,184,64,.16);align-self:center}",
-    ".vt-how li::before{content:counter(h)!important;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-right:4px;border-radius:50%;background:var(--gold);color:var(--gold-ink)!important;font-size:9.5px;vertical-align:1px}.vt-how li{padding:5px 8px!important}.vt-how li + li{margin-left:12px!important}.vt-how li + li::after{left:-10px!important}.vt-coin .ex2{font-size:11.5px}",
+    ".vt-how li::before{content:counter(h)!important;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-right:4px;border-radius:50%;background:var(--gold);color:var(--gold-ink)!important;font-size:9.5px;vertical-align:1px}.vt-how li{padding:5px 8px!important}.vt-how{gap:6px!important}.vt-how li + li{margin-left:0!important}.vt-how li + li::after{content:none!important}.vt-coin .ex2{font-size:11.5px}",
     ".vt-coin div{position:relative}.vt-coin .ex{position:absolute;right:12px;top:12px;font-size:11px;font-weight:600;text-decoration:none;color:var(--muted)}",
     ".vt-wk b{display:block;margin-bottom:2px;font-weight:800}.vt-wk span{display:block}",
     /* 방송 고르기: 폴더 모양, 고르면 앞판이 살짝 열리고 종이가 올라와요 */
@@ -59,7 +59,7 @@
     ".vt-sc{display:flex;gap:2px;height:30px;border-radius:9px;overflow:hidden}",
     ".vt-sc i{display: flex;align-items: center;justify-content: center;background: rgba(var(--fg-rgb, 255, 255, 255), calc(.12 * var(--wk, 1)));font-style: normal;font-size: 11px;font-weight: 800;color: var(--accent2);overflow: hidden;white-space: nowrap;min-width: 0}",
     ".vt-sc i.v{background: var(--gold);color: var(--gold-ink)}.vt-sc i.o{background: repeating-linear-gradient(135deg,var(--gold) 0 6px,var(--L-bg-d9ae55, #d9ae55) 6px 12px);color: var(--gold-ink)}",
-    ".vt-sl{display: grid;grid-template-columns: repeat(3,1fr);gap: 6px 10px;margin: 10px 0 0;font-size: 12px;color: var(--muted)}.vt-sl span{display:flex;align-items:center;gap:5px;white-space:nowrap}.vt-sl i{flex:none;width:10px;height:10px;border-radius:3px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.16 * var(--wk, 1)))}.vt-sl i.v{background:var(--gold)}.vt-sl i.o{background:repeating-linear-gradient(135deg,var(--gold) 0 3px,var(--L-bg-d9ae55, #d9ae55) 3px 6px)}.vt-sl b{color:var(--text);font-weight:800}.vt-sl small{font-size:10.5px}.vt-sl span.v{color: var(--gold-text, var(--gold))}",
+    ".vt-sl{display: flex;flex-wrap: wrap;gap: 6px 14px;margin: 10px 0 0;font-size: 12px;color: var(--muted)}.vt-sl span{display:flex;align-items:center;gap:5px;white-space:nowrap}.vt-sl i{flex:none;width:10px;height:10px;border-radius:3px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.16 * var(--wk, 1)))}.vt-sl i.v{background:var(--gold)}.vt-sl i.o{background:repeating-linear-gradient(135deg,var(--gold) 0 3px,var(--L-bg-d9ae55, #d9ae55) 3px 6px)}.vt-sl b{color:var(--text);font-weight:800}.vt-sl small{font-size:10.5px}.vt-sl span.v{color: var(--gold-text, var(--gold))}",
     ".vt-per{margin:8px 0 0;font-size:12.5px;color:var(--muted)}",
     ".vt-tip{margin: 10px 0 0;padding: 10px 12px;border-radius: 10px;border: 1px dashed var(--gold-line);color: var(--L-fg-e9e3d2, #e9e3d2);font-size: 12.5px;line-height: 1.55}",
     ".vt-guide{margin: 4px 0 14px;border-radius: 16px;background: var(--surface);border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.1 * var(--wk, 1)));overflow: hidden}",
