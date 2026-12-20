@@ -23,32 +23,32 @@
   <link rel="stylesheet" href="theme-v2.css?v=4">
   <style>    .mc-wrap { max-width: 360px; margin: 0 auto; }
     .mc-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding-left: 10px;
-      font-size: 17px; border-left: 3px solid var(--accent); }
-    .mc-title span { font-size: 16px; }
-    .mc-lead { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      font-size: var(--fs-5, 16px); border-left: 3px solid var(--accent); }
+    .mc-title span { font-size: var(--fs-5, 16px); }
+    .mc-lead { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-3, 13px); line-height: 1.55; }
     .mc-steps { list-style: none; margin: 0 0 12px; padding: 2px 14px; background: var(--surface); border-radius: 10px; }
-    .mc-steps li { display: flex; align-items: center; gap: 10px; padding: 11px 0; font-size: 13px; border-bottom: 1px solid var(--line); }
+    .mc-steps li { display: flex; align-items: center; gap: 10px; padding: 11px 0; font-size: var(--fs-3, 13px); border-bottom: 1px solid var(--line); }
     .mc-steps li:last-child { border-bottom: 0; }
-    .mc-steps b { flex: none; width: 20px; height: 20px; line-height: 20px; text-align: center; font-size: 11px;
+    .mc-steps b { flex: none; width: 20px; height: 20px; line-height: 20px; text-align: center; font-size: var(--fs-1, 11px);
       font-weight: 500; color: var(--accent2); background: var(--line); border-radius: 50%; }
-    .mc-btn { display: block; width: 100%; padding: 11px; font: inherit; font-size: 14px; font-weight: 700;
+    .mc-btn { display: block; width: 100%; padding: 11px; font: inherit; font-size: var(--fs-4, 14px); font-weight: 700;
       text-align: center; text-decoration: none; color: var(--L-fg-0b0b0d, #0b0b0d); background: var(--accent2);
       border: 0; border-radius: 9px; cursor: pointer; }
     .mc-btn:active { opacity: .85; }
-    .mc-note { margin: 9px 0 14px; text-align: center; font-size: 12px; color: var(--dim, var(--L-fg-8f8f98, #8f8f98)); }
+    .mc-note { margin: 9px 0 14px; text-align: center; font-size: var(--fs-2, 12px); color: var(--dim, var(--L-fg-8f8f98, #8f8f98)); }
     .mc-help { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px;
-      font-size: 12px; color: var(--muted); background: var(--surface); border-radius: 10px; }
+      font-size: var(--fs-2, 12px); color: var(--muted); background: var(--surface); border-radius: 10px; }
     .mc-help span a { color: var(--accent2); text-decoration: underline; white-space: nowrap; }
-    .mc-pc { display: none; margin-top: 10px; padding: 10px 14px; font-size: 12px; color: var(--muted);
+    .mc-pc { display: none; margin-top: 10px; padding: 10px 14px; font-size: var(--fs-2, 12px); color: var(--muted);
       background: var(--surface); border-radius: 10px; }
-    .mc-sub { display: block; margin-top: 12px; font-size: 12px; color: var(--muted); text-decoration: none; }
+    .mc-sub { display: block; margin-top: 12px; font-size: var(--fs-2, 12px); color: var(--muted); text-decoration: none; }
     .mc-dev { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
-    .mc-dev span { padding: 3px 10px; font-size: 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--L-fg-77777f, #77777f); }
+    .mc-dev span { padding: 3px 10px; font-size: var(--fs-2, 12px); border: 1px solid var(--line); border-radius: 99px; color: var(--L-fg-77777f, #77777f); }
     .mc-dev span.ok { color: var(--L-fg-8fd3a5, #8fd3a5); border-color: var(--L-bd-3d5a46, #3d5a46); }
     .mc-dev { align-items: center; }
-    .mc-copy { margin-left: auto; padding: 3px 10px; font: inherit; font-size: 12px; color: var(--accent2); background: none; border: 1px solid var(--line); border-radius: 99px; cursor: pointer; }
+    .mc-copy { margin-left: auto; padding: 3px 10px; font: inherit; font-size: var(--fs-2, 12px); color: var(--accent2); background: none; border: 1px solid var(--line); border-radius: 99px; cursor: pointer; }
     .mc-copy:hover { border-color: var(--L-bd-4a4a52, #4a4a52); }
-    .mc-toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 7px 14px; font-size: 12px; color: var(--text); background: var(--L-bg-26262c, #26262c); border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+    .mc-toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 7px 14px; font-size: var(--fs-2, 12px); color: var(--text); background: var(--L-bg-26262c, #26262c); border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
     .mc-toast.on { opacity: 1; }
   </style>
 </head>

@@ -45,7 +45,7 @@
   var TAB = { top: "top", hot100: "hot", genie: "genie", bugs: "bugs", flo: "flo", day: "day" };
   function cell(k, r, chg, err, rest, wait) {
     return '<div class="ma-c' + (r ? " on" : "") + (wait ? ' wait' : "") + '"' + (TAB[k] ? ' data-tab="' + TAB[k] + '"' : "") + '><small>' + (k === "top" ? "멜론 TOP" : k === "hot100" ? "멜론 HOT" : TITLE[k]) + '</small>' +
-      (r ? '<b>' + r.rank + '<i>위</i>' + (wait ? '<span class="mc-chg same">' + wait + "</span>" : chg || "") + '</b>' : rest ? '<b class="no err" style="letter-spacing:0">집계 없음</b>' : err ? (WAIT() ? '<b class="no" style="letter-spacing:.1em">···</b><span style="font-size:11px;font-weight:500;color:var(--L-fg-8a8a92,#8a8a92)">집계 중</span>' : '<b class="no err">ERROR</b>') : '<b class="no">-</b>') + '</div>';
+      (r ? '<b>' + r.rank + '<i>위</i>' + (wait ? '<span class="mc-chg same">' + wait + "</span>" : chg || "") + '</b>' : rest ? '<b class="no err" style="letter-spacing:0">집계 없음</b>' : err ? (WAIT() ? '<b class="no" style="letter-spacing:.1em">···</b><span style="font-size:var(--fs-1, 11px);font-weight:500;color:var(--L-fg-8a8a92,#8a8a92)">집계 중</span>' : '<b class="no err">ERROR</b>') : '<b class="no">-</b>') + '</div>';
   }
 
   function bySong(cs) {
@@ -67,7 +67,7 @@
     if (!list.length) return '<p class="lv-empty">차트에 오른 곡이 없어요.</p>';
     return list.map(function (s) {
       return '<div class="ma-card" data-id="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.title) + ' 순위 그래프 보기"><div class="ma-hd">' + coverOf(s) + '<div><h3>' + esc(s.title) + '</h3><p>' + esc(s.artist) + '</p></div></div><div class="ma-grid">' +
-        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r && !cs[k].wait ? chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank) : "", cs[k].err, cs[k].rest, cs[k].wait); }).join("") + '</div>' + (WAIT() ? (function (ks) { return ks.length ? '<p class="lv-hint" style="display:block;margin:8px 0 0;font-size:12px">' + waitNote(ks) + "</p>" : ""; })(KEYS.filter(function (k) { return cs[k].err; })) : "") + dod(s, cs) + '</div>';
+        KEYS.map(function (k) { var r = s.r[k]; return cell(k, r, r && !cs[k].wait ? chgOf(k, s.id, cs[k], r.rank) + pkOf(k, s.id, cs[k], r.rank) : "", cs[k].err, cs[k].rest, cs[k].wait); }).join("") + '</div>' + (WAIT() ? (function (ks) { return ks.length ? '<p class="lv-hint" style="display:block;margin:8px 0 0;font-size:var(--fs-2, 12px)">' + waitNote(ks) + "</p>" : ""; })(KEYS.filter(function (k) { return cs[k].err; })) : "") + dod(s, cs) + '</div>';
     }).join("");
   }
 
