@@ -284,7 +284,7 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .rm-st.dn .rm-dot { color: var(--L-fg-0b0b0d, #0b0b0d); background: var(--accent); border-color: var(--accent); }
 .rm-card { background: var(--surface); border-radius: 12px; }
 .rm-hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 12px 16px; font: inherit; color: var(--text); text-align: left; background: none; border: 0; cursor: pointer; }
-.rm-hd b { display: block; font-size: var(--fs-4, 14px); font-weight: 800; letter-spacing: -0.02em; }
+.rm-hd b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
 .rm-hd small { display: block; font-size: var(--fs-2, 12px); color: var(--muted); }
 .rm-st.dn .rm-hd b { color: var(--muted); }
 .rm-hd i { font-style: normal; color: var(--L-fg-808088, #808088); transition: transform 0.2s; }
