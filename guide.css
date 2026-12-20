@@ -160,7 +160,7 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .oc-pill[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
 .oc-go { border-left: 3px solid var(--c, var(--accent)); }
 .oc-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.oc-num { display: grid; place-items: center; height: 38px; font-size: var(--fs-5, 16px); font-weight: 900; color: var(--text); border: 1px solid var(--line); border-radius: 10px; background: rgba(var(--fg-rgb, 255, 255, 255), calc(0.03 * var(--wk, 1))); transition: transform 0.15s; }
+.oc-num { display: grid; place-items: center; height: 38px; font-size: var(--fs-4, 14px); font-weight: 900; color: var(--text); border: 1px solid var(--line); border-radius: 10px; background: rgba(var(--fg-rgb, 255, 255, 255), calc(0.03 * var(--wk, 1))); transition: transform 0.15s; }
 .oc-num.one { grid-column: 1 / -1; width: 120px; }
 .oc-clear { margin: 0 0 10px; padding: 8px 10px; font-size: var(--fs-2, 12px); line-height: 1.6; color: var(--L-fg-d8dde6, #d8dde6); background: rgba(var(--fg-rgb, 255, 255, 255), calc(0.05 * var(--wk, 1))); border-radius: 8px; word-break: keep-all; }
 .oc-clear b { color: var(--L-fg-ffffff, #fff); }
@@ -190,7 +190,7 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .g-mode a { flex: none; padding: 4px 2px 10px; font-size: var(--fs-4, 14px); font-weight: 700; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .g-mode a:hover { color: var(--text); }
 .g-mode a[aria-current="page"] { color: var(--text); border-bottom-color: var(--c, var(--accent)); }
-.wv-go { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 11px 18px; font-size: var(--fs-5, 16px); font-weight: 800; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.wv-go { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 11px 18px; font-size: var(--fs-4, 14px); font-weight: 800; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .wv-go::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--accent)); }
 .wv-go:hover { border-color: color-mix(in srgb, var(--c, var(--accent)) 55%, var(--line)); }
 .wv-box { padding: 6px 18px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
@@ -432,10 +432,10 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .dn-info { display: flex; gap: 6px; margin: 0 0 16px; font-size: var(--fs-2, 12px); line-height: 1.5; color: var(--muted); word-break: keep-all; }
 .dn-info::before { content: "i"; flex: none; width: 14px; height: 14px; margin-top: 2px; font: italic 700 10px/12px serif; text-align: center; border: 1px solid currentColor; border-radius: 50%; }
 .dn-dev .oc-pill[aria-pressed="true"] { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); }
-.dn-cash { padding: 8px 12px; font-size: var(--fs-3, 13px); font-weight: 600; text-decoration: none; color: var(--muted); border-color: var(--line); background: none; }
+.dn-cash { padding: 8px 12px; font-size: var(--fs-4, 14px); font-weight: 600; text-decoration: none; color: var(--muted); border-color: var(--line); background: none; }
 .dn-cash { margin-left: auto; }
 .dn-cash + .dn-cash { margin-left: 0; }
-.dn-cash em { font-style: normal; font-size: var(--fs-5, 16px); line-height: 1; }
+.dn-cash em { font-style: normal; font-size: var(--fs-4, 14px); line-height: 1; }
 .dn-cash:hover { color: var(--text); border-color: var(--L-bd-4a4a52, #4a4a52); }
 .gh { position: relative; }
 .g-copy { position: absolute; right: 0; top: 8px; padding: 3px 10px; font: inherit; font-size: var(--fs-2, 12px); white-space: nowrap; color: var(--accent2); background: none; border: 1px solid var(--line); border-radius: 99px; cursor: pointer; }
@@ -443,3 +443,15 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .g-copy[hidden] { display: none; }
 .g-toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 7px 14px; font-size: var(--fs-2, 12px); color: var(--text); background: var(--L-bg-26262c, #26262c); border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
 .g-toast.on { opacity: 1; }
+
+/* 멜론 다운 가이드: 모바일 · PC 를 차트 멜론 탭 TOP100 · 일간 알약과 같은 모양으로 */
+.dn-seg { display: inline-flex; align-self: center; margin: 0; padding: 2px; background: rgba(var(--fg-rgb, 255, 255, 255), 0.07); border-radius: 99px; }
+.dn-seg .oc-pill { height: auto; padding: 5px 14px; font-size: var(--fs-2, 12px); font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 99px; box-shadow: none; }
+.dn-seg .oc-pill[aria-pressed="true"] { color: var(--text); background: var(--line); }
+.dn-seg .oc-pill small { font-size: var(--fs-1, 11px); }
+.dn-dev { align-items: center; }
+.dn-dev .dn-cash { display: inline-flex; align-items: center; gap: 4px; height: 33px; padding: 0 12px; box-sizing: border-box; }   /* 모바일 · PC 틀과 같은 높이 */
+.dn-dev .dn-cash, .dn-dev .dn-cash em { font-size: var(--fs-2, 12px); }   /* 같은 줄 알약은 모두 12px */
+/* 원클릭: ① 앱 알약은 한 단계 작게, ② 기기는 다운 가이드와 같은 틀 알약 */
+.oc-pills > .oc-pill[data-app] { height: 34px; padding: 0 10px; gap: 4px; font-size: var(--fs-3, 13px); font-weight: 700; box-sizing: border-box; }
+.oc-pills { gap: 4px; }
