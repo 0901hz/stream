@@ -37,7 +37,7 @@
     ".dt-sub{margin: 0 0 16px;color: var(--L-fg-9a9aa2, #9a9aa2);font-size: 14px}",
     ".dt-box h4{margin: 20px 0 8px;font-size: 15px;color: var(--L-fg-cfcfd4, #cfcfd4)}",
     ".dt-svg{width:100%;height:auto;display:block}",
-    ".dt-wrap{position:relative}.dt-hit{cursor:pointer}",
+    ".dt-wrap{position:relative}.dt-hit{cursor:pointer}.dt-scrub{touch-action:pan-y;cursor:crosshair}.dt-tip.dt-tip2{transform:translate(-50%,0);padding:6px 10px;border-radius:10px;font-weight:600;color:var(--L-fg-e8e8ee,#e8e8ee);background:var(--L-bg-26262c,#26262c);border:1px solid rgba(var(--fg-rgb,255,255,255),.14);box-shadow:0 6px 16px rgba(0,0,0,.35);line-height:1.55}.dt-tip2 b{display:block;font-size:11px;font-weight:700;color:var(--L-fg-9a9aa2,#9a9aa2)}.dt-tip2 span{display:flex;align-items:center;gap:6px;font-size:12px}.dt-tip2 i{width:10px;height:3px;border-radius:2px;background:#6fb1ff}.dt-tip2 i.y{background:#8f8f98}.dt-tip2 em{font-style:normal;font-weight:800;margin-left:auto;padding-left:8px}",
     ".dt-tb.dt-day{min-width:0;width:auto;table-layout:auto}.dt-tb.dt-day th,.dt-tb.dt-day td{min-width:44px}",
     ".dt-tip{position: absolute;margin: 0;padding: 4px 10px;font-size: 12px;font-weight: 700;color: var(--L-fg-0b0b0d, #0b0b0d);background: var(--L-bg-6fb1ff, #6fb1ff);border-radius: 99px;white-space: nowrap;pointer-events: none;transform: translate(-50%,-130%)}",
     ".dt-lg{display: flex;gap: 14px;margin: 0 0 6px;font-size: 12px;color: var(--L-fg-9a9aa2, #9a9aa2)}.dt-lg span{display: flex;align-items: center;gap: 5px}.dt-lg i{display: block;width: 14px;height: 3px;border-radius: 2px;background: var(--L-bg-6fb1ff, #6fb1ff)}.dt-lg i.y{height: 2px;background: rgba(var(--fg-rgb, 255, 255, 255), calc(.4 * var(--wk, 1)))}",
@@ -56,7 +56,7 @@
     ".lv-chg{display:block;margin-top:2px;font-size:11px;font-weight:800;letter-spacing:0}",
     ".lv-chg.up{color: var(--L-fg-ff6b6b, #ff6b6b)}.lv-chg.down{color: var(--L-fg-6fb1ff, #6fb1ff)}.lv-chg.same{color: var(--L-fg-808088, #808088)}.lv-chg.new{color: var(--L-fg-f2b840, #f2b840)}",
     ".dt-pane{position:relative}.dt-peak{position:absolute;right:0;top:0;z-index:1;margin:0;font-size:12px;line-height:20px;color:var(--muted)}.dt-peak b{font-weight:700;color:var(--text)}[data-p=day] .dt-sec2 .hg-share{margin-left:auto!important}@media (min-width:601px){.hg.dt-dg{grid-template-columns:repeat(14,minmax(0,1fr))}}.hc.dold{display:none}.dt-dg.all .hc.dold{display:block}.dt-sec2.has-ord{display:flex;align-items:center}",
-    "@media (max-width:600px){.dt-st{flex-basis:40%}}",
+    "@media (max-width:600px){.dt-stats{flex-wrap:nowrap;gap:5px}.dt-st{flex:1 1 0;padding:6px 7px 5px}.dt-st small{font-size:10px}.dt-st b{font-size:15px}.dt-st b i{font-size:10.5px}.dt-st em{display:block;margin:1px 0 0;font-size:10px;vertical-align:0}.dt-st em .lv-chg{font-size:10px}}",   // 폰: 카드 4개를 한 줄로
     ".dt-ov.m100 .dt-box>.dt-sec,.dt-ov.m100 .dt-tabs,.dt-ov.m100 .dt-pane{display:none!important}.dt-ov.m100 .lg-box{margin-bottom:4px}",
     ".dt-pane.tbl-off .dt-sec2~*{display:none!important}.dt-pane.tbl-off .hg-share{display:none}.dt-tgl{margin-left:auto;padding:4px 11px;font:inherit;font-size:12px;font-weight:700;color:var(--text);background:none;border:1px solid var(--line);border-radius:99px;cursor:pointer}.dt-sec2{display:flex;align-items:center;gap:6px}",
     ".lg-ft{display:flex;align-items:center;gap:8px}.lg-lg{display:flex;gap:8px;margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}.lg-lg span{display:inline-flex;align-items:center;gap:4px}.lg-lg i{width:9px;height:9px;border-radius:2px}.lg-sel{margin-left:auto;height:26px;padding:0 22px 0 9px;font:inherit;font-size:11.5px;font-weight:700;color:var(--text);background:rgba(var(--fg-rgb, 255, 255, 255),.07) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M1 1l3.5 3 3.5-3' fill='none' stroke='%238a8a92' stroke-width='1.5'/%3E%3C/svg%3E\") no-repeat right 8px center;border:0;border-radius:99px;-webkit-appearance:none;appearance:none;cursor:pointer}.lg-tg button{white-space:nowrap}.lg-hd .lg-w button[aria-pressed=true]{color:var(--text);background:rgba(var(--fg-rgb, 255, 255, 255),.14)}.lg-tg{display:inline-flex;padding:2px;border-radius:99px;background:rgba(var(--fg-rgb, 255, 255, 255),.07)}.lg-tg button{padding:3px 10px;font:inherit;font-size:11.5px;font-weight:700;color:var(--muted);background:none;border:0;border-radius:99px;cursor:pointer}.lg-tg button[aria-pressed=true]{color:var(--bg);background:var(--text)}",
@@ -353,7 +353,7 @@
     if (lo < 1) lo = 1;
     var ticks = []; for (var tk = Math.ceil(lo / step) * step; tk <= hi; tk += step) if (tk >= 1) ticks.push(tk);
     if (ticks[0] !== lo) ticks.unshift(lo);
-    lo = 1; hi = 100; ticks = [1, 20, 40, 60, 80, 100];
+    // 1~100위 고정 대신 이 곡 순위 범위에 맞춰 눈금을 늘려요 (작은 변화도 보이게)
     var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 240, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
     function X(i) { return L + P + i / 23 * (W - L - R - P); }
     function Y(r) { return T + (r - lo) / (hi - lo) * (H - T - B); }
@@ -395,8 +395,8 @@
     var on = [];
     today.forEach(function (p, i) { if (typeof p.r === "number") on.push({ i: i, r: p.r }); });
     yest.forEach(function (p, i) {
-      if (typeof p.r !== "number" || fz(i)) return;
-      svg += '<circle class="dt-hit" cx="' + X(i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="9" fill="transparent" data-t="' + cn + " " + hr(i) + "시 · " + p.r + '위"/>';
+      if (typeof p.r !== "number") return;
+      svg += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="2.5" fill="#8f8f98"/>';   // 비교 날도 점을 찍어요
     });
     var keep = {}, kept = [];
     for (var kj = on.length - 1; kj >= 0; kj--) {
@@ -414,7 +414,6 @@
         svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3" fill="' + (f ? "#2a2a30" : last ? bc(p.r) : "#1a1a1e") + '" stroke="' + bc(p.r) + '" stroke-width="' + (last ? 1 : 1.4) + '"' + (f ? ' stroke-dasharray="3 2"' : "") + '/>' +
                '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '" fill="' + (f ? "#b8b8c0" : last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + s + "</text>";
       } else svg += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="2.5" fill="' + (f ? "#55555d" : "#6fb1ff") + '"/>';
-      svg += '<circle class="dt-hit" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="10" fill="transparent" data-t="' + lab(day) + " " + hr(p.i) + "시 · " + p.r + "위" + (typeof yr === "number" ? " (" + cn + " " + yr + "위)" : "") + '"/>';
     });
     var lg = '<p class="dt-lg"><span><i></i>' + lab(day) + "</span>" + (cn ? '<span><i class="y"></i>' + cn + "</span>" : "") + "</p>";
     var nx = opt.next;
@@ -428,6 +427,14 @@
       svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3.6" fill="none" stroke="#6fb1ff" stroke-width="1.8"/>' +
         '<text x="' + (side ? px + 8 : W - 2).toFixed(1) + '" y="' + (side ? py + 3.7 : py + 18).toFixed(1) + '"' + (side ? "" : ' text-anchor="end"') + ' font-size="10.5" fill="#8a8a92" style="paint-order:stroke;stroke:var(--L-bg-141416, #141416);stroke-width:4px">예측 <tspan font-weight="800" fill="#6fb1ff">' + nx.r + "</tspan></text>";
     }
+    var cols = [];   // 손·마우스를 대면 세로줄과 그 시간 순위
+    for (var ci = 0; ci < 24; ci++) {
+      var tr = today[ci].r, yr2 = yest[ci].r;
+      if (typeof tr !== "number" && typeof yr2 !== "number") continue;
+      cols.push([+X(ci).toFixed(1), hr(ci) + "시", typeof tr === "number" ? tr : 0, typeof yr2 === "number" ? yr2 : 0, +Y(typeof tr === "number" ? tr : yr2).toFixed(1)]);
+    }
+    svg = svg.replace('<svg class="dt-svg"', '<svg class="dt-svg dt-scrub" data-w="' + W + '" data-c="' + encodeURIComponent(JSON.stringify({ c: cols, a: lab(day), b: cn })) + '"');
+    svg += '<line class="dt-cur" x1="0" x2="0" y1="' + (T - 8) + '" y2="' + (H - B + 2) + '" stroke="#c8c8d0" stroke-width="1" stroke-dasharray="3 2" visibility="hidden"/>';
     if (!on.length) return lg + svg + "</svg>";
     return '<div class="dt-wrap">' + lg + svg + '</svg><p class="dt-tip" hidden></p></div>';
   }
@@ -775,11 +782,29 @@
     function tip(e) {
       var c = e.target.closest && e.target.closest(".dt-hit"); if (!c) return;
       var w = c.closest(".dt-wrap"), t = w.querySelector(".dt-tip"), r = c.getBoundingClientRect(), q = w.getBoundingClientRect();
-      t.textContent = c.getAttribute("data-t"); t.hidden = false;
+      t.className = "dt-tip"; t.textContent = c.getAttribute("data-t"); t.hidden = false;
       var x = r.left + r.width / 2 - q.left, half = t.offsetWidth / 2;
       t.style.left = Math.min(Math.max(x, half), q.width - half) + "px"; t.style.top = (r.top + r.height / 2 - q.top) + "px";
     }
     ov.addEventListener("mouseover", tip); ov.addEventListener("click", tip);
+    function scrub(e) {   // 시간별 그래프: 가장 가까운 시간에 세로줄, 위에 순위
+      var g = e.target.closest && e.target.closest(".dt-scrub"); if (!g) return;
+      var d = JSON.parse(decodeURIComponent(g.getAttribute("data-c"))), r = g.getBoundingClientRect(), k = r.width / +g.getAttribute("data-w");
+      var x = (e.clientX - r.left) / k, best = null;
+      d.c.forEach(function (o) { if (!best || Math.abs(o[0] - x) < Math.abs(best[0] - x)) best = o; });
+      if (!best) return;
+      var ln = g.querySelector(".dt-cur"); ln.setAttribute("x1", best[0]); ln.setAttribute("x2", best[0]); ln.setAttribute("visibility", "visible");
+      var w = g.closest(".dt-wrap"), t = w.querySelector(".dt-tip"), q = w.getBoundingClientRect();
+      t.className = "dt-tip dt-tip2";   // 시간 + 날짜별 한 줄씩, 세로줄 옆 위쪽에 띄워서 선을 가리지 않게
+      t.innerHTML = "<b>" + best[1] + "</b><span><i></i>" + d.a + " <em>" + (best[2] ? best[2] + "위" : "–") + "</em></span>" + (d.b ? '<span><i class="y"></i>' + d.b + " <em>" + (best[3] ? best[3] + "위" : "–") + "</em></span>" : ""); t.hidden = false;
+      var half = t.offsetWidth / 2, px = r.left - q.left + best[0] * k, side = px + 14 + t.offsetWidth < q.width;
+      t.style.left = (side ? px + 12 + half : px - 12 - half) + "px"; t.style.top = (r.top - q.top + 4) + "px";
+    }
+    ov.addEventListener("pointermove", scrub); ov.addEventListener("pointerdown", scrub);
+    ov.addEventListener("pointerout", function (e) {
+      var g = e.target.closest && e.target.closest(".dt-scrub"); if (!g || e.pointerType === "touch" || (e.relatedTarget && g.contains(e.relatedTarget))) return;
+      g.querySelector(".dt-cur").setAttribute("visibility", "hidden"); var t = g.closest(".dt-wrap").querySelector(".dt-tip"); if (t) t.hidden = true;
+    });
     ov.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest(".dt-hit")) { var t = ov.querySelector(".dt-tip"); if (t && e.pointerType !== "touch") t.hidden = true; } });
     document.body.appendChild(ov);
     if (M100) [].forEach.call(ov.querySelectorAll(".dt-pane .dt-sec2"), function (hd) {   // 표는 접어 두고 "표로 보기"로 펼쳐요

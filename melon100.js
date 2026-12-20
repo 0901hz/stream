@@ -88,7 +88,10 @@
       return "<li" + (i === n - 1 && r.length > 1 ? ' class="c1"' : i === n ? ' class="c2"' : "") + '><button type="button" class="mh-r' + (s.j ? " jk" : "") + '" data-id="' + esc(x[0]) + '"><span class="mh-k"><b>' + x[1] + "</b>" + chg(p, x, prev) + '</span><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="mh-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="mh-v">' + val(x, p) + "</span></button></li>";
     }).join("") + "</ol>";
     if (!r.length) { pk.hidden = true; return; }
-    if (!pick || !rows.some(function (x) { return x[0] === pick; })) { var jk = r.filter(function (x) { return (j.songs[x[0]] || {}).j; })[0]; pick = (jk || r[0])[0]; }
+    var inR = function (id) { return rows.some(function (x) { return x[0] === id; }); };
+    cmps = cmps.filter(inR);   // 이 차트에 없는 곡은 비교에서 빠져요
+    if (pick && !inR(pick) && cmps.length) pick = cmps.shift();
+    if (!pick || !inR(pick)) { var jk = r.filter(function (x) { return (j.songs[x[0]] || {}).j; })[0]; pick = (jk || r[0])[0]; }
     pickJ = j; drawPick();
   }
   // 맨 위 차트: 고른 곡의 최근 12시간(실시간) · 최근 7일(일간) 순위
@@ -338,9 +341,9 @@
     }).catch(function () {});
   }, 6e4);
   setInterval(function () {
-    if (location.hash !== "#top100" || document.hidden || view === "day" || picking || Date.now() - tryAt < 29e4) return;
+    if (location.hash !== "#top100" || document.hidden || view === "day" || picking || Date.now() - tryAt < 4e4) return;   // 정각 지나 1분부터 40초마다 확인
     var k = kst(), t = k.slice(0, 10), H = k.slice(11, 13);
-    if (+k.slice(14, 16) < 3) return;
+    if (+k.slice(14, 16) < 1) return;
     var c = C["melon100" + t];
     (c ? c.p : Promise.resolve(null)).then(function (j0) {
       var h0 = hours(j0), last = h0[h0.length - 1];
@@ -405,7 +408,8 @@
     var ti = e.target.closest("[data-ti]"); if (ti) { tipI = +ti.getAttribute("data-ti"); drawPick(); return; }   // 점을 누르면 그날 숫자
     var b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.dataset.v || b.dataset.mv) shut();
-    if (b.dataset.v) { if (b.dataset.v !== view) { sel = []; marks(); bar(); cmps = []; picking = false; view = b.dataset.v; window.m100View = view; if (window.stRender && location.hash === "#top100") window.stRender(); metric = "rank"; span = view === "day" ? 7 : 12; tipI = -1; draw(); } return; }
+    if (b.dataset.v) { if (b.dataset.v !== view) { sel = []; marks(); bar(); picking = false; view = b.dataset.v;   // 비교 중인 곡은 그대로 두고 TOP100↔일간만 바꿔요
+      window.m100View = view; if (window.stRender && location.hash === "#top100") window.stRender(); metric = "rank"; span = view === "day" ? 7 : 12; tipI = -1; draw(); } return; }
     if (b.classList.contains("mh-jk")) { only = !only; b.setAttribute("aria-pressed", only); draw(); return; }
     if (b.dataset.mv) {
       var n = +b.dataset.mv;
