@@ -30,6 +30,9 @@ jobs:
         env:
           REPORT_LIVE: ${{ secrets.REPORT_LIVE }}
           REPORT_DAILY: ${{ secrets.REPORT_DAILY }}
+      - run: node scripts/update-day100.mjs || true   # 일간 TOP100 전체도 여기서 (멜론 탭 일간이 일간 탭과 같이 바뀌게). 이미 받았으면 바로 끝나요
+        env:
+          REPORT_DAILY: ${{ secrets.REPORT_DAILY }}
       - run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
@@ -39,6 +42,7 @@ jobs:
           git add data/bugs.json 2>/dev/null || true
           git add data/flo.json 2>/dev/null || true
           git add data/report.json 2>/dev/null || true
+          git add data/melon100-day 2>/dev/null || true
           git commit -m "update melon" || exit 0
           git pull --rebase -X theirs
           git push
