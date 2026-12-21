@@ -408,3 +408,26 @@ body .lv-chg.same { color: var(--dim); }
   :root:not([data-theme="light"]) .tb-pill::after { content: none; }
   :root:not([data-theme="light"]) :is(.tb-glass, .tb-pill) svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0.45; }
 }
+
+/* 로고 알약을 낮밤 알약 높이(32px)와 맞춤 */
+header .logo { box-sizing: border-box; height: 32px; flex: none; white-space: nowrap; display: inline-flex; align-items: center; }
+@media (min-width: 761px) { header .logo { position: relative; top: 5px; } }
+
+/* 홈 카드 제목 굵기를 700으로 통일 */
+.now-first .now-half .now-big, .now-first .now-pair .now-big { font-weight: 700; }
+
+/* 홈 앨범·기록·무대 제목 통일 */
+#albums h3, #awards h3, #concerts h3 { font-size: 14px; font-weight: 700; }
+#concerts h3 { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 무대 티켓의 장소를 한 줄로 */
+#concerts dd { white-space: nowrap; }
+#concerts dt { margin-right: 0; letter-spacing: 0; }
+#concerts dd { margin-left: 0; letter-spacing: -0.02em; }
+
+/* 홈의 작은 글자 정리: 최소 11px */
+#albums h3 ~ p { font-size: 12px; }
+#concerts dt, #concerts dd { font-size: 11px; }
+.now-tick .tk-i b { font-size: 11px; }
+#concerts .t-info div { display: grid; grid-template-columns: auto 1fr; column-gap: 5px; }
+@media (max-width: 600px) { #concerts .tk { flex-basis: 108px; } }
