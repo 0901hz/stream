@@ -362,11 +362,11 @@
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="시간별 순위 추이">';
     ticks.forEach(function (r) {
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),.1)"/>' +
-             '<text x="0" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="start" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
+             '<text x="0" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="start" font-size="' + (mob ? 12 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
     });
     for (var gi = 0; gi < 24; gi++) {
       if (gi % 6 === 0) svg += '<line x1="' + X(gi).toFixed(1) + '" x2="' + X(gi).toFixed(1) + '" y1="' + (T - 8) + '" y2="' + (H - B + 2) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),' + ".08" + ')"/>';
-      if (gi % 3 === 0 || gi === 23) svg += '<text x="' + X(gi).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10) + '" fill="#8a8a92">' + hr(gi) + "시</text>";
+      if (gi % 3 === 0 || gi === 23) svg += '<text x="' + X(gi).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (mob ? 11 : 10) + '" fill="#8a8a92">' + hr(gi) + "시</text>";
     }
     if (opt.freeze !== false && opt.freeze !== "hot") {
       var fs0 = -1;
@@ -375,7 +375,7 @@
         if (fs0 >= 0) {
           var fx1 = X(fs0), fx2 = X(fi - 1);
           svg += '<rect x="' + fx1.toFixed(1) + '" y="' + (T - 8) + '" width="' + (fx2 - fx1).toFixed(1) + '" height="' + (H - B - T + 10) + '" style="fill:rgba(var(--fg-rgb, 255, 255, 255),.045)"/>' +
-                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (H - B - 5) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#6a6a72">' + (opt.freeze === "bugs" ? "집계 없음" : "프리징") + '</text>';
+                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (H - B - 5) + '" text-anchor="middle" font-size="' + (mob ? 12 : 10.5) + '" fill="#6a6a72">' + (opt.freeze === "bugs" ? "집계 없음" : "프리징") + '</text>';
           fs0 = -1;
         }
       }
@@ -411,7 +411,7 @@
     on.forEach(function (p, j) {
       var last = j === on.length - 1, yr = yest[p.i].r, f = fz(p.i);
       if (keep[j]) {
-        var s = String(p.r), fs = last ? 11.5 : mob ? 9 : 10, cw = s.length * fs * 0.62 + (mob ? 6 : 8), ch = fs + 6;
+        var s = String(p.r), fs = last ? (mob ? 14 : 11.5) : mob ? 12.5 : 10, cw = s.length * fs * 0.62 + (mob ? 6 : 8), ch = fs + 6;
         svg += '<rect x="' + (X(p.i) - cw / 2).toFixed(1) + '" y="' + (Y(p.r) - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3"' + (f ? ' class="bxf"' : last ? "" : ' class="bxn"') + ' fill="' + (f ? "#2a2a30" : last ? bc(p.r) : "#1a1a1e") + '" stroke="' + bc(p.r) + '" stroke-width="' + (last ? 1 : 1.4) + '"' + (f ? ' stroke-dasharray="3 2"' : "") + '/>' +
                '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.r) + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '"' + (f ? ' class="txf"' : last ? "" : ' class="txn"') + ' fill="' + (f ? "#b8b8c0" : last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + s + "</text>";
       } else svg += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="2.5" fill="' + (f ? "#55555d" : "#6fb1ff") + '"/>';
@@ -457,18 +457,18 @@
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="일간 순위 추이">';
     [1, 20, 40, 60, 80, 100].forEach(function (r) {
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),.1)"/>' +
-             '<text x="0" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="start" font-size="' + (mob ? 9.5 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
+             '<text x="0" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="start" font-size="' + (mob ? 12 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
     });
     var every = n > 8 ? 2 : 1;
     ks.forEach(function (k, i) {
-      if ((n - 1 - i) % every === 0) svg += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (mob ? 9.5 : 10) + '" fill="#8a8a92">' + dmd(k) + "</text>";
+      if ((n - 1 - i) % every === 0) svg += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (mob ? 11 : 10) + '" fill="#8a8a92">' + dmd(k) + "</text>";
     });
     on.forEach(function (p, j) {
       var q = on[j - 1]; if (!q || p.i - q.i > 1) return;
       svg += '<line x1="' + X(q.i).toFixed(1) + '" y1="' + Y(q.r).toFixed(1) + '" x2="' + X(p.i).toFixed(1) + '" y2="' + Y(p.r).toFixed(1) + '" stroke="#6fb1ff" stroke-width="2.5" stroke-linecap="round"/>';
     });
     on.forEach(function (p, j) {
-      var last = j === on.length - 1, t = String(p.r), fs = last ? 11.5 : mob ? 9 : 10, cw = t.length * fs * 0.62 + (mob ? 6 : 8), ch = fs + 6, x = X(p.i), y = Y(p.r), pv = d[keyOf(new Date(dateOf(p.k + " 00").getTime() - 864e5)).slice(0, 10)];
+      var last = j === on.length - 1, t = String(p.r), fs = last ? (mob ? 14 : 11.5) : mob ? 12.5 : 10, cw = t.length * fs * 0.62 + (mob ? 6 : 8), ch = fs + 6, x = X(p.i), y = Y(p.r), pv = d[keyOf(new Date(dateOf(p.k + " 00").getTime() - 864e5)).slice(0, 10)];
       svg += '<rect x="' + (x - cw / 2).toFixed(1) + '" y="' + (y - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="3"' + (last ? "" : ' class="bxn"') + ' fill="' + (last ? bc(p.r) : "#1a1a1e") + '" stroke="' + bc(p.r) + '" stroke-width="' + (last ? 1 : 1.4) + '"/>' +
              '<text x="' + x.toFixed(1) + '" y="' + (y + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (last ? 800 : 700) + '"' + (last ? "" : ' class="txn"') + ' fill="' + (last ? (p.r > 50 ? "#fff" : "#1a1a1e") : "#e8ecf5") + '">' + t + "</text>" +
              '<circle class="dt-hit" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11" fill="transparent" data-t="' + dmd(p.k) + " · " + p.r + "위" + (typeof pv === "number" ? " (전날 " + pv + "위)" : "") + '"/>';
