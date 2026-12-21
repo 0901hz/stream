@@ -355,14 +355,14 @@
     var ticks = []; for (var tk = Math.ceil(lo / step) * step; tk <= hi; tk += step) if (tk >= 1) ticks.push(tk);
     if (ticks[0] !== lo) ticks.unshift(lo);
     // 1~100위 고정 대신 이 곡 순위 범위에 맞춰 눈금을 늘려요 (작은 변화도 보이게)
-    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 190, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
+    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 190, L = mob ? 28 : 40, R = 14, T = 18, B = 26, P = mob ? 7 : 12;
     function X(i) { return L + P + i / 23 * (W - L - R - P); }
     function Y(r) { return T + (r - lo) / (hi - lo) * (H - T - B); }
     function fz(i) { var x = hr(i); return opt.freeze === "hot" || opt.freeze === "bugs" ? x >= 2 && x <= 6 : opt.freeze !== false && x >= 1 && x <= 7; }
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="시간별 순위 추이">';
     ticks.forEach(function (r) {
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),.1)"/>' +
-             '<text x="0" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="start" font-size="' + (mob ? 12 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
+             '<text x="' + (mob ? L - 5 : 0) + '" y="' + (Y(r) + (mob ? 4 : 3.5)).toFixed(1) + '" text-anchor="' + (mob ? "end" : "start") + '" font-size="' + (mob ? 11 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
     });
     for (var gi = 0; gi < 24; gi++) {
       if (gi % 6 === 0) svg += '<line x1="' + X(gi).toFixed(1) + '" x2="' + X(gi).toFixed(1) + '" y1="' + (T - 8) + '" y2="' + (H - B + 2) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),' + ".08" + ')"/>';
@@ -375,7 +375,7 @@
         if (fs0 >= 0) {
           var fx1 = X(fs0), fx2 = X(fi - 1);
           svg += '<rect x="' + fx1.toFixed(1) + '" y="' + (T - 8) + '" width="' + (fx2 - fx1).toFixed(1) + '" height="' + (H - B - T + 10) + '" style="fill:rgba(var(--fg-rgb, 255, 255, 255),.045)"/>' +
-                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (H - B - 5) + '" text-anchor="middle" font-size="' + (mob ? 12 : 10.5) + '" fill="#6a6a72">' + (opt.freeze === "bugs" ? "집계 없음" : "프리징") + '</text>';
+                 '<text x="' + ((fx1 + fx2) / 2).toFixed(1) + '" y="' + (H - B - 5) + '" text-anchor="middle" font-size="' + (mob ? 11 : 10.5) + '" fill="#6a6a72">' + (opt.freeze === "bugs" ? "집계 없음" : "프리징") + '</text>';
           fs0 = -1;
         }
       }
@@ -451,13 +451,13 @@
     var d = s.daily || {}, ks = dayKeys(s).slice(-14), n = ks.length, on = [];
     ks.forEach(function (k, i) { if (typeof d[k] === "number") on.push({ i: i, k: k, r: d[k] }); });
     if (!on.length) return '<p class="dt-empty">일간 TOP 100에 오른 기록이 아직 없어요.</p>';
-    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 190, L = mob ? 34 : 40, R = 14, T = 18, B = 26, P = 12;
+    var mob = window.innerWidth < 560, W = mob ? 360 : 600, H = mob ? 210 : 190, L = mob ? 28 : 40, R = 14, T = 18, B = 26, P = mob ? 7 : 12;
     function X(i) { return n > 1 ? L + P + i / (n - 1) * (W - L - R - P) : (L + W - R) / 2; }
     function Y(r) { return T + (Math.min(100, r) - 1) / 99 * (H - T - B); }
     var svg = '<svg class="dt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="일간 순위 추이">';
     [1, 20, 40, 60, 80, 100].forEach(function (r) {
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(r).toFixed(1) + '" y2="' + Y(r).toFixed(1) + '" style="stroke:rgba(var(--fg-rgb, 255, 255, 255),.1)"/>' +
-             '<text x="0" y="' + (Y(r) + 3.5).toFixed(1) + '" text-anchor="start" font-size="' + (mob ? 12 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
+             '<text x="' + (mob ? L - 5 : 0) + '" y="' + (Y(r) + (mob ? 4 : 3.5)).toFixed(1) + '" text-anchor="' + (mob ? "end" : "start") + '" font-size="' + (mob ? 11 : 10.5) + '" fill="#8a8a92">' + r + "위</text>";
     });
     var every = n > 8 ? 2 : 1;
     ks.forEach(function (k, i) {
