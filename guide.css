@@ -358,8 +358,7 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .rm-back .ar { font-size: 18px; line-height: 1; color: var(--accent); }
 .rm-back b { color: var(--accent); }
 .rm-back:hover { border-color: var(--accent); }
-.g-faq summary { padding: 14px 18px; font-size: 15px; font-weight: 700; }
-@media (max-width: 600px) { .g-faq summary { font-size: 14px; } }
+.g-faq summary { padding: 14px 18px; font-size: var(--fs-card, 14.5px); font-weight: 700; }
 .sec.acs { padding: 0; background: none; margin-bottom: 26px; }
 .acs .sh { margin-bottom: 0; font-size: var(--fs-sec, clamp(18px, 3.4vw, 21px)); }
 .acs .sh i { font-weight: 800; }
