@@ -2,7 +2,7 @@
 // 이미 찾은 번호는 다시 찾지 않아요. 못 찾은 것만 다시 하려면 Actions 에서 한 번 더 실행하면 돼요.
 import fs from "fs";
 
-const SONGS = ["Body to Body", "Hooligan", "2.0", "FYA", "Like Animals", "Aliens", "Merry Go Round", "Please", "One More Night", "Into the Sun", "they don’t know ‘bout us"];
+const SONGS = ["Body to Body", "Hooligan", "2.0", "FYA", "Like Animals", "Aliens", "Merry Go Round", "Please", "One More Night", "Into the Sun", "they don’t know ‘bout us", "NORMAL (Explicit Ver.)", "NORMAL"];
 // 번호를 이미 아는 곡: 봇이 제대로 찾는지 맞춰 보는 용도
 const KNOWN = { "SWIM": { melon: "601555642", genie: "114356078", bugs: "6441889", flo: "580589356", vibe: "101782333" } };
 
@@ -74,7 +74,8 @@ for (const t of [...Object.keys(KNOWN), ...SONGS]) {
   for (const app of APPS) {
     if (rec[app]) continue;
     let err = "";
-    for (const kw of [`방탄소년단 ${t}`, t]) {
+    const b = t.replace(/\s*\(.*$/, "");   // 검색은 괄호 앞 제목으로, 고를 때는 전체 제목으로
+    for (const kw of [`방탄소년단 ${b}`, b, `방탄소년단 ${t}`]) {
       try { rec[app] = await FIND[app](t, encodeURIComponent(kw)); } catch (e) { err = e.message; }
       await wait(1200);
       if (rec[app]) break;
@@ -88,4 +89,4 @@ fs.mkdirSync("data", { recursive: true });
 fs.writeFileSync(FILE, JSON.stringify(db, null, 2) + "\n");
 const miss = SONGS.flatMap((t) => APPS.filter((a) => !db.songs[t][a]).map((a) => `${t} (${a})`));
 console.log("\n확인용 SWIM:", JSON.stringify(db.check));
-console.log(miss.length ? `못 찾은 것 ${miss.length}개: ` + miss.join(", ") : "11곡 모두 찾았어요.");
+console.log(miss.length ? `못 찾은 것 ${miss.length}개: ` + miss.join(", ") : "모두 찾았어요.");
