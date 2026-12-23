@@ -55,14 +55,7 @@
     var byLeft = function (a, b) { return a.left - b.left; };
       var soon = rows.filter(function (r) { return r.left <= NEAR_SOON; }).sort(byLeft);
     var rest = rows.filter(function (r) { return r.left > NEAR_SOON; }).sort(function (a, b) { return (b.n || 0) - (a.n || 0); });
-    var html = "";
-    function part(title, arr, level) {
-      if (!arr.length) return "";
-      return '<h2 class="v-sec">' + title + '</h2>' + arr.map(function (r) { return card(r.v, r.n, level); }).join("");
-    }
-    html += part("목표 임박", soon, 1);
-    html += part(soon.length ? "조회수 높은 순" : "", rest, 0).replace('<h2 class="v-sec"></h2>', "");
-    box.innerHTML = html;
+    box.innerHTML = soon.map(function (r) { return card(r.v, r.n, 1); }).join("") + rest.map(function (r) { return card(r.v, r.n, 0); }).join("");
     if (note) note.textContent = live
       ? "조회수는 페이지를 연 시점의 유튜브 집계예요. 실제 숫자와 몇 분 차이가 날 수 있어요."
       : (failed ? "유튜브에서 조회수를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : "");
