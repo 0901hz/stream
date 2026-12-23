@@ -168,6 +168,8 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .oc-num.next { border: 2px solid color-mix(in srgb, var(--c, var(--accent)) 75%, var(--L-bd-ffffff, #fff)); color: color-mix(in srgb, var(--c, var(--accent)) 60%, var(--L-fg-ffffff, #fff)); }
 .oc-num.done { color: var(--L-fg-0b0b0d, #0b0b0d); background: color-mix(in srgb, var(--c, var(--accent)) 65%, var(--L-bg-ffffff, #fff)); border-color: transparent; }
 .oc-note { margin: 12px 0 0; font-size: 13px; line-height: 1.6; font-weight: 700; color: color-mix(in srgb, var(--c, var(--accent)) 60%, var(--L-fg-ffffff, #fff)); word-break: keep-all; }
+.oc-get { margin: 12px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+.oc-get a { margin-left: 4px; font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .oc-wait { margin: 0; padding: 14px 0; font-size: 13px; text-align: center; color: var(--L-fg-808088, #808088); }
 .oc-reset { margin-top: 12px; padding: 4px 12px; font: inherit; font-size: 12px; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 99px; cursor: pointer; }
 .oc-foot { margin: 6px 0 0; font-size: 12px; text-align: center; color: var(--L-fg-8a8a92, #8a8a92); }

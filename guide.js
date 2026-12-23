@@ -271,6 +271,7 @@ try { if (sessionStorage.getItem("guideFocus") === "bts") FOCUS = "bts"; } catch
         (links.length ? '<span class="oc-cnt">' + cnt + " / " + links.length + " 담음</span>" : "") + "</p>" +
         (links.length ? '<p class="oc-clear">담기 전에 앱의 <b>재생목록을 먼저 비워</b> 주세요. 기존 곡 뒤에 이어서 담겨요.</p>' : "") +
         (links.length ? '<div class="oc-nums">' + btns + "</div>" : '<p class="oc-wait">링크 준비 중이에요. 곧 올려 둘게요.</p>') +
+        (g.get && links.length ? '<p class="oc-get">' + esc(g.get.t) + ' <a href="' + esc(g.get.u) + '" target="_blank" rel="noopener">설치하기 ›</a></p>' : "") +
         (sv.note ? '<p class="oc-note">' + esc(sv.note) + "</p>" : "") +
         (cnt ? '<button type="button" class="oc-reset">✓ 표시 지우기</button>' : "") +
       "</div>" +
