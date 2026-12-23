@@ -36,7 +36,7 @@
     .rd-tpl button { padding: 7px 12px; font: inherit; font-size: 12px; color: var(--text); background: transparent;
       border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
     .rd-tpl button[aria-pressed="true"] { color: var(--L-fg-0b0b0d, #0b0b0d); background: var(--L-bg-e6e6ea, #e6e6ea); border-color: var(--L-bd-e6e6ea, #e6e6ea); font-weight: 700; }
-    .rd-msg { display: block; width: 100%; box-sizing: border-box; min-height: 110px; padding: 12px; font: inherit; font-size: var(--fs-card, 14.5px); line-height: 1.6;
+    .rd-msg { display: block; width: 100%; box-sizing: border-box; min-height: 110px; padding: 12px; font: inherit; font-size: 15px; line-height: 1.6;
       color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; resize: vertical; outline: none; }
     .rd-msg:focus { border-color: var(--accent2); }
     .rd-len { margin: 4px 2px 0; text-align: right; font-size: 11px; color: var(--muted); }
@@ -82,6 +82,7 @@
     .rd-wrap > .mc-steps { padding: 4px 18px; }
     .rd-wrap > .mc-steps li { font-size: var(--fs-card, 14.5px); }
     .gh + .rd-wrap { margin-top: 28px; }
+    @media (max-width: 600px) { .rd-msg { font-size: 16px; } } /* 16px보다 작으면 아이폰에서 누를 때 화면이 확대됨 */
     .rd-ch { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
     .rd-ch .rd-h { margin: 0; font-size: var(--fs-sec, 17px); font-weight: 800; letter-spacing: -0.02em; }
     .rd-ch small { font-size: 12px; color: var(--muted); white-space: nowrap; }
