@@ -58,7 +58,7 @@
   var pk = root.querySelector(".mh-pk"), pick = null, pickJ = null, cmps = [], sel = [], picking = false, tcmp = 24, dcmp = 7, MJ = null, metric = "rank", span = 12, tipI = -1;
   var view = "live", only = false, C = {}, date = null, hour = null, dd = null, dLast = null, seq = 0, on = false;
 
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/&nbsp;/g, " ").replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function kst(ms) { return new Date((ms || Date.now()) + 9 * 3600e3).toISOString(); }
   function today() { return kst().slice(0, 10); }
   function shift(d, n) { return new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
