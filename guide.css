@@ -473,6 +473,7 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .sl-bts::after { mix-blend-mode: normal; opacity: 0.06; }
 .sl-bts .sl-meta, .sl-bts .sl-body > .sl-list { filter: none; }
 .sl-bts .sl-meta { background: #fff; }
+.sl-bts .sl-cover { margin-top: -1px; }
 .sl-bts .sl-meta .sl-label, .sl-bts .sl-alert b { color: #0d0d0d; }
 .sl-bts .sl-meta .sl-total, .sl-bts .sl-meta .sl-alert { color: #77777a; }
 .sl-bts .sl-cv { position: relative; aspect-ratio: auto; background: none; }
