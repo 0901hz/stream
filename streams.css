@@ -167,9 +167,9 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .ma-dod p { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 4px; font-size: 12.5px; font-weight: 800; color: var(--text); }
 .ma-dod p small { font-size: 11px; font-weight: 500; color: var(--muted); }
 .ma-dod table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
-.ma-dod tr:first-child td { padding: 2px 0 4px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.ma-dod tr:first-child td { padding: 2px 0 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .ma-dod th { width: 22%; padding: 6px 0; text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-.ma-dod th small { font-size: 10.5px; font-weight: 500; }
+.ma-dod th small { font-size: 11px; font-weight: 500; }
 .ma-dod td { text-align: center; font-size: 13.5px; font-weight: 800; color: var(--text); }
 .ma-dod tr + tr th, .ma-dod tr + tr td { border-top: 1px solid var(--line); }
 .ma-dod tr:nth-child(2) th, .ma-dod tr:nth-child(2) td { border-top: 0; }
@@ -210,7 +210,7 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .ma-dod tr.td td.n { color: var(--L-fg-5a5a62, #5a5a62); }
 @media (max-width: 600px) {
   .ma-c { padding: 7px 5px; }
-  .ma-c small { font-size: 10.5px; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .ma-c small { font-size: 11px; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 }
 .ma-dod tr:not(:first-child) th, .ma-dod tr:not(:first-child) td { height: 48px; padding: 0; vertical-align: middle; }
 .ma-dod td i { line-height: 1.2; margin-top: 2px; }
@@ -221,7 +221,7 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .ma-dod tr.td th, .ma-dod tr.td td { height: 48px; }
 .ma-grid { gap: 5px; }
 .ma-c { padding: 6px 9px; border-radius: 9px; }
-.ma-c small { font-size: 10.5px; }
+.ma-c small { font-size: 11px; }
 .ma-c b { font-size: 15px; margin-top: 1px; }
 .ma-c .mc-chg { font-size: 12px; }
 .ma-card { margin-bottom: 20px; }
