@@ -42,3 +42,15 @@ jobs:
             sleep 5
           done
           exit 1
+      - run: node scripts/update-live100.mjs   # TOP100 모든 곡의 듣는 사람 (한 시간에 한 번)
+        continue-on-error: true
+        env:
+          REPORT_LIVE: ${{ secrets.REPORT_LIVE }}
+      - run: |
+          git add -A data/melon100-live 2>/dev/null || exit 0
+          git commit -m "update live100" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep 5
+          done
+          exit 1
