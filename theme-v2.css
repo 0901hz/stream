@@ -283,11 +283,11 @@ body .lv-chg.same { color: var(--dim); }
 }
 @keyframes ciUp { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes ciFade { from { background: rgba(var(--bg-rgb, 0, 0, 0), 0); } }
-.ma-card, .now-box, .st-row, .nc { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), filter .2s; }
-.ma-card:active, a.now-box:active, .st-row:active, .nc:active { transform: scale(.97); filter: brightness(1.12); transition-duration: .1s; }
+.now-box, .st-row, .nc { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), filter .2s; }
+a.now-box:active, .st-row:active, .nc:active { transform: scale(.97); filter: brightness(1.12); transition-duration: .1s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .od-c, .gt-pill, .ma-card, .now-box, .st-row, .nc { transition: none; }
+  .od-c, .gt-pill, .now-box, .st-row, .nc { transition: none; }
   .now-wait.sk, .lv-empty.sk, .ci-ov, .ci-box { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }

@@ -243,7 +243,11 @@
 
   var gts = [].slice.call(document.querySelectorAll(".gt:not(.gt-svc)"));
   gts.forEach(function (g) { g.classList.add("glass"); });
-  if (gts.length) addEventListener("resize", pillGo);
+  if (gts.length) {
+    addEventListener("resize", pillGo);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pillGo);
+    if (window.ResizeObserver) { var pro = new ResizeObserver(pillGo); gts.forEach(function (g) { [].forEach.call(g.querySelectorAll("a"), function (a) { pro.observe(a); }); }); }   // 글꼴이 늦게 와서 탭 폭이 바뀌어도 알약이 따라가요
+  }
   function pillGo() {
     gts.forEach(function (g) {
       var p = g.querySelector(":scope > .gt-pill");

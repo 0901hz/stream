@@ -43,7 +43,7 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 #recHome, #recCat, #recMelon { margin-top: 0; }
 #recHome .rv-cards, .rl-cat { margin-top: 0; }
 
-.rv-card header { position: static; z-index: auto; padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rv-card header { position: static; z-index: auto; padding: 0 !important; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .rl-cat.is-cert { display: block; }
 .ct-sum { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; margin: 0 0 14px; font-size: 14px; color: var(--muted); }
