@@ -454,3 +454,32 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .g-copy[hidden] { display: none; }
 .g-toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 7px 14px; font-size: 12px; color: var(--text); background: var(--L-bg-26262c, #26262c); border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
 .g-toast.on { opacity: 1; }
+
+/* 정국 포커스 / 방탄소년단 포커스 고르기 */
+.fx { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#slFx { max-width: 440px; margin: 0 auto 14px; }
+.fx button { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px; font: inherit; text-align: left; color: var(--text); background: rgba(var(--fg-rgb, 255, 255, 255), 0.04); border: 0; border-radius: 14px; opacity: 0.72; cursor: pointer; }
+.fx button[aria-pressed="true"] { background: rgba(var(--fg-rgb, 255, 255, 255), 0.11); opacity: 1; }
+.fx img { flex: none; width: 42px; height: 42px; object-fit: contain; border-radius: 6px; }
+.fx b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.fx small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+
+/* 방탄소년단 포커스 카드: 위는 하얗고 아래는 검은 카드 + 주력곡 붉은 테이프 */
+.sl-card[hidden] { display: none; }
+.sl-bts { --paper: #141416; --ink: #f1f1ee; --soft: #8d8d92; }
+.sl-bts::after { mix-blend-mode: normal; opacity: 0.06; }
+.sl-bts .sl-meta, .sl-bts .sl-body > .sl-list { filter: none; }
+.sl-bts .sl-meta { background: #fff; }
+.sl-bts .sl-meta .sl-label, .sl-bts .sl-alert b { color: #0d0d0d; }
+.sl-bts .sl-meta .sl-total, .sl-bts .sl-meta .sl-alert { color: #77777a; }
+.sl-bts .sl-cv { position: relative; aspect-ratio: auto; background: none; }
+.sl-bts .sl-cv::after { content: ""; position: absolute; inset: auto 0 -1px; height: 20%; background: linear-gradient(180deg, rgba(20, 20, 22, 0), rgba(20, 20, 22, 0.6) 55%, #141416); }
+.sl-bts .sl-cv img { height: auto; }
+.sl-bts .sl-list li { --row: max(22px, 7cqw); font-weight: 600; }
+.sl-bts .sl-list .tt { justify-self: start; max-width: 100%; margin-left: -0.5em; padding: 0.2em 0.6em 0.22em 0.5em; line-height: 1.15; }
+.sl-bts .sl-list li.hit .tt {
+  padding-right: 1.4em; font-weight: 700; color: #fff; transform: rotate(-0.9deg);
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 35%, rgba(0, 0, 0, 0.09)), #c8263b;
+  clip-path: polygon(0 6%, 1.2% 24%, 0.2% 45%, 1.4% 66%, 0.3% 84%, 1% 100%, 99% 97%, 100% 78%, 98.8% 58%, 99.8% 38%, 98.9% 18%, 99.6% 0);
+}
+.sl-bts .sl-list li.hit:nth-child(even) .tt { padding-right: 0.8em; transform: rotate(0.6deg); }

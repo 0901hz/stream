@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css?v=1218">
-  <link rel="stylesheet" href="guide.css?v=1213">
+  <link rel="stylesheet" href="guide.css?v=1224">
   <link rel="stylesheet" href="theme-v2.css?v=1228">
 </head>
 <body>
@@ -187,7 +187,8 @@
     </section>
  
     <section class="g-stream" id="gStream" hidden>
-      <div class="sl-card">
+      <div class="fx" id="slFx" role="group" aria-label="리스트 고르기"></div>
+      <div class="sl-card" id="slJk">
         <div class="sl-meta">          <p class="sl-label"><span>STREAMING LIST</span><span class="sl-total" id="slTotal">TOTAL 0:00</span></p>
 
           <div class="sl-alert" role="note">
@@ -231,6 +232,46 @@
         <p class="sl-big">Love is Blind</p>
       </div>
 
+      <!-- 방탄소년단 포커스 카드 (붉은 테이프 = class="hit") -->
+      <div class="sl-card sl-bts" id="slBts" hidden>
+        <div class="sl-meta">
+          <p class="sl-label"><span>STREAMING LIST</span><span class="sl-total">TOTAL 0:00</span></p>
+          <div class="sl-alert" role="note">
+            <span>전체반복 <b>ON</b></span>
+            <span>랜덤재생 <b>OFF</b></span>
+            <span>AAC+ <b>ON</b></span>
+          </div>
+        </div>
+        <div class="sl-cover">
+          <div class="sl-cv"><img src="image/bts-focus.jpg" width="1200" height="800" alt="방탄소년단 단체 사진" onerror="this.remove()"></div>
+        </div>
+        <div class="sl-body">
+          <ol class="sl-list">
+            <li class="hit"><span class="tt">Love is Blind</span><span class="tm">3:17</span></li>
+            <li class="hit"><span class="tt">SWIM</span><span class="tm">2:39</span></li>
+            <li><span class="tt">봄날</span><span class="tm">3:09</span></li>
+            <li><span class="tt">Dynamite</span><span class="tm">2:49</span></li>
+            <li><span class="tt">Seven - Clean Ver.</span><span class="tm">3:04</span></li>
+            <li><span class="tt">Body to Body</span><span class="tm">3:02</span></li>
+            <li class="hit"><span class="tt">Love is Blind</span><span class="tm">3:17</span></li>
+            <li class="hit"><span class="tt">SWIM</span><span class="tm">2:39</span></li>
+            <li><span class="tt">Hooligan</span><span class="tm">3:02</span></li>
+            <li><span class="tt">2.0</span><span class="tm">2:49</span></li>
+            <li><span class="tt">FYA</span><span class="tm">3:00</span></li>
+            <li><span class="tt">Like Animals</span><span class="tm">3:09</span></li>
+            <li><span class="tt">Merry Go Round</span><span class="tm">3:49</span></li>
+            <li class="hit"><span class="tt">SWIM</span><span class="tm">2:39</span></li>
+            <li><span class="tt">Aliens</span><span class="tm">2:47</span></li>
+            <li><span class="tt">they don’t know ‘bout us</span><span class="tm">2:44</span></li>
+            <li><span class="tt">One More Night</span><span class="tm">2:48</span></li>
+            <li><span class="tt">Please</span><span class="tm">2:52</span></li>
+            <li><span class="tt">Into the Sun</span><span class="tm">3:47</span></li>
+            <li><span class="tt">NORMAL (Explicit Ver.)</span><span class="tm">3:02</span></li>
+          </ol>
+        </div>
+        <p class="sl-big">ARIRANG</p>
+      </div>
+
       <ul class="sl-note">
         <li>내려받은 파일(MP3, FLAC)로 재생하면 <b>집계되지 않아요.</b> 내려받은 뒤에는 재생목록에서 곡이 스트리밍으로 재생되는지 확인해 주세요.</li>
         <li>1분 미리듣기는 <b>차트에 반영되지 않아요.</b> 이용권 결제가 필요해요.</li>
@@ -251,20 +292,18 @@
     <p>본 사이트는 비영리 팬 사이트이며, 아티스트 관련 콘텐츠의 권리는 각 권리자에게 있습니다.</p>
   </footer>
 
-  <script src="guide-data.js?v=35"></script>
-  <script src="guide.js?v=1213"></script>
+  <script src="guide-data.js?v=36"></script>
+  <script src="guide.js?v=1224"></script>
   <script>
-    (function () {
-      var sec = 0;
-      document.querySelectorAll('.sl-list .tm').forEach(function (e) {
+    document.querySelectorAll('.sl-card').forEach(function (card) {   // 카드마다 총 시간 계산
+      var sec = 0, t = card.querySelector('.sl-total');
+      card.querySelectorAll('.sl-list .tm').forEach(function (e) {
         var p = e.textContent.trim().split(':');
         sec += (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
       });
-      var m = Math.floor(sec / 60), s = sec % 60;
-      var t = document.getElementById('slTotal');
-      var h = Math.floor(m / 60); m = m % 60;
+      var m = Math.floor(sec / 60), s = sec % 60, h = Math.floor(m / 60); m = m % 60;
       if (t) { if (sec) t.textContent = 'TOTAL ' + (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s; else t.hidden = true; }
-    })();
+    });
   </script>
   <script>
   (function () {

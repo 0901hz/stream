@@ -275,6 +275,44 @@ var ONECLICK = [
     ] }
 ];
 
+/* 원클릭 › 방탄소년단 포커스 (위 ONECLICK = 정국 포커스 와 쓰는 법이 같아요). 곡 순서는 guide.html 의 slBts 카드와 맞춰 주세요. */
+var ONECLICK_BTS = [
+  { name: "멜론", c: "#1fa24f",
+    note: "링크가 여러 개면 1번부터 순서대로 모두 담아야 1시간 권장 스밍리스트가 완성돼요.",
+    groups: [
+      { label: "안드로이드", dev: "android", links: [
+        "melonapp://play?ctype=1&menuid=1000002721&cid={멜론},601555642,30244931,32872978,36617841,601555636",
+        "melonapp://play?ctype=1&menuid=1000002721&cid={멜론},601555642,601555637,601555640,601555639,601555645,601555643",
+        "melonapp://play?ctype=1&menuid=1000002721&cid=601555642,601555638,601555646,601555647,601555648,601555649,601555644" ] },
+      { label: "iOS", dev: "ios", links: [
+        "meloniphone://play/?ctype=1&menuid=0&cid={멜론},601555642,30244931,32872978,36617841,601555636,{멜론},601555642,601555637,601555640,601555639,601555645,601555643,601555642,601555638,601555646,601555647,601555648,601555649,601555644" ] },
+      { label: "PC", dev: "pc", links: [
+        "melonapp://play?cType=1&menuId=1000002721&cList={멜론},601555642,30244931,32872978,36617841,601555636",
+        "melonapp://play?cType=1&menuId=1000002721&cList={멜론},601555642,601555637,601555640,601555639,601555645,601555643",
+        "melonapp://play?cType=1&menuId=1000002721&cList=601555642,601555638,601555646,601555647,601555648,601555649,601555644" ] }
+    ] },
+  { name: "지니", c: "#3b6fd8",
+    groups: [
+      { label: "안드로이드", dev: "android", links: [""] },
+      { label: "iOS", dev: "ios", links: [""] },
+      { label: "PC", dev: "pc", links: [""] }
+    ] },
+  { name: "벅스", c: "#e0612e",
+    groups: [
+      { label: "앱", dev: "android ios", links: [""] },
+      { label: "PC", dev: "pc", links: [""] }
+    ] },
+  { name: "플로", c: "#2fa8d9",
+    groups: [
+      { label: "앱", dev: "android ios", links: [""] },
+      { label: "PC", dev: "pc", links: [""] }
+    ] },
+  { name: "바이브", c: "#7c4dcc",
+    groups: [
+      { label: "앱", dev: "android ios", links: [""] }
+    ] }
+];
+
 /* 멜론 › 뮤직웨이브 가이드 (guide.html#melon-wave)
    url    정국 음원정보팀 뮤직웨이브 채널 주소
    image  하는 법을 한 장에 정리한 그림 ("그림으로 보기" 를 누르면 크게 열려요. 없으면 "" )

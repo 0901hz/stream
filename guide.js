@@ -191,20 +191,45 @@ function render() {
   show(key);
 }
 
+/* 정국 포커스 / 방탄소년단 포커스 고르기: 원클릭과 스밍리스트가 같이 바뀌어요 */
+var FOCUS = "jk", focusCb = [];
+function focusBtns() {
+  return [["jk", "정국", "image/golden.jpg"], ["bts", "방탄소년단", "image/arirang.jpg"]].map(function (x) {
+    return '<button type="button" data-focus="' + x[0] + '" aria-pressed="' + (FOCUS === x[0]) + '"><img src="' + x[2] + '" alt=""><span><b>' + x[1] + "</b><small>포커스</small></span></button>";
+  }).join("");
+}
+function focusDraw() {
+  var f = document.getElementById("slFx"); if (f) f.innerHTML = focusBtns();
+  var a = document.getElementById("slJk"), b = document.getElementById("slBts");
+  if (a && b) { a.hidden = FOCUS !== "jk"; b.hidden = FOCUS !== "bts"; }
+  focusCb.forEach(function (fn) { fn(); });
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest("[data-focus]"); if (!t || t.dataset.focus === FOCUS) return;
+  FOCUS = t.dataset.focus;
+  try { sessionStorage.setItem("guideFocus", FOCUS); } catch (x) {}
+  var inOc = !!t.closest("#gOneClick"); focusDraw();
+  var n = document.querySelector((inOc ? "#gOneClick" : "#slFx") + ' [data-focus="' + FOCUS + '"]'); if (n) n.focus({ preventScroll: true });
+});
+try { if (sessionStorage.getItem("guideFocus") === "bts") FOCUS = "bts"; } catch (x) {}
+
 (function () {
   var box = views.oneclick;
   if (!box || typeof ONECLICK === "undefined" || !ONECLICK.length) return;
   var KEY = "oc-done-v1";
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function ok(u) { return u && !/^\s*javascript:/i.test(u) && !/\{(멜론|지니|벅스|플로|바이브)\}/.test(u); }
-  var RAW = ONECLICK.map(function (a) { return a.groups.map(function (g) { return g.links.slice(); }); });
+  var SETS = { jk: ONECLICK, bts: typeof ONECLICK_BTS === "undefined" ? ONECLICK : ONECLICK_BTS };
+  function L() { return SETS[FOCUS] || ONECLICK; }
+  function copy(l) { return l.map(function (a) { return a.groups.map(function (g) { return g.links.slice(); }); }); }
+  var RAW = { jk: copy(SETS.jk), bts: copy(SETS.bts) };
   function fill(ns) {
     var map = { "멜론": ns.melon, "지니": ns.genie, "벅스": ns.bugs, "플로": ns.flo, "바이브": ns.vibe };
-    ONECLICK.forEach(function (a, i) { a.groups.forEach(function (g, j) {
-      g.links = RAW[i][j].map(function (u) {
+    Object.keys(SETS).forEach(function (k) { SETS[k].forEach(function (a, i) { a.groups.forEach(function (g, j) {
+      g.links = RAW[k][i][j].map(function (u) {
         return u.replace(/\{(멜론|지니|벅스|플로|바이브)\}/g, function (m, k) { return /^\d+$/.test(String(map[k] || "")) ? String(map[k]) : m; });
       });
-    }); });
+    }); }); });
   }
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
@@ -216,15 +241,15 @@ function render() {
     for (var i = 0; i < sv.groups.length; i++) if ((" " + (sv.groups[i].dev || "") + " ").indexOf(" " + myDev + " ") > -1) return i;
     return 0;
   }
-  var app = 0, grp = pickGroup(ONECLICK[0]);
+  var app = 0, grp = pickGroup(L()[0]);
 
   function draw() {
-    var sv = ONECLICK[app], g = sv.groups[grp];
+    var sv = L()[app], g = sv.groups[grp];
     var links = g.links.map(function (u, i) { return { u: u, n: i + 1 }; }).filter(function (x) { return ok(x.u); });
     var many = g.links.length > 1;
     var cnt = links.filter(function (x) { return done[x.u]; }).length;
     var nextU = (links.filter(function (x) { return !done[x.u]; })[0] || {}).u;
-    var apps = ONECLICK.map(function (a, i) {
+    var apps = L().map(function (a, i) {
       return '<button type="button" class="oc-pill" data-app="' + i + '" style="--c:' + esc(a.c || "#bdbdc4") + '"' + (i === app ? ' aria-pressed="true"' : ' aria-pressed="false"') + "><i></i>" + esc(a.name) + "</button>";
     }).join("");
     var devs = sv.groups.map(function (x, i) {
@@ -239,6 +264,7 @@ function render() {
     }).join("");
     box.style.setProperty("--c", sv.c || "#bdbdc4");
     box.innerHTML =
+      '<div class="fx" role="group" aria-label="리스트 고르기">' + focusBtns() + "</div>" +
       '<div class="oc-step"><p class="oc-st">① 앱</p><div class="oc-pills">' + apps + "</div></div>" +
       '<div class="oc-step"><p class="oc-st">② 기기</p><div class="oc-pills">' + devs + "</div></div>" +
       '<div class="oc-step oc-go"><p class="oc-st">③ ' + (many ? "1번부터 차례로 담기" : "눌러서 담기") +
@@ -253,11 +279,12 @@ function render() {
   box.addEventListener("click", function (e) {
     var t = e.target.closest("[data-app], [data-grp], [data-u], .oc-reset");
     if (!t) return;
-    if (t.dataset.app != null) { app = +t.dataset.app; grp = pickGroup(ONECLICK[app]); draw(); }
+    if (t.dataset.app != null) { app = +t.dataset.app; grp = pickGroup(L()[app]); draw(); }
     else if (t.dataset.grp != null) { grp = +t.dataset.grp; draw(); }
     else if (t.dataset.u != null) { done[t.dataset.u] = 1; save(done); setTimeout(draw, 0); }
-    else { ONECLICK[app].groups[grp].links.forEach(function (u) { delete done[u]; }); save(done); draw(); }
+    else { L()[app].groups[grp].links.forEach(function (u) { delete done[u]; }); save(done); draw(); }
   });
+  focusCb.push(draw);
   draw();
   if (JSON.stringify(RAW).indexOf("{") > -1) {
     fetch("data/newsong.json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -266,7 +293,7 @@ function render() {
 })();
 
 window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
-render();
+render(); focusDraw();
 
 function acDraw(sec, d) {
   var all = [].slice.call(sec.querySelectorAll(".ac")), n = 0, nx = -1;
