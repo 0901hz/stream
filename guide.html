@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css?v=1218">
-  <link rel="stylesheet" href="guide.css?v=1228">
+  <link rel="stylesheet" href="guide.css?v=1230">
   <link rel="stylesheet" href="theme-v2.css?v=1228">
 </head>
 <body>
@@ -232,32 +232,26 @@
         <p class="sl-big">Love is Blind</p>
       </div>
 
-      <!-- 방탄소년단 포커스 카드 (붉은 테이프 = class="hit") -->
+      <!-- 방탄소년단 포커스 카드 (붉은 줄 = class="hit", 회색 줄 = class="ti", 묶음 나누는 선 = class="gp") -->
       <div class="sl-card sl-bts" id="slBts" hidden>
-        <div class="sl-meta">
-          <p class="sl-label"><span>STREAMING LIST</span><span class="sl-total">TOTAL 0:00</span></p>
-          <div class="sl-alert" role="note">
-            <span>전체반복 <b>ON</b></span>
-            <span>랜덤재생 <b>OFF</b></span>
-            <span>AAC+ <b>ON</b></span>
-          </div>
-        </div>
+        <div class="sl-meta"><p class="sl-label"><span>STREAMING LIST</span></p></div>
         <div class="sl-cover">
           <div class="sl-cv"><img src="image/bts-focus.jpg" width="1200" height="800" alt="방탄소년단 단체 사진" onerror="this.remove()"></div>
         </div>
+        <p class="sl-set" role="note"><span>전체 반복 <b>ON</b></span><span>랜덤재생 <b>OFF</b></span><span>음원 캐싱 <b>OFF</b></span><span>중복곡 허용</span><span>음소거 재생 금지</span></p>
         <div class="sl-body">
           <ol class="sl-list">
             <li class="hit"><span class="tt">Love is Blind</span><span class="tm">3:17</span></li>
-            <li class="hit"><span class="tt">SWIM</span><span class="tm">2:39</span></li>
+            <li class="ti"><span class="tt">SWIM <b>TITLE</b></span><span class="tm">2:39</span></li>
             <li><span class="tt">봄날</span><span class="tm">4:34</span></li>
             <li><span class="tt">Dynamite</span><span class="tm">3:19</span></li>
-            <li><span class="tt">Seven - Clean Ver.</span><span class="tm">3:04</span></li>
+            <li><span class="tt">Seven <i>(feat. Latto) - Clean Ver.</i></span><span class="tm">3:04</span></li>
             <li><span class="tt">Body to Body</span><span class="tm">3:02</span></li>
             <li><span class="tt">Hooligan</span><span class="tm">3:02</span></li>
             <li><span class="tt">2.0</span><span class="tm">2:49</span></li>
             <li><span class="tt">FYA</span><span class="tm">3:00</span></li>
-            <li class="hit"><span class="tt">Love is Blind</span><span class="tm">3:17</span></li>
-            <li class="hit"><span class="tt">SWIM</span><span class="tm">2:39</span></li>
+            <li class="hit gp"><span class="tt">Love is Blind</span><span class="tm">3:17</span></li>
+            <li class="ti"><span class="tt">SWIM <b>TITLE</b></span><span class="tm">2:39</span></li>
             <li><span class="tt">Like Animals</span><span class="tm">3:09</span></li>
             <li><span class="tt">Merry Go Round</span><span class="tm">3:49</span></li>
             <li><span class="tt">Aliens</span><span class="tm">2:47</span></li>
@@ -265,10 +259,11 @@
             <li><span class="tt">One More Night</span><span class="tm">2:48</span></li>
             <li><span class="tt">Please</span><span class="tm">2:52</span></li>
             <li><span class="tt">Into the Sun</span><span class="tm">3:47</span></li>
-            <li><span class="tt">NORMAL (Explicit Ver.)</span><span class="tm">3:02</span></li>
+            <li><span class="tt">NORMAL <i>(Explicit Ver.)</i></span><span class="tm">3:02</span></li>
           </ol>
         </div>
-        <p class="sl-big">ARIRANG</p>
+        <p class="sl-sum"><b>TOTAL</b><strong></strong></p>
+        <p class="sl-by">정국 음원정보팀 @jjk_streamhq</p>
       </div>
 
       <ul class="sl-note">
@@ -302,6 +297,8 @@
       });
       var m = Math.floor(sec / 60), s = sec % 60, h = Math.floor(m / 60); m = m % 60;
       if (t) { if (sec) t.textContent = 'TOTAL ' + (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s; else t.hidden = true; }
+      var sum = card.querySelector('.sl-sum strong');
+      if (sum) sum.textContent = (h ? h + '시간 ' : '') + m + '분 ' + s + '초';
     });
   </script>
   <script>

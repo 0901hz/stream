@@ -212,7 +212,7 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
   --paper: #ececea; --ink: #0d0d0d; --soft: #858582;
   --fs: max(14px, 4.7cqw); --row: max(17px, 5.2cqw);
   position: relative; overflow: hidden; container-type: inline-size;
-  display: block; max-width: 440px; margin: 0 auto; padding: 0;
+  display: block; max-width: 540px; margin: 0 auto; padding: 0;
   color: var(--ink); background: var(--paper); border-radius: 14px;
   font-family: inherit;
   letter-spacing: -0.02em;
@@ -459,7 +459,7 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 
 /* 정국 포커스 / 방탄소년단 포커스 고르기 */
 .fx { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#slFx { max-width: 440px; margin: 0 auto 14px; }
+#slFx { max-width: 540px; margin: 0 auto 14px; }
 #wvFx { margin: 0 0 10px; }
 .fx button { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px; font: inherit; text-align: left; color: var(--text); background: rgba(var(--fg-rgb, 255, 255, 255), 0.04); border: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
 .fx button[aria-pressed="false"] { color: var(--muted); }
@@ -471,23 +471,32 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .fx b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
 .fx small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
 
-/* 방탄소년단 포커스 카드: 위는 하얗고 아래는 검은 카드 + 주력곡 붉은 테이프 */
+/* 방탄소년단 포커스 카드: 배포 이미지와 같은 밝은 목록 */
 .sl-card[hidden] { display: none; }
-.sl-bts { --paper: #141416; --ink: #f1f1ee; --soft: #8d8d92; }
-.sl-bts::after { mix-blend-mode: normal; opacity: 0.06; }
+.sl-bts { --paper: #fff; --ink: #111113; --soft: #77777d; --fs: clamp(14px, 4.7cqw, 24px); }
+.sl-bts::after { display: none; }
 .sl-bts .sl-meta, .sl-bts .sl-body > .sl-list { filter: none; }
-.sl-bts .sl-meta { background: #fff; }
-.sl-bts .sl-cover { margin-top: -1px; }
-.sl-bts .sl-meta .sl-label, .sl-bts .sl-alert b { color: #0d0d0d; }
-.sl-bts .sl-meta .sl-total, .sl-bts .sl-meta .sl-alert { color: #77777a; }
-.sl-bts .sl-cv { position: relative; aspect-ratio: auto; background: none; }
-.sl-bts .sl-cv::after { content: ""; position: absolute; inset: auto 0 -1px; height: 20%; background: linear-gradient(180deg, rgba(20, 20, 22, 0), rgba(20, 20, 22, 0.6) 55%, #141416); }
+.sl-bts .sl-meta { padding-bottom: 1cqw; }
+.sl-bts .sl-cv { aspect-ratio: auto; background: none; }
 .sl-bts .sl-cv img { height: auto; }
-.sl-bts .sl-list li { --row: max(22px, 7cqw); font-weight: 600; }
-.sl-bts .sl-list .tt { justify-self: start; max-width: 100%; margin-left: -0.5em; padding: 0.2em 0.6em 0.22em 0.5em; line-height: 1.15; }
-.sl-bts .sl-list li.hit .tt {
-  padding-right: 1.4em; font-weight: 700; color: #fff; transform: rotate(-0.9deg);
-  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 35%, rgba(0, 0, 0, 0.09)), #c8263b;
-  clip-path: polygon(0 6%, 1.2% 24%, 0.2% 45%, 1.4% 66%, 0.3% 84%, 1% 100%, 99% 97%, 100% 78%, 98.8% 58%, 99.8% 38%, 98.9% 18%, 99.6% 0);
-}
-.sl-bts .sl-list li.hit:nth-child(even) .tt { padding-right: 0.8em; transform: rotate(0.6deg); }
+.sl-set { position: relative; z-index: 1; display: flex; gap: 0.8cqw; margin: 0; padding: min(3.4cqw, 18px) 1.8cqw 0; }
+.sl-set span { flex: 1 1 auto; padding: 0.5em 0; font-size: min(2.84cqw, 15px); font-weight: 600; line-height: 1.3; letter-spacing: -0.03em; text-align: center; white-space: nowrap; color: var(--ink); border: 1px solid #dfdfe4; border-radius: 99px; }
+.sl-set b { font-weight: 800; color: #d42c44; }
+.sl-bts .sl-body { padding: min(3.4cqw, 16px) 2.4cqw 0; }
+.sl-bts .sl-list li { --row: clamp(26px, 8.1cqw, 40px); position: relative; grid-template-columns: min(9.6cqw, 48px) minmax(0, 1fr) auto; padding: 0 2.6cqw; font-size: clamp(13px, 4.15cqw, 18.5px); font-weight: 600; border-radius: 9px; }
+.sl-bts .sl-list li::before { font-size: 0.76em; font-weight: 600; color: var(--soft); }
+.sl-bts .sl-list .tt { display: flex; align-items: center; gap: 0.35em; }
+.sl-bts .sl-list .tt i { font-size: 0.86em; font-style: normal; font-weight: 500; color: var(--soft); }
+.sl-bts .sl-list .tt b { margin-left: 0.15em; padding: 0.25em 0.75em 0.3em; font-size: clamp(9px, 2.6cqw, 11.5px); font-weight: 800; line-height: 1.2; letter-spacing: 0.03em; color: #fff; background: #111113; border-radius: 99px; }
+.sl-bts .sl-list .tm { font-size: 0.86em; }
+.sl-bts .sl-list li.hit { margin-bottom: 4px; background: #c8263b; }
+.sl-bts .sl-list li.hit .tt { font-weight: 800; color: #fff; }
+.sl-bts .sl-list li.hit::before, .sl-bts .sl-list li.hit .tm { color: rgba(255, 255, 255, 0.88); }
+.sl-bts .sl-list li.ti { font-weight: 800; background: #f1f1f4; }
+.sl-bts .sl-list li.ti::before, .sl-bts .sl-list li.ti .tm { color: #55555b; }
+.sl-bts .sl-list li.gp { margin-top: 17px; }
+.sl-bts .sl-list li.gp::after { content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 1px; background: #dfdfe4; }
+.sl-sum { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; margin: min(3cqw, 14px) 5cqw 0; padding: min(3cqw, 15px) 0 0; font-weight: 800; color: var(--ink); border-top: 1.5px solid var(--ink); }
+.sl-sum b { font-size: clamp(12px, 3.5cqw, 15.5px); letter-spacing: 0.04em; }
+.sl-sum strong { font-size: clamp(15px, 4.6cqw, 21px); letter-spacing: -0.03em; }
+.sl-by { position: relative; z-index: 1; margin: 0; padding: min(3cqw, 14px) 0 min(5cqw, 26px); font-size: clamp(11px, 3cqw, 13.5px); text-align: center; color: var(--soft); }
