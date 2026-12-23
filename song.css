@@ -7,7 +7,7 @@
 .sg-sc span { display: block; margin-top: 2px; font-size: 12px; color: var(--L-fg-8f8f98, #8f8f98); }
 
 .sg-sec { margin-top: 36px; }
-.sg-sec h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+.sg-sec h3 { margin: 0 0 12px; font-size: var(--fs-sec, 17px); font-weight: 800; }
 .sg-sec h3 small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .sg-more { display: block; margin: 10px auto 0; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; cursor: pointer; }
 .sg-more:hover { color: var(--text); }

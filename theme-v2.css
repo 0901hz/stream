@@ -418,6 +418,7 @@ header .logo { box-sizing: border-box; height: 32px; flex: none; white-space: no
 
 /* 홈 앨범·기록·무대 제목 통일 */
 #albums h3, #awards h3, #concerts h3 { font-size: 14px; font-weight: 700; }
+#albums h3 { font-size: var(--fs-card, 14px); }
 #concerts h3 { word-break: keep-all; overflow-wrap: anywhere; }
 
 /* 무대 티켓의 장소를 한 줄로 */

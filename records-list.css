@@ -4,7 +4,7 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .rl-row { display: grid; grid-template-columns: 100px 1fr auto; align-items: center; gap: 16px; padding: 14px 18px; background: var(--surface); border: 1px solid transparent; border-radius: 12px; }
 .rl-val { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--accent2); }
 .rl-val.nil { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--L-fg-5a6678, #5a6678); }
-.rl-main h3 { margin: 0; font-size: 15px; font-weight: 700; word-break: keep-all; }
+.rl-main h3 { margin: 0; font-size: var(--fs-card, 15px); font-weight: 700; word-break: keep-all; }
 .rl-main h3 em { margin-left: 8px; padding: 0 7px; font-size: 11px; font-style: normal; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; vertical-align: 1px; }
 .rl-main p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
 .rl-date { margin: 0; font-size: 12px; color: var(--L-fg-8a8a92, #8a8a92); white-space: nowrap; text-align: right; }

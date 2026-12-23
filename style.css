@@ -8,6 +8,11 @@
   --accent2: #dcdce1;
 }
 
+/* 폰 제목 글자 크기: 여기 숫자만 고치면 모든 페이지에 같이 적용 (PC는 각 파일의 쉼표 뒤 숫자)
+   --fs-sec  구역 제목 (홈·가이드·투표·곡 페이지·라디오)
+   --fs-card 카드 제목 (홈 앨범·앨범·무대·수상) */
+@media (max-width: 600px) { :root { --fs-sec: 20px; --fs-card: 15px; } }
+
 * {
   box-sizing: border-box;
 }
@@ -347,7 +352,7 @@ nav a.on {
   align-items: baseline;
   gap: 12px;
   margin: 0;
-  font-size: 22px;
+  font-size: var(--fs-sec, 22px);
 }
 
 .sec-head h2::after {

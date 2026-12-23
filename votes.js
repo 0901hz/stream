@@ -3,7 +3,7 @@
   if (!box || typeof VOTE_SHOWS === "undefined") return;
   var css = document.createElement("style");
   css.textContent = [
-    ".vt-h{margin:30px 0 4px;font-size:19px;font-weight:800;letter-spacing:-.02em}",
+    ".vt-h{margin:30px 0 4px;font-size:var(--fs-sec,19px);font-weight:800;letter-spacing:-.02em}",
     ".vt-sub{margin: 0 0 12px;color: var(--muted);font-size: 13px}.vt-key{color: var(--text);font-weight: 800;background: linear-gradient(transparent 60%,color-mix(in srgb,var(--gold) 40%,transparent) 0);padding: 0 1px}",
     ".vt-none{margin: 4px 0 0;padding: 14px 16px;border-radius: 14px;background: var(--gold-soft);border: 1px solid var(--gold-line);color: var(--L-fg-e9e3d2, #e9e3d2);font-size: 13.5px;line-height: 1.6}",
     ".vt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}",
