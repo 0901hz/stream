@@ -50,7 +50,7 @@
   css.textContent += [
     ".mh-q{position:relative;display:block;width:210px;margin-left:auto}.mh-q svg{position:absolute;left:12px;top:10px;color:var(--muted);pointer-events:none}.mh-q input{width:100%;height:34px;box-sizing:border-box;margin:0;padding:0 12px 0 33px;font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.08 * var(--wk, 1)));border-radius:99px;outline:0;-webkit-appearance:none;appearance:none}.mh-q input::placeholder{color:var(--muted)}.mh-q input:focus{border-color:var(--accent)}.mh-q input::-webkit-search-cancel-button{filter:grayscale(1);cursor:pointer}.mh-q+.mh-jk{margin-left:0}",
     "@media (max-width:600px){.mh-q{order:9;flex:0 0 100%;width:auto}.mh-q+.mh-jk{margin-left:auto}}@supports (-webkit-touch-callout:none){.mh-q input{font-size:16px}}",   // 아이폰은 16px 이상이라야 누를 때 화면이 커지지 않아요
-    ".pk-g{position:relative;touch-action:pan-y;cursor:crosshair}.pk-tp{position:absolute;top:2px;z-index:2;margin:0;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap;pointer-events:none;color:var(--L-fg-e8e8ee,#e8e8ee);background:var(--L-bg-26262c,#26262c);border:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.12 * var(--wk, 1)))}.pk-tp[hidden]{display:none}.pk-tp b{display:block;font-weight:700}.pk-tp span{display:flex;align-items:center;gap:6px}.pk-tp i{flex:none;width:8px;height:8px;border-radius:50%}.pk-tp em{margin-left:auto;padding-left:8px;font-style:normal;font-weight:800}.pk-tp u{max-width:120px;overflow:hidden;text-overflow:ellipsis;text-decoration:none}"
+    ".pk-g{position:relative;touch-action:pan-y;cursor:crosshair}.pk-tp{position:absolute;top:2px;z-index:2;margin:0;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap;pointer-events:none;color:var(--text);background:var(--L-bg-26262c,#26262c);border:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.12 * var(--wk, 1)))}.pk-tp[hidden]{display:none}.pk-tp b{display:block;font-weight:700}.pk-tp span{display:flex;align-items:center;gap:6px}.pk-tp i{flex:none;width:8px;height:8px;border-radius:50%}.pk-tp em{margin-left:auto;padding-left:8px;font-style:normal;font-weight:800}.pk-tp u{max-width:120px;overflow:hidden;text-overflow:ellipsis;text-decoration:none}"
   ].join("");
   document.head.appendChild(css);
 
@@ -108,7 +108,7 @@
     var inR = function (id) { return rows.some(function (x) { return x[0] === id; }); };
     cmps = cmps.filter(inR);   // 이 차트에 없는 곡은 비교에서 빠져요
     if (pick && !inR(pick) && cmps.length) pick = cmps.shift();
-    if (!pick || !inR(pick)) { var jk = r.filter(function (x) { return (j.songs[x[0]] || {}).j; })[0]; pick = (jk || r[0])[0]; }
+    if (!pick || !inR(pick)) { var jk = r.filter(function (x) { return (j.songs[x[0]] || {}).j; })[0]; pick = (jk || r[0])[0]; AUTO = true; }
     pickJ = j; drawPick();
   }
   // 맨 위 차트: 고른 곡의 최근 12시간(실시간) · 최근 7일(일간) 순위
@@ -169,6 +169,8 @@
   var fb = document.createElement("div"); fb.className = "mh-fb"; fb.hidden = true;
   fb.innerHTML = '<button type="button" class="fb-go"><span></span>곡 선택 · <em>비교하기 →</em></button><button type="button" class="fb-x" aria-label="선택 취소">✕</button>';
   document.body.appendChild(fb);
+  var AUTO = false;   // 처음에 저절로 뜬 곡이면 비교에 미리 넣지 않아요 (고른 곡만)
+  function sel0() { return AUTO && !cmps.length ? [] : [pick].concat(cmps); }
   var OFFER = false;   // 곡을 누른 뒤 아래에 "그래프 비교" 알약
   function bar() {
     fb.hidden = !(picking || OFFER) || location.hash !== "#top100";
@@ -178,12 +180,11 @@
   }
   fb.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.classList.contains("fb-go") && !picking) { picking = true; OFFER = false; sel = [pick].concat(cmps); marks(); bar(); drawPick(); return; }   // 여러 곡 고르기 시작
+    if (b.classList.contains("fb-go") && !picking) { picking = true; OFFER = false; sel = sel0(); marks(); bar(); drawPick(); return; }   // 여러 곡 고르기 시작
     OFFER = false;
     if (b.classList.contains("fb-go")) {
       var J = function (x) { return ((pickJ && pickJ.songs[x]) || {}).j; }, jk = sel.filter(J), ot = sel.filter(function (x) { return !J(x); });
-      if (!jk.length && sel.length > 1) { var top = box.querySelector(".mh-r.jk"); if (top) jk = [top.dataset.id]; }   // 정국 곡은 늘 같이
-      var all = jk.concat(ot).slice(0, 4); pick = all[0]; cmps = all.slice(1); tipI = -1;
+      var all = jk.concat(ot).slice(0, 4); pick = all[0]; cmps = all.slice(1); AUTO = false; tipI = -1;
     }
     var go = b.classList.contains("fb-go");
     picking = false; sel = []; marks(); bar(); drawPick(); if (go) pk.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -291,7 +292,7 @@
         '<div class="pk-g"><svg class="pk-svg" viewBox="0 0 ' + W + " " + (GH + 58) + '" role="img" aria-label="순위 추이">' + g + out + "</svg></div>" + (user && !day && vs.length < 2 ? '<p class="vs-note" style="margin-top:4px">듣는 사람은 매시간 모으고 있어요. 기록이 쌓이면 그래프가 채워져요</p>' : "") + (day && p[n - 1].r && p[n - 1].u == null ? '<p class="vs-note" style="margin-top:4px">' + p[n - 1].l + " 이용자 수는 오후 3시쯤 채워져요</p>" : "") + tip +
         (names.length > 1 ? '<div class="pk-cmp' + (live ? " tm" : "") + '">' + names.map(function (x, k) { return '<span class="pk-li">' + (live ? '<i style="background:' + cols[k] + '"></i>' : '<i class="lg-img" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></i>') + "<b>" + esc(x.t) + "</b>" + (live ? "" : '<i class="lg-dot" style="background:' + cols[k] + '"></i>') + (live ? "" : '<button type="button" class="pk-cx" data-cx="' + (k - 1) + '" aria-label="비교에서 빼기"' + (k ? "" : ' data-main="1"') + ">×</button>") + "</span>"; }).join("") + "</div>" : "") +
         (picking ? '<p class="pk-wait">목록에서 곡을 눌러 고르고, 아래 "비교하기"를 눌러 주세요 (최대 4곡)</p>' : "") +
-        '<div class="pk-foot"><button type="button" class="pk-back">목록으로 ↓</button>' + (!picking && !cmps.length ? '<button type="button" class="pk-add">＋ 다른 곡과 비교</button>' : "") + "</div>";
+        '<div class="pk-foot"><button type="button" class="pk-back">목록으로 ↓</button>' + (!picking && cmps.length < 3 ? '<button type="button" class="pk-add">' + (cmps.length ? "＋ 곡 추가" : "＋ 다른 곡과 비교") + "</button>" : "") + "</div>";
       [].forEach.call(box.querySelectorAll(".mh-r"), function (b) { var k = cmps.indexOf(b.dataset.id); b.classList.toggle("pick", b.dataset.id === id); b.classList.toggle("cmp", k >= 0); b.style.setProperty("--cc", k >= 0 ? CC[k] : ""); var si = sel.indexOf(b.dataset.id); b.classList.toggle("sel", si >= 0); if (si >= 0) b.setAttribute("data-n", si + 1); else b.removeAttribute("data-n"); });
       bar();
       var NOW = !day && date === today() && pickJ && pickJ.hours && Object.keys(pickJ.hours).sort().pop() === hour;   // 지난 시간을 볼 때는 "지금 듣는 사람" 안 보여요
@@ -491,17 +492,17 @@
       return;
     }
     if (b.classList.contains("pk-more")) { var q = pick; (view === "day" ? dy(dd) : hr(date)).then(function (j) { open(q, j.songs[q] || {}); }); return; }
-    if (b.classList.contains("pk-add")) { OFFER = false; picking = true; sel = [pick]; marks(); bar(); drawPick(); var ra = box.querySelector('.mh-r[data-id="' + pick + '"]'); if (ra) ra.scrollIntoView({ behavior: "smooth", block: "center" }); return; }   // 목록에서 곡 고르기 시작
+    if (b.classList.contains("pk-add")) { OFFER = false; picking = true; sel = sel0(); marks(); bar(); drawPick(); var ra = box.querySelector('.mh-r[data-id="' + pick + '"]'); if (ra) ra.scrollIntoView({ behavior: "smooth", block: "center" }); return; }   // 목록에서 곡 고르기 시작
     if (b.classList.contains("pk-back")) { var rw = box.querySelector('.mh-r[data-id="' + pick + '"]'); if (rw) rw.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (b.classList.contains("vs-i")) { var nt = b.nextElementSibling; nt.hidden = !nt.hidden; return; }
     if (b.classList.contains("pk-vs") && cmps.length && !picking) { cmps = []; tipI = -1; drawPick(); return; }   // 비교 해제
-    if (b.classList.contains("pk-vs")) { OFFER = false; picking = !picking; sel = picking ? [pick].concat(cmps) : []; marks(); bar(); drawPick(); return; }
+    if (b.classList.contains("pk-vs")) { OFFER = false; picking = !picking; sel = picking ? sel0() : []; marks(); bar(); drawPick(); return; }
     if (b.classList.contains("pk-cx")) { if (b.dataset.main) { if (cmps.length) pick = cmps.shift(); } else cmps.splice(+b.dataset.cx, 1); tipI = -1; drawPick(); return; }   // 정국 곡도 뺄 수 있어요
     if (false) { pick = b.dataset.id; tipI = -1; drawPick(); if (pk.getBoundingClientRect().top < 0 || pk.getBoundingClientRect().bottom > innerHeight) pk.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (b.dataset.id) {   // 평소: 그 곡 그래프 · 비교 고르는 중: 체크 (최대 4곡) → 아래 "그래프 비교"
       var nid = b.dataset.id;
       if (picking) { var k = sel.indexOf(nid); if (k >= 0) sel.splice(k, 1); else if (sel.length < 4) sel.push(nid); marks(); bar(); return; }   // "비교" 누른 뒤에만 체크 ①②③
-      pick = nid; cmps = []; tipI = -1; OFFER = false; bar(); drawPick();   // 비교는 차트 아래 "다른 곡과 비교" 버튼으로
+      pick = nid; AUTO = false; cmps = []; tipI = -1; OFFER = false; bar(); drawPick();   // 비교는 차트 아래 "다른 곡과 비교" 버튼으로
       var rc = pk.getBoundingClientRect(); if (rc.top < 0 || rc.bottom > innerHeight) pk.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
