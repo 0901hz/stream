@@ -163,7 +163,8 @@ function render() {
           list.map(function (t) { n++; return '<li><i>' + n + "</i><span>" + t + "</span></li>"; }).join("") + "</ol></div>";
       }
       views.detail.innerHTML = modeBar +
-        '<a class="wv-go" href="' + W.url + '" target="_blank" rel="noopener">정국 음원정보팀 뮤직웨이브 바로가기 ›</a>' +
+        (W.urlBts ? '<div class="fx" id="wvFx" role="group" aria-label="채널 고르기">' + focusBtns() + "</div>" : "") +
+        '<a class="wv-go" href="' + (W.urlBts && FOCUS === "bts" ? W.urlBts : W.url) + '" target="_blank" rel="noopener">' + (W.urlBts ? (FOCUS === "bts" ? "방탄소년단 포커스" : "정국 포커스") : "정국 음원정보팀") + " 뮤직웨이브 바로가기 ›</a>" +
         '<div class="wv-box">' + grp("처음 한 번", W.first || []) + grp("다음부터 들어올 때", W.again || []) +
         (W.image ? '<button type="button" class="wv-pic" data-zoom="' + W.image + '">그림으로 보기 ›</button>' : "") + "</div>";
       title = "뮤직웨이브로 함께 듣기"; sub = "정국 음원정보팀 채널을 북마크하고 같이 들어요";
@@ -208,8 +209,9 @@ document.addEventListener("click", function (e) {
   var t = e.target.closest("[data-focus]"); if (!t || t.dataset.focus === FOCUS) return;
   FOCUS = t.dataset.focus;
   try { sessionStorage.setItem("guideFocus", FOCUS); } catch (x) {}
-  var inOc = !!t.closest("#gOneClick"); focusDraw();
-  var n = document.querySelector((inOc ? "#gOneClick" : "#slFx") + ' [data-focus="' + FOCUS + '"]'); if (n) n.focus({ preventScroll: true });
+  var fx = t.closest(".fx").id; focusDraw();
+  if (fx === "wvFx") render();   // 뮤직웨이브 바로가기 주소도 바꿔요
+  var n = document.querySelector((fx ? "#" + fx : "#gOneClick") + ' [data-focus="' + FOCUS + '"]'); if (n) n.focus({ preventScroll: true });
 });
 try { if (sessionStorage.getItem("guideFocus") === "bts") FOCUS = "bts"; } catch (x) {}
 

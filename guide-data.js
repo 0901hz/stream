@@ -326,11 +326,12 @@ var ONECLICK_BTS = [
 ];
 
 /* 멜론 › 뮤직웨이브 가이드 (guide.html#melon-wave)
-   url    정국 음원정보팀 뮤직웨이브 채널 주소
+   url    정국 포커스 채널 주소 / urlBts  방탄소년단 포커스 채널 주소
    image  하는 법을 한 장에 정리한 그림 ("그림으로 보기" 를 누르면 크게 열려요. 없으면 "" )
    first  처음 한 번만 하는 것 / again  다음부터 들어올 때. 한 줄 = 한 단계, 굵게 할 글자는 <b> 로 감싸요. */
 var MUSICWAVE = {
   url: "https://musicwave.melon.com/musicwave.htm?m=XsPv7SJYtpO6a1Qz3ZAy2A&ref=normal",
+  urlBts: "https://kko.to/gIx1B3nKKb",
   image: "image/musicwave.jpg",
   first: [
     "위의 <b>뮤직웨이브 바로가기</b> 버튼으로 들어가서 오른쪽 위 <b>메뉴(⋮)</b> → <b>북마크</b>를 켜요."
