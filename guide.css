@@ -443,3 +443,10 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .g-copy[hidden] { display: none; }
 .g-toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 7px 14px; font-size: 12px; color: var(--text); background: var(--L-bg-26262c, #26262c); border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
 .g-toast.on { opacity: 1; }
+
+/* 글씨 크기 통일: 18 구역 제목 · 15 본문 · 14 단계 제목·버튼 · 12 작은 글씨 · 11 꼬리표 · 10 표시 */
+.sec-sub, .it-note { font-size: 12px; }
+.oc-st, .oc-cnt { font-size: 14px; }
+.oc-note { font-size: 12px; }
+.ox { font-size: 10px; }
+.it-tx { font-weight: 500; }
