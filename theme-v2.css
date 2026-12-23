@@ -411,7 +411,7 @@ body .lv-chg.same { color: var(--dim); }
 
 /* 로고 알약을 낮밤 알약 높이(32px)와 맞춤 */
 header .logo { box-sizing: border-box; height: 32px; flex: none; white-space: nowrap; display: inline-flex; align-items: center; }
-@media (min-width: 761px) { header .logo { position: relative; top: 5px; } }
+@media (min-width: 761px) { header .logo { position: relative; top: 5px; font-size: 14px; } }
 
 /* 홈 카드 제목 굵기를 700으로 통일 */
 .now-first .now-half .now-big, .now-first .now-pair .now-big { font-weight: 700; }
