@@ -1,0 +1,23 @@
+name: find-bts
+on:
+  workflow_dispatch:   # 직접 눌러서 한 번만 실행해요
+permissions:
+  contents: write
+concurrency:
+  group: find-bts
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/find-bts.mjs
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/bts-ids.json
+          git commit -m "find bts ids" || exit 0
+          git pull --rebase
+          git push
