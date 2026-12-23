@@ -3,7 +3,7 @@
   if (!box) return;
   var css = document.createElement("style");
   css.textContent = [
-    ".dl-h{margin:22px 0 4px;font-size:19px;font-weight:800}.dl-h:first-child{margin-top:4px}",
+    ".dl-h{margin:22px 0 4px;font-size:var(--fs-sec,18px);font-weight:800}.dl-h:first-child{margin-top:4px}",
     ".dl-sub{margin: 0 0 12px;color: var(--L-fg-9aa0ad, #9aa0ad);font-size: 13px}",
     ".dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(300px,calc((100% - 12px) / 2)),1fr));gap:12px;align-items:start}",   // 실시간 탭처럼 PC에서는 두 장이 폭을 꽉 채워요
     ".dl-sh{margin-left: auto;flex: none;display: inline-flex;align-items: center;gap: 3px;padding: 3px 9px;font: inherit;font-size: 11.5px;font-weight: 600;color: var(--L-fg-c8c8ce, #c8c8ce);background: rgba(var(--fg-rgb, 255, 255, 255), calc(.06 * var(--wk, 1)));border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.12 * var(--wk, 1)));border-radius: 99px;cursor: pointer}.dl-sh:hover{color: var(--L-fg-ffffff, #fff);background: rgba(var(--fg-rgb, 255, 255, 255), calc(.1 * var(--wk, 1)))}.dl-sh svg{width: 13px;height: 13px}",
@@ -12,7 +12,7 @@
     ".dl-hd{display:flex;gap:12px;align-items:center;width:100%;padding:14px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left}",
     "button.dl-hd{cursor:pointer}",
     ".dl-cv{width: 48px;height: 48px;border-radius: 10px;background: var(--L-bg-2a2a30, #2a2a30) center/cover;flex: none}",
-    ".dl-tt{flex: 1;min-width: 0}.dl-tt b{display: block;font-size: 15px;line-height: 1.3}.dl-tt small{color: var(--L-fg-9aa0ad, #9aa0ad);font-size: 12px}",
+    ".dl-tt{flex: 1;min-width: 0}.dl-tt b{display: block;font-size: var(--fs-card, 14.5px);line-height: 1.3}.dl-tt small{color: var(--L-fg-9aa0ad, #9aa0ad);font-size: 12px}",
     ".dl-n{text-align: right;flex: none}.dl-n b{display: block;font-size: 22px;line-height: 1}.dl-n small{display: block;color: var(--L-fg-9aa0ad, #9aa0ad);font-size: 11px;margin-top: 3px}",
     ".dl-n em{display: block;font-style: normal;color: var(--L-fg-cfd3dd, #cfd3dd);font-size: 11px;margin-top: 4px}",
     ".dl-ar{flex: none;color: var(--L-fg-9aa0ad, #9aa0ad);font-size: 11px;transition: transform .2s}.dl-card.open .dl-ar{transform: rotate(180deg)}",
