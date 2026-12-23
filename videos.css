@@ -14,7 +14,7 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .v-card img { display: block; width: 100%; height: 100%; object-fit: cover; background: rgba(var(--fg-rgb, 255, 255, 255), calc(0.04 * var(--wk, 1))); }
 
 .v-body { display: grid; grid-template-columns: 1fr minmax(220px, 1.2fr); column-gap: 24px; align-content: center; padding: 8px 18px; }
-.v-title { grid-column: 1; grid-row: 1; align-self: end; margin: 0; font-size: var(--fs-card, 15px); font-weight: 800; letter-spacing: -0.02em; word-break: keep-all; }
+.v-title { grid-column: 1; grid-row: 1; align-self: end; margin: 0; font-size: var(--fs-card, 15px); font-weight: 700; letter-spacing: -0.02em; word-break: keep-all; }
 .v-date  { grid-column: 1; grid-row: 2; align-self: start; margin: 2px 0 0; font-size: 12px; color: var(--L-fg-8a8a92, #8a8a92); }
 .v-views { grid-column: 2; grid-row: 1; margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .v-views small { margin-left: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
