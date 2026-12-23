@@ -26,7 +26,7 @@
     ".wk-b.pre{background: rgba(var(--fg-rgb, 255, 255, 255), calc(.1 * var(--wk, 1)));color: var(--accent2)}.wk-b.live{background: var(--gold);color: var(--gold-ink)}",
     ".wk-lg{display:flex;gap:14px;margin:8px 2px 0;font-size:12px;color:var(--muted)}.wk-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.wk-lg i.pre{background:rgba(var(--fg-rgb, 255, 255, 255), calc(.16 * var(--wk, 1)))}",
     ".vt-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}",
-    "@media (max-width:600px){.vt-tabs{grid-template-columns:repeat(3,1fr)}.wk{grid-template-columns:40px repeat(7,1fr);padding:12px 8px}.wk-n{font-size:12px}.wk-b{font-size:10px}}",
+    "@media (max-width:600px){.vt-tabs{grid-template-columns:repeat(3,1fr)}.wk{grid-template-columns:40px repeat(7,1fr);padding:12px 8px}.wk-n{font-size:12px}.wk-b{font-size:11px}}",
     ".vt-tabs button{padding: 11px 4px;border-radius: 12px;border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.1 * var(--wk, 1)));background: var(--surface);color: var(--L-fg-cfd3dd, #cfd3dd);font: inherit;font-size: 13.5px;font-weight: 700;cursor: pointer;line-height: 1.3}",
     ".vt-tabs button small{display:block;font-size:11px;font-weight:600;color:var(--muted)}",
     ".vt-tabs button[aria-selected=true]{border-color: var(--gold);background: var(--gold-soft);color: var(--L-fg-ffffff, #fff)}.vt-tabs button[aria-selected=true] small{color: var(--gold-text, var(--gold))}",

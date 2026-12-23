@@ -412,7 +412,7 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .sw.on { color: var(--sw, var(--L-fg-1e9bff, #1e9bff)); }
 .sw.on i { background: var(--sw, var(--L-bg-1e9bff, #1e9bff)); }
 .sw.on i::after { left: 12px; }
-.ox { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; font-size: 8px; font-weight: 900; line-height: 1; vertical-align: 0.05em; }
+.ox { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 900; line-height: 1; vertical-align: 0.05em; }
 .ox.o { color: var(--L-fg-4cd27a, #4cd27a); background: rgba(76, 210, 122, 0.16); border: 1px solid rgba(76, 210, 122, 0.5); }
 .ox.x { color: var(--L-fg-ff7b7b, #ff7b7b); background: rgba(255, 123, 123, 0.14); border: 1px solid rgba(255, 123, 123, 0.5); }
 .oxl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 0 0 0 10px; vertical-align: middle; }
