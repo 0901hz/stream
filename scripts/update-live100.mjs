@@ -1,7 +1,8 @@
 /* 멜론 TOP100 · HOT100 모든 곡의 "지금 듣는 사람"을 10분마다 모아요 (정각 직후는 순위 봇이 바빠서 쉬어요).
    now.json   방금 모은 숫자 { t: 모은 시각, n: { 곡 번호: 듣는 사람 } } — 10분마다 덮어써요
-   날짜.json  시간별 기록 (매시 30분쯤 것 하나만 남겨요)
-   h  시간별 { t: 모은 시각, n: { 곡 번호: 듣는 사람 } }
+   날짜.json  시간별 기록. 그 시간에 모은 숫자들의 평균이에요
+   h  시간별 { t: 모은 시각, n: { 곡 번호: 듣는 사람 }, c: 평균 낸 횟수 } (c 가 없으면 30분쯤 한 번 모은 예전 기록)
+   acc.json   이번 시간에 모은 숫자들 (평균 계산용, 시간이 바뀌면 비워요)
    받아오는 주소는 GitHub Secret 에 있어요 (REPORT_LIVE). 방금 모았으면 바로 끝나요. */
 import fs from "fs";
 
@@ -20,8 +21,7 @@ if (MIN < 8) { console.log("정각 직후에는 쉬어요."); process.exit(0); }
 const age = prevNow ? nowMs - Date.parse(prevNow.t.replace(" ", "T") + ":00+09:00") : Infinity;
 if (fs.existsSync(FILE) && !readJson(FILE)) { console.error(FILE + " 이 깨져 있어서 멈췄어요 (기록 보호)"); process.exit(1); }
 const db = readJson(FILE) ?? { h: {} };
-const wantH = MIN >= 25 && !db.h[H];
-if (age < 8 * 60e3 && !wantH) { console.log("방금 모았어요."); process.exit(0); }
+if (age < 8 * 60e3) { console.log("방금 모았어요."); process.exit(0); }
 
 const c = readJson(`data/melon100/${today}.json`) ?? readJson(`data/melon100/${kstOf(nowMs - 864e5).slice(0, 10)}.json`);
 const last = c && Object.keys(c.hours).sort().pop();
@@ -50,7 +50,15 @@ const got = Object.keys(n).length;
 if (got < 50) { console.error(`${got}곡만 받아서 저장하지 않았어요. 10분 뒤에 다시 받을게요.`); process.exit(1); }
 fs.mkdirSync(DIR, { recursive: true });
 fs.writeFileSync(NOWF, JSON.stringify({ t: `${today} ${k.slice(11, 16)}`, n }));
-if (wantH) { db.h[H] = { t: k.slice(11, 16), n }; fs.writeFileSync(FILE, JSON.stringify(db)); }
+const ACCF = `${DIR}/acc.json`, hk = `${today} ${H}`, old = readJson(ACCF);
+const acc = old && old.h === hk ? old : { h: hk, c: 0, v: {} };
+acc.c++;
+for (const id in n) (acc.v[id] ??= []).push(n[id]);
+fs.writeFileSync(ACCF, JSON.stringify(acc));
+const avg = {};
+for (const id in acc.v) avg[id] = Math.round(acc.v[id].reduce((a, b) => a + b, 0) / acc.v[id].length);
+db.h[H] = { t: `${H}:30`, n: avg, c: acc.c };
+fs.writeFileSync(FILE, JSON.stringify(db));
 const cut = kstOf(nowMs - KEEP * 864e5).slice(0, 10);
 for (const f of fs.readdirSync(DIR)) if (/^\d{4}-\d\d-\d\d\.json$/.test(f) && f.slice(0, 10) < cut) fs.unlinkSync(`${DIR}/${f}`);
-console.log(`${today} ${k.slice(11, 16)}: ${got}곡 저장${wantH ? " (시간별 기록도)" : ""}`);
+console.log(`${today} ${k.slice(11, 16)}: ${got}곡 저장 (${H}시 평균 ${acc.c}번째)`);
