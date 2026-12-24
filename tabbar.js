@@ -62,7 +62,7 @@
   if (top && !top.querySelector(".thm")) {
     var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
     var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-    top.insertAdjacentHTML("beforeend", '<div class="thm" role="group" aria-label="화면 모드"><button type="button" data-t="light" aria-label="낮 모드">' + SUN + '</button><button type="button" data-t="dark" aria-label="밤 모드">' + MOON + "</button></div>");
+    top.insertAdjacentHTML("beforeend", '<div class="thm" role="group" aria-label="화면 모드"><button type="button" data-t="light" aria-label="지금 낮 모드, 누르면 밤 모드">' + SUN + '</button><button type="button" data-t="dark" aria-label="지금 밤 모드, 누르면 낮 모드">' + MOON + "</button></div>");
     var thm = top.querySelector(".thm"), meta = document.querySelector('meta[name="theme-color"]');
     function setT(t) {
       if (t === "light") document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
@@ -72,8 +72,9 @@
     setT(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
     thm.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
-      try { localStorage.setItem("jkTheme", b.dataset.t); } catch (er) {}
-      document.documentElement.classList.add("thm-anim"); setT(b.dataset.t);
+      var t = b.dataset.t === "light" ? "dark" : "light";   // 지금 모드 버튼 하나만 보이고, 누르면 반대로 바뀌어요
+      try { localStorage.setItem("jkTheme", t); } catch (er) {}
+      document.documentElement.classList.add("thm-anim"); setT(t);
       setTimeout(function () { document.documentElement.classList.remove("thm-anim"); }, 400);
     });
   }
@@ -107,10 +108,11 @@
     return '<a class="tb-i' + (on ? " on" : "") + '" href="' + a.getAttribute("href") + '"' + (on ? ' aria-current="page"' : "") + ">" + icon(a) + "<span>" + label(a) + "</span></a>";
   }).join("");
   document.head.appendChild(document.createElement("style")).textContent =
+    ".thm.thm{padding:0;background:none!important;box-shadow:none}.thm.thm button{width:32px;height:32px}.thm.thm button[aria-pressed=false]{display:none}.thm.thm button[aria-pressed=true]{color:var(--text);background:var(--surface)!important;box-shadow:none!important}.thm.thm button svg{width:17px;height:17px}" +
     // 전체 버튼과 전체 메뉴 화면 (글씨 크기는 style.css 의 --fs-sec, --fs-card, --fs-sub 를 따라가요)
-    ".tb-all,.tba{display:none}@media (max-width:600px){.tabbar.scroll{right:76px}.tabbar.scroll .tb-i{flex:1 0 68px}" +
-    ".tb-all{position:fixed;z-index:91;right:14px;bottom:calc(8px + var(--safe-b,0px));width:62px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0;border:0;padding:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;font-family:inherit;color:#b4b4bc;-webkit-tap-highlight-color:transparent;view-transition-name:taball}:root[data-theme=light] .tb-all{color:#34343a}.tb-all.on{color:#fff}:root[data-theme=light] .tb-all.on{color:#000}" +
-    ".tb-all>svg{position:relative;z-index:1;width:20px;height:20px}.tb-all>span{position:relative;z-index:1}.tb-all::before{content:'';position:absolute;left:-1px;top:17px;bottom:17px;width:1px;background:rgba(140,140,150,.45)}.tb-all.on::before{display:none}.tb-all.on .tb-pill{display:block;left:0;top:5px;bottom:5px;width:62px;transform:none}.tb-all:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:26px}" +
+    ".tb-all,.tba{display:none}@media (max-width:600px){.tabbar.scroll{--tw:calc((100vw - 33px)/5);right:calc(16px + var(--tw));padding-right:0;scroll-snap-type:x mandatory;scroll-padding-left:5px;-webkit-mask-image:none;mask-image:none}.tabbar.scroll .tb-i{flex:0 0 var(--tw);scroll-snap-align:start}.tabbar.scroll.few .tb-i{flex:1 0 var(--tw)}.tabbar.scroll.go{scroll-snap-type:none}" +
+    ".tb-all{position:fixed;z-index:91;right:16px;bottom:calc(8px + var(--safe-b,0px));width:calc((100vw - 33px)/5);height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;border:0;padding:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;font-family:inherit;color:#b4b4bc;-webkit-tap-highlight-color:transparent;view-transition-name:taball}:root[data-theme=light] .tb-all{color:#34343a}.tb-all.on{color:#fff}:root[data-theme=light] .tb-all.on{color:#000}" +
+    ".tb-all>svg{position:relative;z-index:1;width:20px;height:20px}.tb-all>span{position:relative;z-index:1}.tb-all::before{content:'';position:absolute;left:-1px;top:17px;bottom:17px;width:1px;background:rgba(140,140,150,.45)}.tb-all.on::before{display:none}.tb-all.on .tb-pill{display:block;left:0;top:5px;bottom:5px;width:100%;transform:none}.tb-all:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:26px}" +
     ".tba.on{display:block;position:fixed;z-index:88;left:0;right:0;bottom:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 20px calc(96px + var(--safe-b,0px));background:var(--bg);color:var(--text);animation:tbeIn .18s}}" +
     ".tba *{box-sizing:border-box}.tba a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}.tba-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.tba-h b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2}.tba-h button{appearance:none;-webkit-appearance:none;margin:0;border:0;padding:8px 14px;border-radius:99px;background:var(--surface);color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}" +
     ".tba-q{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:18px;background:var(--surface)}.tba-q a{padding:12px 0 11px;text-align:center;font-size:var(--fs-sub,12px);font-weight:600;white-space:nowrap}.tba-q svg{display:block;width:24px;height:24px;margin:0 auto 8px}.tba-l{margin:20px 0 9px;font-size:var(--fs-sub,12px);font-weight:600;color:var(--muted)}.tba-r{display:flex;gap:7px}.tba-c{display:flex;align-items:center;height:34px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line)}.tba-c a{padding:8px 2px 8px 14px;font-size:13px;font-weight:600}.tba-c button{position:relative;appearance:none;-webkit-appearance:none;width:28px;height:34px;margin:0;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.tba-c button::before{content:'';position:absolute;left:5px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--text);opacity:.13}.tba-c button::after{content:'';position:absolute;left:9px;top:14px;width:6px;height:6px;background:linear-gradient(45deg,transparent 42%,var(--muted) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--muted) 42% 58%,transparent 58%)}" +
@@ -244,6 +246,9 @@
   setTimeout(goIcon, 350);
 
   var items = [].slice.call(bar.querySelectorAll("a.tb-i")), pill = bar.querySelector(".tb-pill");
+  bar.classList.toggle("few", items.length < 4);
+  // 한 번에 네 칸이 딱 맞게 보여요. 앞의 세 칸(홈부터)을 누르면 그대로, 그 뒤를 누르면 누른 메뉴가 둘째 칸으로 와요
+  function spot(it) { var k = items.indexOf(it), m = Math.max(0, items.length - 4); return Math.min(bar.scrollWidth - bar.clientWidth, (k < 3 ? 0 : Math.min(k - 1, m)) * it.offsetWidth); }
   // 유리판: 크롬 계열(안드로이드)은 가장자리 굴절까지, 나머지(아이폰)는 흐림과 빛 테두리만
   var glass = document.createElement("i"); glass.className = "tb-glass"; glass.setAttribute("aria-hidden", "true"); bar.parentNode.insertBefore(glass, bar);
   function bead(w, h, r, gap, top, low) {   // 둥근 유리 가장자리를 따라 끝이 가늘어지는 빛줄기 두 개
@@ -289,7 +294,7 @@
     var id = ++run, had = bar.classList.contains("has-pill");
     var now = had ? pill.getBoundingClientRect().left - bar.getBoundingClientRect().left - bar.clientLeft + bar.scrollLeft : it.offsetLeft;
     var s0 = bar.scrollLeft, t0 = null, MS = 260;
-    place(it); sliding = true;
+    place(it); sliding = true; bar.classList.add("go");
     var dx = now - it.offsetLeft;
     pill.style.transform = "translateX(" + dx + "px)";
     requestAnimationFrame(function step(t) {
@@ -299,7 +304,7 @@
       pill.style.transform = "translateX(" + dx * (1 - e) + "px)";
       bar.scrollLeft = s0 + (to - s0) * e;
       if (k < 1) return requestAnimationFrame(step);
-      sliding = false; done();
+      sliding = false; bar.classList.remove("go"); done();
     });
   }
   function place(it) {
@@ -311,7 +316,7 @@
   try { bar.scrollLeft = +sessionStorage.getItem("tbX") || 0; } catch (e) {}
   if (cur) {
     place(cur);
-    var want = Math.max(0, Math.min(bar.scrollWidth - bar.clientWidth, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2));
+    var want = spot(cur);
     if (Math.abs(want - bar.scrollLeft) > 2) requestAnimationFrame(function () { bar.scrollTo({ left: want, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
   }
   function edge() { bar.classList.toggle("end", bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 4); }
@@ -320,10 +325,10 @@
   addEventListener("resize", function () { place(bar.querySelector(".tb-i.on")); });
   addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
-    run++; sliding = false;
+    run++; sliding = false; bar.classList.remove("go");
     items.forEach(function (b) { b.classList.toggle("on", b === cur); });
     place(cur);
-    if (cur) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+    if (cur) bar.scrollLeft = spot(cur);
   });
   items.forEach(function (it) {
     it.addEventListener("pointerdown", function () { it.classList.remove("pop"); void it.offsetWidth; it.classList.add("pop"); });
@@ -332,7 +337,7 @@
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       e.preventDefault();
       items.forEach(function (b) { b.classList.toggle("on", b === it); });
-      var w2 = Math.max(0, Math.min(bar.scrollWidth - bar.clientWidth, it.offsetLeft - (bar.clientWidth - it.offsetWidth) / 2));
+      var w2 = spot(it);
       try { sessionStorage.setItem("tbX", w2); } catch (er) {}
       slide(it, w2, function () { location.href = it.href; });
     });
