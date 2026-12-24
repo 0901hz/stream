@@ -25,7 +25,7 @@
     ".pk-sec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 2px;font-size:12px;font-weight:700;color:var(--muted)}.pk-sec button{margin-left:auto;padding:3px 10px;font:inherit;font-size:11.5px;font-weight:600;color:var(--text);background:none;border:1px solid var(--line);border-radius:99px;cursor:pointer}",
     ".pk-sec button{white-space:nowrap}.pk-lb i{font-style:normal}.pk-mt{display:inline-flex;padding:2px;border-radius:99px;background:rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)))}.pk-sec .pk-mt button{margin:0;padding:3px 11px;border:0;color:var(--muted)}.pk-sec .pk-mt button[aria-pressed=true]{color:var(--bg);background:var(--text)}",
     "@media (max-width:600px){.pk-cmp .pk-li{flex-basis:100%}}",
-    ".pk-gap{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 0;font-size:12px;color:var(--muted)}.pk-gap:empty{display:none}.pk-gl{white-space:nowrap}@media (max-width:600px){.pk-gap{display:block}.pk-gap span{display:block}}.pk-gap b{font-weight:800;color:var(--text)}.pk-gap b.up{color:#ff375f}.pk-gap b.dn{color:#4a9eff}",
+    ".pk-gap{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 0;font-size:12px;color:var(--muted)}.pk-gap:empty{display:none}.pk-gl{white-space:nowrap}@media (max-width:600px){.pk-gap{display:block}.pk-gap span{display:block}}.pk-gap i{font-style:normal;font-weight:700;color:var(--text)}.pk-gap b{font-weight:800;color:var(--text)}.pk-gap b.up{color:#ff375f}.pk-gap b.dn{color:#4a9eff}",
     ".vs-cap{display:flex;align-items:center;justify-content:center;gap:5px;margin:2px 0 6px;font-size:11px;color:var(--muted)}.vs-cap i{display:grid;place-items:center;width:14px;height:14px;font:italic 700 9.5px Georgia,serif;border:1px solid currentColor;border-radius:50%}.vs-row .vs-c small.vs-n{margin-top:1px;font-size:12px;font-weight:700;color:var(--text)}",
     ".vs-row{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));align-items:center;row-gap:4px;max-width:600px;margin:2px auto 4px}.vs-nw{font-style:normal}.vs-lb{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;padding-right:6px}.vs-row>.vs-d{margin-top:-3px;text-align:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}.vs-row>.vs-d.up{color:#ff375f}.vs-row>.vs-d.dn{color:#4a9eff}.vs-row>.vs-n{text-align:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);margin:0}@media (max-width:600px){.vs-row{grid-template-columns:repeat(var(--k),minmax(0,1fr))}.vs-lb:first-child{display:none}.vs-lb{grid-column:1/-1;margin-top:2px;padding:0;font-size:10.5px;text-align:center}.vs-row>.vs-n{font-size:11px}}.vs-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0 4px}.vs-c i{position:relative;width:56px;height:56px;border-radius:10px;background:var(--line) center/cover;box-shadow:0 0 0 2px var(--cc)}.vs-c i b{position:absolute;right:4px;bottom:0;font-size:22px;font-weight:300;font-style:normal;line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}.vs-c small.vs-n{margin-top:-3px;font-size:11px;font-weight:600;color:var(--muted)}.vs-c small{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:11px;font-weight:700}",
     ".vs-gap{position:absolute;left:0;top:28px;z-index:2;transform:translate(-50%,-50%);white-space:nowrap;padding:2px 7px;font-style:normal;font-size:11px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--text);background:var(--surface);border:1px solid rgba(var(--fg-rgb, 255, 255, 255),.16);border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.12)}.vs-gap:empty{visibility:hidden}.vs-gap .ga{margin:0 3px;font-style:normal;font-weight:400;opacity:.45}",
@@ -46,7 +46,6 @@
     "@media (max-width:860px){.mh-ls{display:block}.mh-ls li.c1 .mh-r,.mh-ls li.c2 .mh-r{border-radius:0;border-bottom:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)))}.mh-r{gap:10px;padding:8px 12px 8px 8px}}",
     "@media (max-width:600px){.mh-top{gap:6px}.mh-top .mx-seg button{padding-left:10px;padding-right:10px}.mh-nv button{width:28px}.mh-jk{padding:0 12px}.mh-jk span,.pk-sec .pk-lb i{display:none}}",
     "@media (max-width:600px){.mh-jk{order:1}.mh-nv{order:2}.mh-top .mh-q{order:3;flex:1 1 0;width:auto;min-width:0}}",   // 폰: 첫 줄 차트 종류 · 정국, 둘째 줄 날짜 · 검색
-    ".pk-at{max-width:680px;margin:0 auto 7px;padding:0 14px;box-sizing:border-box;text-align:right;font-size:11.5px;color:var(--muted)}.pk-at i{font-style:normal;font-weight:700;color:var(--text)}",
     ".mh-v .hp{margin-right:4px;vertical-align:-1.5px}.mh-v .lk{display:block;white-space:nowrap}.mh-v .lk em,.mh-cp em{font-style:normal;color:#ff375f}.mh-cps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin:0 0 7px}.mh-cp{display:block;padding:0 14px;text-align:right;font-size:11.5px;color:var(--muted);white-space:nowrap}.mh-cp .hp{margin-right:4px;vertical-align:-1.5px}.mh-cp i{font-style:normal;opacity:.75}.mh-cp u{margin:0 6px;text-decoration:none;opacity:.5}@media (max-width:860px){.mh-cps{display:block}.mh-cp+.mh-cp{display:none}}",
     "@media (max-width:380px){.mh-top{gap:5px}.mh-top .mx-seg button{padding-left:8px;padding-right:8px}.mh-nv button{width:24px}.mh-nv .mh-lb{padding:0 3px;font-size:13px}.mh-jk{padding:0 10px}.pk-sec{gap:5px}.pk-sel{padding:0 19px 0 7px;font-size:12px;background-position:right 6px center}.pk-sec button{padding:3px 8px}}"
   ].join("");
@@ -61,7 +60,7 @@
   root.innerHTML = '<div class="mh-top"><div class="mx-seg" role="group" aria-label="차트 종류"><button type="button" data-v="live" aria-pressed="true">TOP100</button><button type="button" data-v="hot" aria-pressed="false">HOT100</button><button type="button" data-v="day" aria-pressed="false">일간</button></div>' +
     '<span class="mh-nv"><button type="button" data-mv="-1" aria-label="이전">' + AR("M15 5l-7 7 7 7") + '</button><button type="button" class="mh-lb" aria-haspopup="dialog" aria-expanded="false"><span class="mh-d"></span><span class="mh-h"></span> ▾</button><button type="button" data-mv="1" aria-label="다음">' + AR("M9 5l7 7-7 7") + "</button></span>" +
     '<label class="mh-q"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" placeholder="곡 · 가수 검색" aria-label="곡이나 가수 검색" autocomplete="off" enterkeyhint="search"></label>' +
-    '<button type="button" class="mh-jk" aria-pressed="false">정국<span> 곡만</span></button></div><p class="pk-at" hidden></p><div class="mh-pk" hidden></div><div class="mh-b"><p class="lv-empty">불러오는 중...</p></div>';
+    '<button type="button" class="mh-jk" aria-pressed="false">정국<span> 곡만</span></button></div><div class="mh-pk" hidden></div><div class="mh-b"><p class="lv-empty">불러오는 중...</p></div>';
   var $ = function (q) { return root.querySelector(q); };
   var box = $(".mh-b"), nv = $(".mh-nv").querySelectorAll("[data-mv]"), lb = $(".mh-lb"), cal = null, cm = null;
   var pk = root.querySelector(".mh-pk"), pick = null, pickJ = null, cmps = [], sel = [], picking = false, tcmp = 24, dcmp = 7, MJ = null, metric = "rank", span = 12, tipI = -1;
@@ -121,7 +120,7 @@
   }
   setInterval(function () {   // 열어 둔 동안 듣는 사람 숫자만 새로 받아요
     if (location.hash !== "#top100" || document.hidden || view === "day" || picking || !AT_END || !LAST) return;
-    nowL().then(function (n) { if (!n || !AT_END || view === "day" || picking || t10(n.t.slice(11)) === LT || Date.now() - Date.parse(n.t.replace(" ", "T") + ":00+09:00") > 72e5) return; LN = n.n; LT = t10(n.t.slice(11)); list(LAST[0], LAST[1], LAST[2], LAST[3], true); var e = $(".pk-at i"); if (e && e.textContent < LT) atLine(LT); });
+    nowL().then(function (n) { if (!n || !AT_END || view === "day" || picking || t10(n.t.slice(11)) === LT || Date.now() - Date.parse(n.t.replace(" ", "T") + ":00+09:00") > 72e5) return; LN = n.n; LT = t10(n.t.slice(11)); list(LAST[0], LAST[1], LAST[2], LAST[3], true); });
   }, 6e4);
   function list(j, rows, prev, val, quiet) {
     LAST = [j, rows, prev, val];
@@ -131,7 +130,7 @@
       return "<li" + (i === n - 1 && r.length > 1 ? ' class="c1"' : i === n ? ' class="c2"' : "") + '><button type="button" class="mh-r' + (s.j ? " jk" : "") + '" data-id="' + esc(x[0]) + '"><span class="mh-k"><b>' + x[1] + "</b>" + chg(p, x, prev) + '</span><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="mh-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="mh-v">' + val(x, p) + "</span></button></li>";
     }).join("") + "</ol>";
     if (quiet) { rowMarks(); return; }   // 검색 중에는 위 그래프를 그대로 둬요
-    if (!r.length && !Q) { pk.hidden = true; atLine(); return; }
+    if (!r.length && !Q) { pk.hidden = true; return; }
     if (Q) r = rows;
     var inR = function (id) { return rows.some(function (x) { return x[0] === id; }); };
     cmps = cmps.filter(inR);   // 이 차트에 없는 곡은 비교에서 빠져요
@@ -185,12 +184,11 @@
       var one = lo || hi; return one && Math.abs(one[0] - T) <= 9e5 ? one[1] : null;
     });
   }
-  function atLine(t) { var el = $(".pk-at"), on = view !== "day" && AT_END && !pk.hidden; el.hidden = !on; if (on && t) el.innerHTML = "<i>" + t + "</i> 기준"; }   // 그래프 위: 듣는 사람 숫자의 시각
-  function yLine(id, v) {   // 곡 이름 아래: 어제 이 시간과 비교
+  function yLine(id, v) {   // 곡 이름 아래: 듣는 사람 숫자의 시각과 어제 이 시간과의 비교
     if (view === "day" || cmps.length || !v || !v.at) return;
     yday(id, v.at).then(function (y) {
       var el = pk.querySelector(".pk-gap"); if (!el || id !== pick || view === "day" || cmps.length || y == null) return;
-      var d = v.n - y; el.innerHTML = "지금 듣는 사람, 어제 이 시간보다 <b class=\"" + (d > 0 ? "up" : d < 0 ? "dn" : "") + "\">" + (d > 0 ? "▲" : d < 0 ? "▼" : "") + (d ? Math.abs(d).toLocaleString() + "명" : "같음") + "</b>";
+      var d = v.n - y; el.innerHTML = "<span><i>" + esc(v.at.slice(11)) + "</i> 듣는 사람, 어제 이 시간보다 <b class=\"" + (d > 0 ? "up" : d < 0 ? "dn" : "") + "\">" + (d > 0 ? "▲" : d < 0 ? "▼" : "") + (d ? Math.abs(d).toLocaleString() + "명" : "같음") + "</b></span>";
     });
   }
   function rowMarks() { [].forEach.call(box.querySelectorAll(".mh-r"), function (b) { var k = cmps.indexOf(b.dataset.id); b.classList.toggle("pick", b.dataset.id === pick); b.classList.toggle("cmp", k >= 0); b.style.setProperty("--cc", k >= 0 ? CC[k] : ""); }); marks(); }
@@ -326,11 +324,10 @@
       [].forEach.call(box.querySelectorAll(".mh-r"), function (b) { var k = cmps.indexOf(b.dataset.id); b.classList.toggle("pick", b.dataset.id === id); b.classList.toggle("cmp", k >= 0); b.style.setProperty("--cc", k >= 0 ? CC[k] : ""); var si = sel.indexOf(b.dataset.id); b.classList.toggle("sel", si >= 0); if (si >= 0) b.setAttribute("data-n", si + 1); else b.removeAttribute("data-n"); });
       bar();
       var NOW = !day && date === today() && pickJ && pickJ.hours && Object.keys(pickJ.hours).sort().pop() === hour;   // 지난 시간을 볼 때는 "지금 듣는 사람" 안 보여요
-      atLine(/^\d\d:/.test(LT) ? LT : "");
       if (NOW) fetch(LIVE + "/song?id=" + id).then(function (r) { return r.json(); }).then(function (r) {
         var v = r.live, el = pk.querySelector(".pk-live"); if (!v || !el || my !== seqP) return;
         el.innerHTML = "지금 <em>" + v.n.toLocaleString() + "</em>명";
-        yLine(id, v); if (v.at) atLine(v.at.slice(11));
+        yLine(id, v);
         var had = NOWN[id] && NOWN[id].h === date + " " + hour; NOWN[id] = { n: v.n, h: date + " " + hour };
         if (user && !had) { drawPick(); return; }
         var o = PRED[id]; PRED[id] = { p: v.p || 0, h: hour };
@@ -443,7 +440,7 @@
     fetch(LIVE + "/song?id=" + id).then(function (r) { return r.json(); }).then(function (r) {
       var v = r.live, el = pk.querySelector(".pk-live"); if (!v || id !== pick || h !== hour) return;
       if (el) el.innerHTML = "지금 <em>" + v.n.toLocaleString() + "</em>명";
-      yLine(id, v); if (v.at) atLine(v.at.slice(11));
+      yLine(id, v);
       var o = PRED[id]; PRED[id] = { p: v.p || 0, h: h };
       if ((v.p || 0) !== (o && o.h === h ? o.p : 0) && !cmps.length && metric === "rank") drawPick();
     }).catch(function () {});
