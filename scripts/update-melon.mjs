@@ -146,7 +146,7 @@ async function getPage(url) {
     const img = (row.match(/<img[^>]+src="([^"]+)"/) || [])[1] || "";
     if (rank) rows.push({ songNo: m[1], rank, title, artist, img });
   }
-  return { rows, text: strip(html) };
+  return { rows, html, text: strip(html) };
 }
 
 function periodLabel(kind, text) {
@@ -167,7 +167,7 @@ for (const [kind, cfg] of Object.entries(CHARTS)) {
   const c = db.charts[kind] ??= { periods: {} };
   if (cfg.daily && !(kstHour >= 13 && c.fetched !== kst.slice(0, 10))) continue;
   try {
-    const { rows, text } = await getPage(cfg.url);
+    const { rows, html, text } = await getPage(cfg.url);
     if (rows.length < 50) throw new Error("곡 수가 이상해요: " + rows.length);
     const items = {};
     for (const r of rows) {
@@ -181,6 +181,19 @@ for (const [kind, cfg] of Object.entries(CHARTS)) {
     }
     if (cfg.daily) c.fetched = kst.slice(0, 10);
     if (kind === "hot100") {
+      try {   // HOT100 전체 100곡도 시간마다 저장 (사이트 차트 › 멜론 › HOT100)
+        const dir = "data/melon100/hot", f = `${dir}/${kst.slice(0, 10)}.json`;
+        fs.mkdirSync(dir, { recursive: true });
+        const un = (t) => t.replace(/&nbsp;/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+        const day = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : { songs: {}, hours: {} };
+        day.hours[kst.slice(11, 13)] = rows.map((r) => {
+          const e = html.slice(html.indexOf(`data-song-no="${r.songNo}"`)), cell = (e.match(/class="ellipsis rank02">([\s\S]*?)<\/div>/) || [])[1] || "";
+          const a = strip(cell.split(/<span/)[0]) || r.artist;   // 가수 이름이 두 번 적혀 있어서 앞쪽만
+          day.songs[r.songNo] = { t: un(r.title), a: un(a), img: r.img.replace(/(\.jpg).*$/, "$1"), ...(isJK(r) ? { j: 1 } : {}) };
+          return [r.songNo, r.rank, null];
+        });
+        fs.writeFileSync(f, JSON.stringify(day));
+      } catch (e) { console.error("HOT100 전체 저장 실패 (나머지는 계속 저장해요):", e.message); }
       const hist = (c.history ??= {});
       for (const id of new Set([...Object.keys(hist), ...Object.keys(items)])) {
         const h = (hist[id] ??= {});
