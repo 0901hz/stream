@@ -230,12 +230,12 @@
     function open() {
       var m = document.createElement("div"), keep = document.documentElement.style.overflow;
       m.className = "tbe";
-      function row(k, t, d) { return '<button type="button" class="ntf-r" role="switch" data-k="' + k + '" aria-checked="' + (on() && kinds().indexOf(k) >= 0) + '"><span><b>' + t + "</b><small>" + d + "</small></span><i></i></button>"; }
+      function row(k, t, d) { return '<button type="button" class="ntf-r" role="switch" data-k="' + k + '" aria-checked="' + (on() && kinds().indexOf(k) >= 0) + '"><span><b>' + t + "</b>" + (d ? "<small>" + d + "</small>" : "") + "</span><i></i></button>"; }
       var body;
       if (IOS && !can()) body = '<p class="ntf-m">아이폰은 사이트를 <b>홈 화면에 추가</b>해야 알림을 받을 수 있어요. (iOS 16.4부터)</p>' + ["사파리 공유 버튼 누르기", "홈 화면에 추가 누르기", "홈 화면의 아이콘으로 다시 열기", "전체 메뉴 › 알림 받기에서 켜기"].map(function (t, i) { return '<div class="ntf-s"><u>' + (i + 1) + "</u>" + t + "</div>"; }).join("");
       else if (!can()) body = '<p class="ntf-m">이 화면에서는 알림을 켤 수 없어요. <b>크롬이나 사파리에서 사이트를 직접</b> 열어 주세요. 카톡이나 X 안에서 열린 창은 안 돼요.</p>';
-      else body = row("note", "중요 공지", "컴백, 급한 투표처럼 꼭 필요할 때만") + (test() ? row("test", "시험용 폰", "운영자만 보여요. 시험 알림을 이 폰으로 받아요") : "") + '<p class="ntf-m" role="status"></p>';
-      m.innerHTML = '<div class="tbe-s" role="dialog" aria-modal="true" aria-label="알림"><div class="tbe-h"><b>알림</b><button type="button" class="tbe-ok">완료</button></div>' + body + "</div>";
+      else body = row("note", "알림 받기", "") + (test() ? row("test", "시험용 폰", "운영자만 보여요. 시험 알림을 이 폰으로 받아요") : "") + '<p class="ntf-m" role="status"></p>';
+      m.innerHTML = '<div class="tbe-s" role="dialog" aria-modal="true" aria-label="알림"><div class="tbe-h"><b>알림</b><button type="button" class="tbe-ok">닫기</button></div>' + body + "</div>";
       var st = m.querySelector("[role=status]"), INTRO = "처음에는 꺼져 있어요. 켜면 폰이 허용할지 물어봐요. 언제든 여기서 끌 수 있어요.";
       function say(t) { if (st) st.textContent = t; }
       say(can() && Notification.permission === "denied" ? "이 폰에서 알림이 차단돼 있어요. 폰이나 브라우저 설정의 알림에서 이 사이트를 허용으로 바꿔 주세요." : INTRO);
