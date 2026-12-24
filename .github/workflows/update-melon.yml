@@ -46,3 +46,14 @@ jobs:
           git commit -m "update melon" || exit 0
           git pull --rebase -X theirs
           git push
+      - run: node scripts/update-live100.mjs || true   # 모든 곡의 듣는 사람 (10분마다). 순위를 먼저 올린 다음에 받아요
+        env:
+          REPORT_LIVE: ${{ secrets.REPORT_LIVE }}
+      - run: |
+          git add -A data/melon100-live 2>/dev/null || exit 0
+          git commit -m "update live100" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep 5
+          done
+          exit 0
