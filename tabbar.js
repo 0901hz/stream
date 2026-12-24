@@ -181,9 +181,10 @@
   }
 
   /* 푸시 알림
-     OPEN 을 true 로 바꾸면 모두에게 종이 보여요. false 일 때는 "전체 메뉴" 제목을 이어서 5번 누른 폰에만 보여요 (운영자 시험용) */
+     OPEN 을 true 로 바꾸면 모두에게 종이 보여요. false 일 때는 "전체 메뉴" 제목을 이어서 5번 누른 폰에만 보여요 (운영자 시험용)
+     5번 누른 폰에는 "시험용 폰" 줄이 생기고, 다시 5번 누르면 없어져요 */
   var NT = (function () {
-    var OPEN = false, URL_P = "https://push.0901hz.workers.dev", pubKey = null, taps = 0, tapT = 0, btn = null;
+    var OPEN = true, URL_P = "https://push.0901hz.workers.dev", pubKey = null, taps = 0, tapT = 0, btn = null, busy = false;
     var BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
     function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -205,7 +206,11 @@
     function knock() {
       var t = Date.now(); taps = t - tapT < 900 ? taps + 1 : 1; tapT = t;
       if (taps < 5) return; taps = 0;
-      if (test()) return; set("jkPushTest", "1"); paint(); open();
+      if (!test()) { set("jkPushTest", "1"); paint(); return open(); }
+      // 다시 5번 누르면 시험용을 풀어요. 서버에서 먼저 빼고, 못 뺐으면 그대로 둬요
+      if (busy) return; busy = true;
+      var k = kinds(), rest = k.filter(function (x) { return x !== "test"; });
+      (can() && k.length > rest.length ? save(rest) : Promise.resolve()).then(function () { set("jkPushTest", null); paint(); open("시험용 폰을 풀었어요. 이제 이 폰에는 시험 알림이 안 와요."); }, function () { open("지금은 시험용을 풀지 못했어요. 잠시 뒤에 다시 해 주세요."); }).then(function () { busy = false; });
     }
     function post(p, o) { return fetch(URL_P + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return j; }); }
     function key() { return pubKey ? Promise.resolve(pubKey) : fetch(URL_P + "/key").then(function (r) { return r.json(); }).then(function (j) { if (!j.key) throw new Error("서버 응답이 이상해요"); return (pubKey = j.key); }); }
@@ -227,7 +232,7 @@
         });
       }).then(function (s) { return post("/sub", { sub: s.toJSON(), t: list }); }).then(function () { set("jkPush", list.join(",")); set("jkPushAt", String(Date.now())); });
     }
-    function open() {
+    function open(msg) {
       var m = document.createElement("div"), keep = document.documentElement.style.overflow;
       m.className = "tbe";
       function row(k, t, d) { return '<button type="button" class="ntf-r" role="switch" data-k="' + k + '" aria-checked="' + (on() && kinds().indexOf(k) >= 0) + '"><span><b>' + t + "</b>" + (d ? "<small>" + d + "</small>" : "") + "</span><i></i></button>"; }
@@ -239,6 +244,7 @@
       var st = m.querySelector("[role=status]"), INTRO = "처음에는 꺼져 있어요. 켜면 폰이 허용할지 물어봐요. 언제든 여기서 끌 수 있어요.";
       function say(t) { if (st) st.textContent = t; }
       say(can() && Notification.permission === "denied" ? "이 폰에서 알림이 차단돼 있어요. 폰이나 브라우저 설정의 알림에서 이 사이트를 허용으로 바꿔 주세요." : INTRO);
+      if (typeof msg === "string") say(msg);
       if (can()) key().catch(function () {});
       function close() { document.documentElement.style.overflow = keep; removeEventListener("keydown", esc, true); m.remove(); paint(); }
       function esc(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }

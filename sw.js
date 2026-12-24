@@ -18,6 +18,7 @@ self.addEventListener("notificationclick", function (e) {
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (l) {
     var w = l.filter(function (c) { return c.url.indexOf(home) === 0; })[0];
     if (!w) return self.clients.openWindow(u);
-    return w.focus().then(function (c) { return (c || w).navigate(u); }).catch(function () { return self.clients.openWindow(u); });
+    // 열려 있는 창을 먼저 그 페이지로 옮기고 앞으로 꺼내요. 못 옮기면 새로 열어요
+    return w.navigate(u).then(function (c) { if (!c) throw 0; return c.focus().catch(function () {}); }, function () { return self.clients.openWindow(u); }).catch(function () { return self.clients.openWindow(u); });
   }));
 });
