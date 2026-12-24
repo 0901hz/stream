@@ -437,3 +437,6 @@ header .logo { box-sizing: border-box; height: 32px; flex: none; white-space: no
 /* 홈 앨범 CD: 표지 그림 대신 표지 색만 (흐리게) */
 .albums:not(.wide) .disc img { inset: -25%; width: 150%; height: 150%; max-width: none; filter: blur(16px) saturate(1.25); }
 @media (min-width: 761px) { .albums:not(.wide) .disc img { filter: blur(24px) saturate(1.25); } }
+
+/* 공연 팝업: "공연 보기" 버튼을 맨 아래로 (수상 팝업과 같은 자리) */
+.fl .bk.ticket:not(:has(ol)) .btns { margin-top: auto; padding-top: 12px; }
