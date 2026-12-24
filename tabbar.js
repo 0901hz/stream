@@ -33,6 +33,9 @@
     document.head.appendChild(el);
   });
 
+  // 안드로이드 크롬에서 홈 화면에 앱으로 설치되게 (sw.js)
+  if ("serviceWorker" in navigator && /Android/i.test(navigator.userAgent)) navigator.serviceWorker.register("sw.js").catch(function () {});
+
   var IC = ["basic", "golden", "seven", "3d", "neverletgo", "prankstar"];
   function setIcon(k) {
     if (IC.indexOf(k) < 0) k = "basic";
@@ -83,6 +86,18 @@
 
   var links = [].slice.call(nav.querySelectorAll("a"));
 
+  // 아래 메뉴 편집: 방문자가 고른 순서와 뺀 메뉴 (그 폰에만 저장돼요. 새로 생긴 메뉴는 맨 뒤에 나와요)
+  var ALL = links.slice(), MY = null;
+  function key(a) { return a.getAttribute("href"); }
+  try { MY = JSON.parse(localStorage.getItem("jkTabs")); } catch (e) {}
+  function split(m) {   // [보이는 메뉴, 뺀 메뉴]
+    var on = m && m.on instanceof Array ? m.on : [], off = m && m.off instanceof Array ? m.off : [], rest = ALL.slice(1);
+    var show = on.map(function (h) { return rest.filter(function (a) { return key(a) === h; })[0]; }).filter(function (a, i, l) { return a && l.indexOf(a) === i; });
+    var hide = rest.filter(function (a) { return show.indexOf(a) < 0 && off.indexOf(key(a)) >= 0; });
+    return [[ALL[0]].concat(show, rest.filter(function (a) { return show.indexOf(a) < 0 && hide.indexOf(a) < 0; })), hide];
+  }
+  links = split(MY)[0];
+
   var bar = document.createElement("div");
   bar.className = "tabbar scroll";
   bar.setAttribute("role", "navigation");
@@ -91,9 +106,144 @@
     var on = a.classList.contains("on");
     return '<a class="tb-i' + (on ? " on" : "") + '" href="' + a.getAttribute("href") + '"' + (on ? ' aria-current="page"' : "") + ">" + icon(a) + "<span>" + label(a) + "</span></a>";
   }).join("");
+  document.head.appendChild(document.createElement("style")).textContent =
+    // 전체 버튼과 전체 메뉴 화면 (글씨 크기는 style.css 의 --fs-sec, --fs-card, --fs-sub 를 따라가요)
+    ".tb-all,.tba{display:none}@media (max-width:600px){.tabbar.scroll{right:76px}.tabbar.scroll .tb-i{flex:1 0 68px}" +
+    ".tb-all{position:fixed;z-index:91;right:14px;bottom:calc(8px + var(--safe-b,0px));width:62px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0;border:0;padding:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;font-family:inherit;color:#b4b4bc;-webkit-tap-highlight-color:transparent;view-transition-name:taball}:root[data-theme=light] .tb-all{color:#34343a}.tb-all.on{color:#fff}:root[data-theme=light] .tb-all.on{color:#000}" +
+    ".tb-all>svg{position:relative;z-index:1;width:20px;height:20px}.tb-all>span{position:relative;z-index:1}.tb-all::before{content:'';position:absolute;left:-1px;top:17px;bottom:17px;width:1px;background:rgba(140,140,150,.45)}.tb-all.on::before{display:none}.tb-all.on .tb-pill{display:block;left:0;top:5px;bottom:5px;width:62px;transform:none}.tb-all:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:26px}" +
+    ".tba.on{display:block;position:fixed;z-index:88;left:0;right:0;bottom:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 20px calc(96px + var(--safe-b,0px));background:var(--bg);color:var(--text);animation:tbeIn .18s}}" +
+    ".tba *{box-sizing:border-box}.tba a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}.tba-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.tba-h b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2}.tba-h button{appearance:none;-webkit-appearance:none;margin:0;border:0;padding:8px 14px;border-radius:99px;background:var(--surface);color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}" +
+    ".tba-q{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:18px;background:var(--surface)}.tba-q a{padding:12px 0 11px;text-align:center;font-size:var(--fs-sub,12px);font-weight:600;white-space:nowrap}.tba-q svg{display:block;width:24px;height:24px;margin:0 auto 8px}.tba-l{margin:20px 0 9px;font-size:var(--fs-sub,12px);font-weight:600;color:var(--muted)}.tba-r{display:flex;gap:7px}.tba-c{display:flex;align-items:center;height:34px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line)}.tba-c a{padding:8px 2px 8px 14px;font-size:13px;font-weight:600}.tba-c button{position:relative;appearance:none;-webkit-appearance:none;width:28px;height:34px;margin:0;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.tba-c button::before{content:'';position:absolute;left:5px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--text);opacity:.13}.tba-c button::after{content:'';position:absolute;left:9px;top:14px;width:6px;height:6px;background:linear-gradient(45deg,transparent 42%,var(--muted) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--muted) 42% 58%,transparent 58%)}" +
+    ".tba-t{margin:22px 0 3px;font-size:var(--fs-sec,18px);font-weight:800;letter-spacing:-.01em}.tba-g{display:grid;grid-template-columns:1fr 1fr}.tba-g a{display:flex;align-items:center;gap:12px;height:48px;font-size:var(--fs-card,14.5px);font-weight:600}.tba-g svg{width:22px;height:22px;flex:none}.tba-g .on span::after{content:'';display:inline-block;width:5px;height:5px;margin:0 0 3px 6px;border-radius:50%;background:var(--accent)}" +
+    ".tbe{--b:#1a1b1f;--t:#f3f3f5;--m:#9a9ea8;--c:#26282e;--l:rgba(255,255,255,.13);--k:#fff;--kt:#0b0b0d;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);animation:tbeIn .2s}:root[data-theme=light] .tbe{--b:#fff;--t:#16181d;--m:#6d717b;--c:#eef0f3;--l:rgba(0,0,0,.13);--k:#16181d;--kt:#fff;background:rgba(0,0,0,.35)}" +
+    ".tbe *{box-sizing:border-box}.tbe-s{position:absolute;left:0;right:0;bottom:0;max-width:560px;max-height:88%;margin:auto;overflow:auto;overscroll-behavior:contain;padding:10px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--b);color:var(--t);box-shadow:0 0 0 1px var(--l);animation:tbeUp .28s cubic-bezier(.2,.8,.2,1)}.tbe-s::before{content:'';display:block;width:36px;height:4px;margin:0 auto 14px;border-radius:9px;background:var(--l)}" +
+    ".tbe button{appearance:none;-webkit-appearance:none;margin:0;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.tbe-h{display:flex;align-items:center;justify-content:space-between}.tbe-h b{font-size:18px;font-weight:800}.tbe .tbe-ok{padding:9px 17px;border-radius:99px;background:var(--k);color:var(--kt);font-size:14px;font-weight:700}.tbe-p{margin:3px 0 0;font-size:13px;color:var(--m)}.tbe-l{margin:16px 0 9px;font-size:13px;font-weight:700}" +
+    ".tbe-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px;min-height:68px}.tbe .tbe-i{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:68px;border-radius:16px;background:var(--c);font-size:12px;font-weight:600;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tbe-i svg{width:21px;height:21px}.tbe-on{min-height:146px;align-content:start}.tbe-on .tbe-i:not([disabled]){touch-action:none}.tbe-i[disabled]{cursor:default}.tbe-off .tbe-i{background:none;box-shadow:inset 0 0 0 1px var(--l);color:var(--m)}" +
+    ".tbe-i s{position:absolute;right:-3px;top:-4px;width:19px;height:19px;border-radius:50%;background:#ff5b5b;text-decoration:none}.tbe-i s::before,.tbe-off .tbe-i s::after{content:'';position:absolute;left:5px;right:5px;top:8.5px;height:2px;border-radius:2px;background:#fff}.tbe-off .tbe-i s{background:#30c463}.tbe-off .tbe-i s::after{transform:rotate(90deg)}.tbe .tbe-i.mv{z-index:2;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.45);scale:1.06}.tbe-n{grid-column:1/-1;align-self:center;text-align:center;font-size:13px;color:var(--m)}.tbe .tbe-r{display:block;margin:16px auto 0;padding:6px 14px;font-size:13.5px;font-weight:600;color:var(--m)}" +
+    "@keyframes tbeIn{from{opacity:0}}@keyframes tbeUp{from{transform:translateY(100%)}}@media (prefers-reduced-motion:reduce){.tbe,.tbe-s{animation:none}}";
   document.body.appendChild(bar);
 
-  var items = [].slice.call(bar.querySelectorAll(".tb-i")), pill = bar.querySelector(".tb-pill");
+  function editMenu() {
+    var st = split(MY), on = st[0], off = st[1], keep = document.documentElement.style.overflow, m = document.createElement("div");
+    m.className = "tbe";
+    m.innerHTML = '<div class="tbe-s" role="dialog" aria-modal="true" aria-label="아래 메뉴 편집"><div class="tbe-h"><b>아래 메뉴 편집</b><button type="button" class="tbe-ok">완료</button></div><p class="tbe-p">눌러서 넣고 빼세요. 끌면 순서가 바뀌어요.</p><p class="tbe-l">내 메뉴</p><div class="tbe-g tbe-on"></div><p class="tbe-l">뺀 메뉴</p><div class="tbe-g tbe-off"></div><button type="button" class="tbe-r">처음으로 되돌리기</button></div>';
+    var gOn = m.querySelector(".tbe-on"), gOff = m.querySelector(".tbe-off");
+    function tile(a, home) { return '<button type="button" class="tbe-i" data-h="' + key(a) + '"' + (home ? " disabled" : "") + ">" + (home ? "" : "<s></s>") + icon(a) + "<span>" + label(a) + "</span></button>"; }
+    function draw() {
+      gOn.innerHTML = on.map(function (a, i) { return tile(a, !i); }).join("");
+      gOff.innerHTML = off.map(function (a) { return tile(a); }).join("") || '<p class="tbe-n">뺀 메뉴가 없어요</p>';
+    }
+    function find(h) { return ALL.filter(function (a) { return key(a) === h; })[0]; }
+    function close() { document.documentElement.style.overflow = keep; removeEventListener("keydown", esc); m.remove(); }
+    function esc(e) { if (e.key === "Escape") close(); }
+    var d = null, skip = false;   // 끌어서 순서 바꾸기
+    gOn.addEventListener("pointerdown", function (e) {
+      var t = e.target.closest(".tbe-i"); skip = false;
+      if (!t || t.disabled || e.button) return;
+      d = { t: t, id: e.pointerId, x: e.clientX, y: e.clientY, l: t.offsetLeft, p: t.offsetTop, go: false };
+    });
+    m.addEventListener("pointermove", function (e) {
+      if (!d || e.pointerId !== d.id) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.go) { if (Math.abs(dx) + Math.abs(dy) < 8) return; d.go = true; d.t.classList.add("mv"); try { m.setPointerCapture(d.id); } catch (er) {} }
+      e.preventDefault();
+      var o = [].filter.call(gOn.children, function (b) { if (b === d.t || b.disabled) return false; var r = b.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; })[0];
+      if (o) { var k = [].slice.call(gOn.children); gOn.insertBefore(d.t, k.indexOf(o) > k.indexOf(d.t) ? o.nextSibling : o); }
+      d.t.style.transform = "translate(" + (d.l + dx - d.t.offsetLeft) + "px," + (d.p + dy - d.t.offsetTop) + "px)";
+    });
+    function drop() {
+      if (!d) return;
+      if (d.go) { skip = true; setTimeout(function () { skip = false; }, 60); on = [].map.call(gOn.children, function (b) { return find(b.dataset.h); }); draw(); }
+      d = null;
+    }
+    m.addEventListener("pointerup", drop); m.addEventListener("pointercancel", drop);
+    m.addEventListener("click", function (e) {
+      if (skip) { skip = false; return; }
+      if (e.target === m) return close();
+      if (e.target.closest(".tbe-r")) { on = ALL.slice(); off = []; return draw(); }
+      if (e.target.closest(".tbe-ok")) {
+        try {
+          if (!off.length && on.every(function (a, i) { return a === ALL[i]; })) localStorage.removeItem("jkTabs");
+          else localStorage.setItem("jkTabs", JSON.stringify({ on: on.slice(1).map(key), off: off.map(key) }));
+          sessionStorage.removeItem("tbX");
+        } catch (er) {}
+        close(); location.reload(); return;
+      }
+      var t = e.target.closest(".tbe-i"), a = t && !t.disabled && find(t.dataset.h); if (!a) return;
+      if (on.indexOf(a) >= 0) { on = on.filter(function (x) { return x !== a; }); off.push(a); } else { off = off.filter(function (x) { return x !== a; }); on.push(a); }
+      draw();
+    });
+    draw(); document.body.appendChild(m); document.documentElement.style.overflow = "hidden"; addEventListener("keydown", esc);
+  }
+
+  // 전체 버튼 (오른쪽에 고정) → 전체 메뉴 화면
+  var DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>', X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var allB = document.createElement("button"), am = document.createElement("div");
+  allB.type = "button"; allB.className = "tb-all tb-i"; allB.innerHTML = '<i class="tb-pill" aria-hidden="true"></i>' + DOTS + "<span>전체</span>"; allB.setAttribute("aria-expanded", "false");
+  am.className = "tba"; am.setAttribute("role", "dialog"); am.setAttribute("aria-label", "전체 메뉴");
+  document.body.appendChild(am); document.body.appendChild(allB);
+  var HERE = location.pathname.split("/").pop() || "index.html", REC = [];
+  try { REC = JSON.parse(localStorage.getItem("jkRecent")) || []; if (!(REC instanceof Array)) REC = []; } catch (e) {}
+  var recent = REC.filter(function (h) { return h !== HERE; }).slice(0, 3);
+  if (HERE !== "index.html" && ALL.some(function (a) { return key(a) === HERE; })) try { localStorage.setItem("jkRecent", JSON.stringify([HERE].concat(REC.filter(function (h) { return h !== HERE; })).slice(0, 4))); } catch (e) {}
+  function allHtml() {
+    var G = "#30c463", R = "#ff6b6b", O = "#ffa726", B = "#4a9eff", P = "#b48cff", by = {}, used = {};
+    ALL.forEach(function (a) { by[key(a)] = a; });
+    function sv(p, c) { return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; }
+    function one(h, c) { var a = by[h]; if (!a) return ""; used[h] = 1; return '<a href="' + h + '"' + (h === HERE ? ' class="on"' : "") + ">" + icon(a).replace("currentColor", c) + "<span>" + label(a) + "</span></a>"; }
+    function grp(t, l) { return '<p class="tba-t">' + t + '</p><div class="tba-g">' + l + "</div>"; }
+    var q = [["guide.html#oneclick", "원클릭 담기", '<path d="M13 3L5 14h6l-1 7l8-11h-6z"/>', O], ["melon-cash.html", "캐시 충전", '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h4"/>', G], ["melon-down.html", "곡 다운로드", '<path d="M12 4v11M7 11l5 5l5-5M5 20h14"/>', B], ["guide.html", "홈 화면 추가", '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8.5v7M8.5 12h7"/>', P]];
+    var body = grp("응원하기", one("guide.html", G) + one("votes.html", R) + one("radio.html", O)) + grp("차트 · 기록", one("streams.html", G) + one("videos.html", R) + one("records.html", O)), jk = one("albums.html", B) + one("stages.html", P);
+    jk += ALL.slice(1).map(function (a) { return used[key(a)] ? "" : one(key(a), B); }).join("");   // 새로 생긴 메뉴
+    return '<div class="tba-h"><b>전체 메뉴</b><button type="button">아래 메뉴 편집</button></div><div class="tba-q">' + q.map(function (x, i) { return '<a href="' + x[0] + '"' + (i === 3 ? " data-icon" : "") + ">" + sv(x[2], x[3]) + x[1] + "</a>"; }).join("") + "</div>" +
+      (recent.some(function (h) { return by[h]; }) ? '<p class="tba-l">최근 본 메뉴</p><div class="tba-r">' + recent.map(function (h) { return by[h] ? '<span class="tba-c"><a href="' + h + '">' + label(by[h]) + '</a><button type="button" data-x="' + h + '" aria-label="' + label(by[h]) + ' 지우기"></button></span>' : ""; }).join("") + "</div>" : "") + body + grp("정국", jk);
+  }
+  var amKeep = "";
+  function allOpen(on) {
+    if (on === am.classList.contains("on")) return;
+    if (on) { am.innerHTML = allHtml(); am.style.top = Math.max(0, document.querySelector("header").getBoundingClientRect().bottom) + "px"; am.scrollTop = 0; amKeep = document.documentElement.style.overflow; }
+    document.documentElement.style.overflow = on ? "hidden" : amKeep;
+    am.classList.toggle("on", on); allB.classList.toggle("on", on); allB.setAttribute("aria-expanded", on ? "true" : "false");
+    allB.children[1].outerHTML = on ? X : DOTS; allB.lastChild.textContent = on ? "닫기" : "전체";
+    if (cur) { cur.classList.toggle("on", !on); if (on) bar.classList.remove("has-pill"); else place(cur); }
+  }
+  function shut() { if (history.state && history.state.jkAll) history.back(); else allOpen(false); }
+  allB.addEventListener("click", function () {
+    if (am.classList.contains("on")) return shut();
+    try { history.pushState({ jkAll: 1 }, ""); } catch (e) {}   // 폰의 뒤로 가기로도 닫혀요
+    allOpen(true);
+  });
+  addEventListener("popstate", function () { allOpen(false); });
+  addEventListener("pageshow", function (e) { if (e.persisted) allOpen(false); });
+  addEventListener("resize", function () { if (innerWidth > 600) allOpen(false); });
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && am.classList.contains("on") && !document.querySelector(".tbe")) shut(); });
+  if (history.state && history.state.jkAll) try { history.replaceState(null, ""); } catch (e) {}
+  am.addEventListener("click", function (e) {
+    if (e.target.closest(".tba-h button")) return editMenu();
+    var x = e.target.closest("[data-x]");
+    if (x) {   // 최근 본 메뉴 지우기
+      recent = recent.filter(function (h) { return h !== x.dataset.x; });
+      try { localStorage.setItem("jkRecent", JSON.stringify((JSON.parse(localStorage.getItem("jkRecent")) || []).filter(function (h) { return h !== x.dataset.x; }))); } catch (er) {}
+      var box = x.closest(".tba-r"); x.parentNode.remove();
+      if (!box.children.length) { box.previousElementSibling.remove(); box.remove(); }
+      return;
+    }
+    var a = e.target.closest("a"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (a.hasAttribute("data-icon")) try { sessionStorage.setItem("jkGoIcon", "1"); } catch (er) {}
+    var same = a.href.split("#")[0] === location.href.split("#")[0];
+    allOpen(false); location.replace(a.href);
+    if (same) { if (a.hasAttribute("data-icon")) { if (location.hash) location.hash = ""; setTimeout(goIcon, 60); } else if (a.href === location.href) scrollTo(0, 0); }
+  });
+  function goIcon() {   // 스밍준비 › "사이트 홈 화면에 추가" 칸을 열어서 보여 줘요
+    try { if (!sessionStorage.getItem("jkGoIcon")) return; sessionStorage.removeItem("jkGoIcon"); } catch (e) { return; }
+    var p = document.getElementById("iconPick"), c = p && p.closest(".rm-card"); if (!c) return;
+    if (!p.offsetHeight) c.querySelector(".rm-hd").click();
+    setTimeout(function () { scrollTo({ top: c.getBoundingClientRect().top + scrollY - 70, behavior: "smooth" }); }, 80);
+  }
+  setTimeout(goIcon, 350);
+
+  var items = [].slice.call(bar.querySelectorAll("a.tb-i")), pill = bar.querySelector(".tb-pill");
   // 유리판: 크롬 계열(안드로이드)은 가장자리 굴절까지, 나머지(아이폰)는 흐림과 빛 테두리만
   var glass = document.createElement("i"); glass.className = "tb-glass"; glass.setAttribute("aria-hidden", "true"); bar.parentNode.insertBefore(glass, bar);
   function bead(w, h, r, gap, top, low) {   // 둥근 유리 가장자리를 따라 끝이 가늘어지는 빛줄기 두 개
@@ -114,7 +264,7 @@
   function lens() {
     glass.style.height = bar.offsetHeight + "px";
     var gw = glass.offsetWidth, gh = glass.offsetHeight, ph = bar.clientHeight - 10;
-    if (gw && gh) { glass.innerHTML = bead(gw, gh, gh / 2, 3.2, [.62, 2], [.4, 1.4, .75]); pill.innerHTML = bead(68, ph, Math.min(26, ph / 2), 4, [.95, 3], [.7, 1.8, .9]); }
+    if (gw && gh) { glass.innerHTML = bead(gw, gh, gh / 2, 3.2, [.62, 2], [.4, 1.4, .75]); pill.innerHTML = bead(68, ph, Math.min(26, ph / 2), 4, [.95, 3], [.7, 1.8, .9]); allB.style.height = gh + "px"; allB.firstChild.innerHTML = bead(62, ph, Math.min(26, ph / 2), 4, [.95, 3], [.7, 1.8, .9]); }
     if (!/Chrome\//.test(navigator.userAgent) || /CriOS|FxiOS/.test(navigator.userAgent)) return;
     var w = glass.offsetWidth, h = glass.offsetHeight; if (!w || !h || glass.dataset.s === w + "x" + h) return;
     glass.dataset.s = w + "x" + h;
