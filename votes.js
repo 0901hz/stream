@@ -116,7 +116,7 @@
         if (/위원회/.test(p.app)) return;
         var nm = s.name + " · " + p.app.replace(/\s*\(.*\)/, ""), open = openNow(p, now);
         if (p.from[0] === d) ev.push({ t: p.from[1], k: p.from[1] <= hm ? "on" : "start", lb: p.from[1] <= hm ? "시작됨" : "시작", nm: nm, id: s.id, sub: "사전투표 · " + short(p.limit) + " · " + DN[p.to[0]] + " " + p.to[1] + " 마감" });
-        else if (p.to[0] === d) ev.push({ t: p.to[1], k: p.to[1] < hm ? "done" : "end", lb: p.to[1] < hm ? "마감됨" : "마감", nm: nm, id: s.id, sub: "사전투표" + (p.to[1] < hm ? "" : " · " + short(p.limit) + " · 오늘 " + p.to[1] + "까지") });
+        else if (p.to[0] === d) ev.push({ t: p.to[1], k: p.to[1] < hm ? "done" : "end", lb: p.to[1] < hm ? "마감됨" : "오늘 마감", nm: nm, id: s.id, sub: "사전투표" + (p.to[1] < hm ? "" : " · " + short(p.limit) + " · 오늘 " + p.to[1] + "까지") });
         else if (open) ev.push({ t: "", k: "on", lb: "진행 중", nm: nm, id: s.id, sub: "사전투표 · " + short(p.limit) + " · " + DN[p.to[0]] + " " + p.to[1] + " 마감" });
       });
       var lend = ("0" + (+s.time.slice(0, 2) + 2)).slice(-2) + s.time.slice(2);
