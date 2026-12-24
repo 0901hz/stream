@@ -107,7 +107,7 @@
   function nowL() { return fetch("data/melon100-live/now.json?t=" + Math.floor(Date.now() / 6e4)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function cap(two) {   // 목록 위 이름표
     if (view === "day" || !LN) return "";
-    var c = '<span class="mh-cp">' + HP + "듣는 사람" + (LT ? " <i>" + LT + " 기준</i>" : "") + "<u>/</u>" + (view === "hot" ? "TOP100 순위" : "<em>♥</em> 좋아요") + "</span>";
+    var c = '<span class="mh-cp">' + HP + "듣는 사람" + (LT ? " <i>" + LT + (/평균/.test(LT) ? "" : " 기준") + "</i>" : "") + "<u>/</u>" + (view === "hot" ? "TOP100 순위" : "<em>♥</em> 좋아요") + "</span>";
     return '<div class="mh-cps">' + c + (two ? c : "") + "</div>";
   }
   setInterval(function () {   // 열어 둔 동안 듣는 사람 숫자만 새로 받아요
@@ -153,13 +153,14 @@
       return out;
     });
   }
-  // 듣는 사람: 100곡을 매시 30분쯤 한 번씩 모은 기록 (data/melon100-live/날짜.json) · 정국 곡은 10분마다 모은 기록도 같이
+  // 듣는 사람: 모든 곡을 10분마다 모아 한 시간 평균으로 남긴 기록 (data/melon100-live/날짜.json) · 정국 곡은 10분마다 모은 기록도 같이
   var LS0 = "2026-12-23", RPP = null, NOWN = {};
   function lis(d) { return d < LS0 ? Promise.resolve(null) : load("melon100-live", d); }
   function rep() { return RPP = RPP || fetch("data/report.json?t=" + Math.floor(Date.now() / 6e5)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function repOf(id) { return ((pickJ && pickJ.songs[id]) || {}).j ? rep().then(function (j) { return ((j && j.songs[id]) || {}).live || {}; }) : Promise.resolve({}); }
-  function lisAt(j, lv, d, h, id) {   // 그 시간의 듣는 사람 (30분쯤 값)
-    for (var a = ["30", "20", "40", "10", "50", "00"], i = 0; i < 6; i++) { var x = lv[d + " " + h + ":" + a[i]]; if (x && x.n != null) return x.n; }
+  function lisAt(j, lv, d, h, id) {   // 그 시간의 듣는 사람 (10분마다 모은 숫자의 한 시간 평균)
+    for (var a = 0, c = 0, i = 0; i < 6; i++) { var x = lv[d + " " + h + ":" + i + "0"]; if (x && x.n != null) { a += x.n; c++; } }
+    if (c) return Math.round(a / c);
     var o = j && j.h && j.h[h]; return (o && o.n[id]) || null;
   }
   function yday(id, at) {   // 어제 이 시각의 듣는 사람 (시간별 기록 사이는 비율로 이어서)
@@ -290,7 +291,7 @@
       }
       out += '<line class="pk-cur" x1="0" x2="0" y1="6" y2="' + (GH + 36) + '" stroke="#8a8a92" stroke-width="1.2" visibility="hidden"/>';
       var names = live ? [{ t: "최근 " + span + (day ? "일" : "시간") }].concat(tc ? [{ t: day ? "지난주 같은 요일" : tc === 24 ? "어제 같은 시간" : "지난주 같은 시간" }] : []) : [s].concat(cmps.map(function (c) { return pickJ.songs[c] || {}; })), cols = ["#1fbf5c"].concat(live ? ["#8a8a92"] : CC);
-      SC = { W: W, c: p.map(function (x, i) { return [X(i), x.pred ? "다음 시간 예측" : (x.f || x.l), pp.map(function (r, k) { var v = r[i] && V(r[i]); return [cols[k], live ? (k ? (tc === 24 ? "하루 전" : "일주일 전") : user ? (day ? "이용자" : "듣는 사람") : "순위") : esc(names[k].t), v ? v.toLocaleString() + (user ? "명" : "위") : "–"]; })]; }) };   // 손대면 세로선 + 그 시간 숫자
+      SC = { W: W, c: p.map(function (x, i) { return [X(i), x.pred ? "다음 시간 예측" : (x.f || x.l), pp.map(function (r, k) { var v = r[i] && V(r[i]); return [cols[k], live ? (k ? (tc === 24 ? "하루 전" : "일주일 전") : user ? (day ? "이용자" : "시간 평균") : "순위") : esc(names[k].t), v ? v.toLocaleString() + (user ? "명" : "위") : "–"]; })]; }) };   // 손대면 세로선 + 그 시간 숫자
       var tip = "";
       var now = p[NR].r;
       var head = "", ord = null;
@@ -387,7 +388,7 @@
       // 듣는 사람: 지금 시간은 10분마다 모은 숫자, 지난 시간은 그 시간 30분쯤 숫자
       var end = i === h.length - 1 && date === today(), lh = a[4] && a[4].h, o = lh && lh[hour];
       if (end) { if (a[6] && Date.now() - Date.parse(a[6].t.replace(" ", "T") + ":00+09:00") < 72e5) o = { t: a[6].t.slice(11), n: a[6].n }; else if (!o) o = i ? lh && lh[h[i - 1]] : a[5] && a[5].h && a[5].h["23"]; }
-      LN = o ? o.n : null; LT = o ? t10(o.t) : ""; AT_END = end;
+      LN = o ? o.n : null; LT = !o ? "" : o.c ? +o.t.slice(0, 2) + "시 평균" : t10(o.t); AT_END = end;
       list(j, j.hours[hour], i ? j.hours[h[i - 1]] : ph.length ? a[1].hours[ph[ph.length - 1]] : null, function (x, p) {
         if (LN) return "<b>" + HP + (LN[x[0]] ? LN[x[0]].toLocaleString() + "명" : "–") + '</b><small class="lk">' + (view === "hot" ? (tp ? "TOP100 " + (tp[x[0]] ? tp[x[0]][1] + "위" : "밖") : "") : x[2] == null ? "" : "<em>♥</em> " + man(x[2]) + (p && p[2] != null ? " " + sm(x[2] - p[2]) : "")) + "</small>";
         if (view === "hot") return !tp ? "" : tp[x[0]] ? "<small>TOP100</small><b>" + tp[x[0]][1] + "위</b>" : "<small>TOP100</small><b>밖</b>";
