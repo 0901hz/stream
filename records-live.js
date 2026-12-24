@@ -402,7 +402,6 @@
     var keep = {}, kept = [];
     for (var kj = on.length - 1; kj >= 0; kj--) {
       var kp = on[kj], kl = kj === on.length - 1, kv = kj ? on[kj - 1].r : null;
-      if (cmp && !kl) continue;   // 비교할 때는 선이 가려지지 않게 지금 순위만 숫자로
       if (!(kl || !mob || kp.i === 0 || kp.r !== kv || (fz(kp.i) && !fz(kp.i - 1)))) continue;
       var kx = X(kp.i), ky = Y(kp.r), kw = String(kp.r).length * 6 + 8;
       if (kept.some(function (o) { return Math.abs(o.x - kx) < (o.w + kw) / 2 + 1 && Math.abs(o.y - ky) < 16; })) continue;

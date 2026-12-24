@@ -110,10 +110,11 @@ body .lv-chg.same { color: var(--dim); }
   .albums-wrap .albums:not(.wide) .track { --lane-gap: calc(100vw - 32px - 2 * var(--alb)); }
   .albums-wrap .albums:not(.wide) .card { flex-basis: var(--alb); }
   .awards-wrap .awards { padding-left: 14.5px; }
-  .awards .stamp.home { flex-basis: 112px; padding-left: 0; padding-right: 0; }
-  .awards .track { --lane-gap: 11px; }
+  .awards .stamp.home { flex-basis: 115.6px; padding-left: 0; padding-right: 0; }
+  .awards .stamp.home :is(h3, p) { word-break: keep-all; }
+  .awards .track { --lane-gap: 24.4px; }
   .stamp svg { max-width: 104px; }
-  .awards .stamp.home svg { width: 112px; max-width: none; }
+  .awards .stamp.home svg { width: 115.6px; max-width: none; }
   .stamp h3 { font-size: 13px; }
   .stamp p { font-size: 11px; }
   .tk { flex-basis: 100px; }
