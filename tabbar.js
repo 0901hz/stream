@@ -110,7 +110,7 @@
   document.head.appendChild(document.createElement("style")).textContent =
     ".thm.thm{padding:0;background:none!important;box-shadow:none}.thm.thm button{width:32px;height:32px}.thm.thm button[aria-pressed=false]{display:none}.thm.thm button[aria-pressed=true]{color:var(--text);background:var(--surface)!important;box-shadow:none!important}.thm.thm button svg{width:17px;height:17px}.thm.thm{gap:8px}.thm.thm .nbell{position:relative;color:var(--text);background:var(--surface);-webkit-tap-highlight-color:transparent}.nbell.on{color:#ffa726!important}.nbell.on::after{content:'';position:absolute;right:6px;top:5px;width:7px;height:7px;border-radius:50%;background:#30c463;box-shadow:0 0 0 2px var(--surface)}@media (min-width:761px){.has-bell header{padding-right:calc(max(24px,calc((100vw - 1072px)/2)) + 92px)!important}}" +
     ".tba-n{display:flex;align-items:center;gap:11px;width:100%;margin:10px 0 0;border:0;padding:13px 16px;border-radius:18px;background:var(--surface);color:inherit;font:inherit;font-size:var(--fs-card,14.5px);font-weight:600;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none}.tba-n svg{width:21px;height:21px;color:#ffa726}.tba-n em{margin-left:auto;font-style:normal;font-size:var(--fs-sub,12px);font-weight:500;color:var(--muted)}" +
-    ".ntf-r{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0!important;text-align:left;border-top:1px solid var(--l)!important}.tbe-h + .ntf-r{margin-top:8px!important;border-top:0!important}.ntf-r b{display:block;font-size:14.5px;font-weight:700}.ntf-r small{display:block;margin-top:2px;font-size:12px;color:var(--m)}.ntf-r i{position:relative;flex:none;margin-left:auto;width:44px;height:26px;border-radius:99px;background:rgba(128,130,140,.45);transition:background .2s}.ntf-r i::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.ntf-r[aria-checked=true] i{background:#30c463}.ntf-r[aria-checked=true] i::after{transform:translateX(18px)}.ntf-r:disabled{opacity:.5}.ntf-m{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--c);font-size:13px;line-height:1.6;color:var(--m);word-break:keep-all}.ntf-m b{color:var(--t)}.ntf-s{display:flex;gap:11px;align-items:center;margin-top:12px;font-size:14px;font-weight:600}.ntf-s u{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--c);font-size:12.5px;text-decoration:none}" +
+    ".ntf-r{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0!important;text-align:left;border-top:1px solid var(--l)!important}.tbe-h + .ntf-r{margin-top:8px!important;border-top:0!important}.ntf-r b{display:block;font-size:14.5px;font-weight:700}.ntf-r small{display:block;margin-top:2px;font-size:12px;color:var(--m)}.ntf-r i{position:relative;flex:none;margin-left:auto;width:44px;height:26px;border-radius:99px;background:rgba(128,130,140,.45);transition:background .2s}.ntf-r i::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.ntf-r[aria-checked=true] i{background:#30c463}.ntf-r[aria-checked=true] i::after{transform:translateX(18px)}.ntf-r:disabled{opacity:.5}.ntf-w{display:flex;gap:8px;margin:0 0 14px}.ntf-w input{flex:1;min-width:0;padding:11px 13px;border:1px solid var(--l);border-radius:12px;background:var(--c);color:var(--t);font:inherit;font-size:16px}.ntf-w button{flex:none;padding:0 14px!important;border-radius:12px!important;background:var(--c)!important;color:var(--t);font-size:13px;font-weight:700}.ntf-w button[type=submit]{background:#30c463!important;color:#fff}.ntf-m{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--c);font-size:13px;line-height:1.6;color:var(--m);word-break:keep-all}.ntf-m b{color:var(--t)}.ntf-s{display:flex;gap:11px;align-items:center;margin-top:12px;font-size:14px;font-weight:600}.ntf-s u{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--c);font-size:12.5px;text-decoration:none}" +
     // 전체 버튼과 전체 메뉴 화면 (글씨 크기는 style.css 의 --fs-sec, --fs-card, --fs-sub 를 따라가요)
     ".tb-all,.tba{display:none}@media (max-width:600px){.tabbar.scroll{--tw:calc((100vw - 33px)/5);right:calc(16px + var(--tw));padding-right:0;scroll-snap-type:x mandatory;scroll-padding-left:5px;-webkit-mask-image:none;mask-image:none}.tabbar.scroll .tb-i{flex:0 0 var(--tw);scroll-snap-align:start}.tabbar.scroll.few .tb-i{flex:1 0 var(--tw)}.tabbar.scroll.go{scroll-snap-type:none}" +
     ".tb-all{position:fixed;z-index:91;right:16px;bottom:calc(8px + var(--safe-b,0px));width:calc((100vw - 33px)/5);height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;border:0;padding:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;font-family:inherit;color:#b4b4bc;-webkit-tap-highlight-color:transparent;view-transition-name:taball}:root[data-theme=light] .tb-all{color:#34343a}.tb-all.on{color:#fff}:root[data-theme=light] .tb-all.on{color:#000}" +
@@ -184,7 +184,7 @@
      OPEN 을 true 로 바꾸면 모두에게 종이 보여요. false 일 때는 "전체 메뉴" 제목을 이어서 5번 누른 폰에만 보여요 (운영자 시험용)
      5번 누른 폰에는 "시험용 폰" 줄이 생기고, 다시 5번 누르면 없어져요 */
   var NT = (function () {
-    var OPEN = true, URL_P = "https://push.0901hz.workers.dev", pubKey = null, taps = 0, tapT = 0, btn = null, busy = false;
+    var OPEN = true, URL_P = "https://push.0901hz.workers.dev", pubKey = null, taps = 0, tapT = 0, btn = null, busy = false, pass;
     var BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
     function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -210,7 +210,7 @@
       // 다시 5번 누르면 시험용을 풀어요. 서버에서 먼저 빼고, 못 뺐으면 그대로 둬요
       if (busy) return; busy = true;
       var k = kinds(), rest = k.filter(function (x) { return x !== "test"; });
-      (can() && k.length > rest.length ? save(rest) : Promise.resolve()).then(function () { set("jkPushTest", null); paint(); open("시험용 폰을 풀었어요. 이제 이 폰에는 시험 알림이 안 와요."); }, function () { open("지금은 시험용을 풀지 못했어요. 잠시 뒤에 다시 해 주세요."); }).then(function () { busy = false; });
+      (can() && k.length > rest.length ? save(rest) : Promise.resolve()).then(function () { set("jkPushTest", null); pass = undefined; paint(); open("시험용 폰을 풀었어요. 이제 이 폰에는 시험 알림이 안 와요."); }, function () { open("지금은 시험용을 풀지 못했어요. 잠시 뒤에 다시 해 주세요."); }).then(function () { busy = false; });
     }
     function post(p, o) { return fetch(URL_P + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return j; }); }
     function key() { return pubKey ? Promise.resolve(pubKey) : fetch(URL_P + "/key").then(function (r) { return r.json(); }).then(function (j) { if (!j.key) throw new Error("서버 응답이 이상해요"); return (pubKey = j.key); }); }
@@ -230,7 +230,10 @@
           if (e.name !== "InvalidStateError") throw e;
           return pm.getSubscription().then(function (s) { return s && s.unsubscribe(); }).then(function () { return pm.subscribe(o); });
         });
-      }).then(function (s) { return post("/sub", { sub: s.toJSON(), t: list }); }).then(function () { set("jkPush", list.join(",")); set("jkPushAt", String(Date.now())); });
+      }).then(function (s) { return post("/sub", { sub: s.toJSON(), t: list, pw: list.indexOf("test") >= 0 ? pass : undefined }); }).then(function (j) {
+        list = j.t || list;   // 서버가 받아 준 것만 켜진 걸로 해요
+        set("jkPush", list.length ? list.join(",") : null); set("jkPushAt", String(Date.now())); return list;
+      });
     }
     function open(msg) {
       var m = document.createElement("div"), keep = document.documentElement.style.overflow;
@@ -251,11 +254,25 @@
       m.addEventListener("click", function (e) {
         if (e.target === m || e.target.closest(".tbe-ok")) return close();
         var b = e.target.closest(".ntf-r"); if (!b) return;
+        var pf = m.querySelector(".ntf-w");
+        if (b.dataset.k === "test" && b.getAttribute("aria-checked") !== "true" && pass === undefined) {   // 시험용은 비밀번호를 먼저 물어요
+          if (pf) return pf.querySelector("input").focus();
+          pf = document.createElement("form"); pf.className = "ntf-w";
+          pf.innerHTML = '<input type="password" aria-label="비밀번호" placeholder="알림 보내기 비밀번호" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button type="button">보기</button><button type="submit">켜기</button>';
+          pf.addEventListener("submit", function (ev) { ev.preventDefault(); var v = pf.firstChild.value; if (!v) return pf.firstChild.focus(); pass = v; pf.remove(); b.click(); });
+          pf.children[1].addEventListener("click", function () { var s = pf.firstChild.type === "password"; pf.firstChild.type = s ? "text" : "password"; this.textContent = s ? "숨기기" : "보기"; });
+          b.after(pf); say("시험용 폰은 비밀번호를 아는 사람만 켤 수 있어요."); return pf.firstChild.focus();
+        }
+        if (pf) pf.remove();
         var all = [].slice.call(m.querySelectorAll(".ntf-r")), was = b.getAttribute("aria-checked");
         b.setAttribute("aria-checked", was === "true" ? "false" : "true");
         var list = all.filter(function (x) { return x.getAttribute("aria-checked") === "true"; }).map(function (x) { return x.dataset.k; });
         all.forEach(function (x) { x.disabled = true; }); say(was === "true" ? "끄는 중" : "켜는 중");
-        save(list).then(function () { say(list.length ? "켜졌어요." : "껐어요. 저장된 알림 주소도 지웠어요."); }).catch(function (er) {
+        save(list).then(function (got) {
+          got = got || []; all.forEach(function (x) { x.setAttribute("aria-checked", String(got.indexOf(x.dataset.k) >= 0)); });
+          say(got.length < list.length ? "시험용은 꺼졌어요. 다시 켜려면 비밀번호를 넣어 주세요." : list.length ? "켜졌어요." : "껐어요. 저장된 알림 주소도 지웠어요.");
+        }).catch(function (er) {
+          if (/비밀번호/.test(er.message)) { pass = undefined; b.setAttribute("aria-checked", was); return say("비밀번호가 달라요. 스위치를 눌러 다시 넣어 주세요."); }
           b.setAttribute("aria-checked", was);
           say(er.message === "denied" ? "알림이 차단돼 있어요. 폰이나 브라우저 설정의 알림에서 이 사이트를 허용으로 바꿔 주세요." : er.message === "wait" ? "허용을 눌러야 알림을 받을 수 있어요." : "지금은 바꾸지 못했어요. 잠시 뒤에 다시 해 주세요.");
         }).then(function () { all.forEach(function (x) { x.disabled = false; }); paint(); });
