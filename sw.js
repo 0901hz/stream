@@ -1,5 +1,23 @@
-/* 홈 화면에 "설치"가 뜨게 하는 파일이에요 (오래된 안드로이드 크롬은 이 파일이 있어야 설치로 받아 줘요).
-   아무것도 저장하거나 바꾸지 않아서, 사이트는 늘 하던 대로 새 파일을 받아요. */
+/* 홈 화면에 "설치"가 뜨게 하고, 알림을 받아서 보여 주는 파일이에요.
+   사이트 파일은 아무것도 저장하거나 바꾸지 않아서, 늘 하던 대로 새 파일을 받아요. */
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener("fetch", function () {});
+
+// 알림이 오면 보여 주기
+self.addEventListener("push", function (e) {
+  var d = {};
+  try { d = e.data.json(); } catch (er) {}
+  e.waitUntil(self.registration.showNotification(d.title || "정국 음원정보팀", { body: d.body || "", icon: "icon-192.png", data: { url: d.url || "" } }));
+});
+// 알림을 누르면 그 페이지 열기 (우리 사이트 안에서만)
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  var home = self.registration.scope, u = (e.notification.data || {}).url || "";
+  if (u.indexOf(home) !== 0) u = home;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (l) {
+    var w = l.filter(function (c) { return c.url.indexOf(home) === 0; })[0];
+    if (!w) return self.clients.openWindow(u);
+    return w.focus().then(function (c) { return (c || w).navigate(u); }).catch(function () { return self.clients.openWindow(u); });
+  }));
+});

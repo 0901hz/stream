@@ -66,12 +66,12 @@
     var thm = top.querySelector(".thm"), meta = document.querySelector('meta[name="theme-color"]');
     function setT(t) {
       if (t === "light") document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
-      [].forEach.call(thm.children, function (b) { b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); });
+      [].forEach.call(thm.querySelectorAll("[data-t]"), function (b) { b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); });
       if (meta) meta.content = t === "light" ? "#f2f2f5" : "#0b0b0d";
     }
     setT(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
     thm.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
+      var b = e.target.closest("[data-t]"); if (!b) return;
       var t = b.dataset.t === "light" ? "dark" : "light";   // 지금 모드 버튼 하나만 보이고, 누르면 반대로 바뀌어요
       try { localStorage.setItem("jkTheme", t); } catch (er) {}
       document.documentElement.classList.add("thm-anim"); setT(t);
@@ -108,7 +108,9 @@
     return '<a class="tb-i' + (on ? " on" : "") + '" href="' + a.getAttribute("href") + '"' + (on ? ' aria-current="page"' : "") + ">" + icon(a) + "<span>" + label(a) + "</span></a>";
   }).join("");
   document.head.appendChild(document.createElement("style")).textContent =
-    ".thm.thm{padding:0;background:none!important;box-shadow:none}.thm.thm button{width:32px;height:32px}.thm.thm button[aria-pressed=false]{display:none}.thm.thm button[aria-pressed=true]{color:var(--text);background:var(--surface)!important;box-shadow:none!important}.thm.thm button svg{width:17px;height:17px}" +
+    ".thm.thm{padding:0;background:none!important;box-shadow:none}.thm.thm button{width:32px;height:32px}.thm.thm button[aria-pressed=false]{display:none}.thm.thm button[aria-pressed=true]{color:var(--text);background:var(--surface)!important;box-shadow:none!important}.thm.thm button svg{width:17px;height:17px}.thm.thm{gap:8px}.thm.thm .nbell{position:relative;color:var(--text);background:var(--surface);-webkit-tap-highlight-color:transparent}.nbell.on{color:#ffa726!important}.nbell.on::after{content:'';position:absolute;right:6px;top:5px;width:7px;height:7px;border-radius:50%;background:#30c463;box-shadow:0 0 0 2px var(--surface)}@media (min-width:761px){.has-bell header{padding-right:calc(max(24px,calc((100vw - 1072px)/2)) + 92px)!important}}" +
+    ".tba-n{display:flex;align-items:center;gap:11px;width:100%;margin:10px 0 0;border:0;padding:13px 16px;border-radius:18px;background:var(--surface);color:inherit;font:inherit;font-size:var(--fs-card,14.5px);font-weight:600;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none}.tba-n svg{width:21px;height:21px;color:#ffa726}.tba-n em{margin-left:auto;font-style:normal;font-size:var(--fs-sub,12px);font-weight:500;color:var(--muted)}" +
+    ".ntf-r{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0!important;text-align:left;border-top:1px solid var(--l)!important}.tbe-h + .ntf-r{margin-top:8px!important;border-top:0!important}.ntf-r b{display:block;font-size:14.5px;font-weight:700}.ntf-r small{display:block;margin-top:2px;font-size:12px;color:var(--m)}.ntf-r i{position:relative;flex:none;margin-left:auto;width:44px;height:26px;border-radius:99px;background:rgba(128,130,140,.45);transition:background .2s}.ntf-r i::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.ntf-r[aria-checked=true] i{background:#30c463}.ntf-r[aria-checked=true] i::after{transform:translateX(18px)}.ntf-r:disabled{opacity:.5}.ntf-m{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--c);font-size:13px;line-height:1.6;color:var(--m);word-break:keep-all}.ntf-m b{color:var(--t)}.ntf-s{display:flex;gap:11px;align-items:center;margin-top:12px;font-size:14px;font-weight:600}.ntf-s u{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--c);font-size:12.5px;text-decoration:none}" +
     // 전체 버튼과 전체 메뉴 화면 (글씨 크기는 style.css 의 --fs-sec, --fs-card, --fs-sub 를 따라가요)
     ".tb-all,.tba{display:none}@media (max-width:600px){.tabbar.scroll{--tw:calc((100vw - 33px)/5);right:calc(16px + var(--tw));padding-right:0;scroll-snap-type:x mandatory;scroll-padding-left:5px;-webkit-mask-image:none;mask-image:none}.tabbar.scroll .tb-i{flex:0 0 var(--tw);scroll-snap-align:start}.tabbar.scroll.few .tb-i{flex:1 0 var(--tw)}.tabbar.scroll.go{scroll-snap-type:none}" +
     ".tb-all{position:fixed;z-index:91;right:16px;bottom:calc(8px + var(--safe-b,0px));width:calc((100vw - 33px)/5);height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;border:0;padding:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;font-family:inherit;color:#b4b4bc;-webkit-tap-highlight-color:transparent;view-transition-name:taball}:root[data-theme=light] .tb-all{color:#34343a}.tb-all.on{color:#fff}:root[data-theme=light] .tb-all.on{color:#000}" +
@@ -178,6 +180,90 @@
     draw(); document.body.appendChild(m); document.documentElement.style.overflow = "hidden"; addEventListener("keydown", esc);
   }
 
+  /* 푸시 알림
+     OPEN 을 true 로 바꾸면 모두에게 종이 보여요. false 일 때는 "전체 메뉴" 제목을 이어서 5번 누른 폰에만 보여요 (운영자 시험용) */
+  var NT = (function () {
+    var OPEN = false, URL_P = "https://push.0901hz.workers.dev", pubKey = null, taps = 0, tapT = 0, btn = null;
+    var BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+    function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+    function kinds() { return (get("jkPush") || "").split(",").filter(Boolean); }
+    function test() { return get("jkPushTest") === "1"; }
+    function can() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+    var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    function on() { return can() && Notification.permission === "granted" && kinds().length > 0; }
+    function show() { return OPEN || test(); }
+    function paint() {
+      var box = document.querySelector("header .thm"); if (!box) return;
+      if (show() && !btn) {
+        btn = document.createElement("button"); btn.type = "button"; btn.className = "nbell"; btn.innerHTML = BELL; btn.addEventListener("click", open);
+        box.insertBefore(btn, box.firstChild); document.documentElement.classList.add("has-bell");
+      }
+      if (btn) { btn.classList.toggle("on", on()); btn.setAttribute("aria-label", on() ? "알림 켜짐" : "알림 꺼짐"); }
+      var em = document.querySelector(".tba-n em"); if (em) em.textContent = (on() ? "켜짐" : "꺼짐") + " ›";
+    }
+    function knock() {
+      var t = Date.now(); taps = t - tapT < 900 ? taps + 1 : 1; tapT = t;
+      if (taps < 5) return; taps = 0;
+      if (test()) return; set("jkPushTest", "1"); paint(); open();
+    }
+    function post(p, o) { return fetch(URL_P + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return j; }); }
+    function key() { return pubKey ? Promise.resolve(pubKey) : fetch(URL_P + "/key").then(function (r) { return r.json(); }).then(function (j) { if (!j.key) throw new Error("서버 응답이 이상해요"); return (pubKey = j.key); }); }
+    function bytes(s) { return Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), function (c) { return c.charCodeAt(0); }); }
+    function reg() { return navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }); }
+    function save(list) {   // list: 켤 알림 종류. 비어 있으면 끄고 서버에서도 지워요
+      if (!list.length) return reg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) {
+        if (!s) return; var j = s.toJSON();
+        return post("/unsub", { sub: j }).then(function () { return s.unsubscribe(); });
+      }).then(function () { set("jkPush", null); });
+      return Promise.resolve(Notification.requestPermission()).then(function (p) {
+        if (p !== "granted") throw new Error(p === "denied" ? "denied" : "wait");
+        return Promise.all([reg(), key()]);
+      }).then(function (a) {
+        var o = { userVisibleOnly: true, applicationServerKey: bytes(a[1]) }, pm = a[0].pushManager;
+        return pm.subscribe(o).catch(function (e) {
+          if (e.name !== "InvalidStateError") throw e;
+          return pm.getSubscription().then(function (s) { return s && s.unsubscribe(); }).then(function () { return pm.subscribe(o); });
+        });
+      }).then(function (s) { return post("/sub", { sub: s.toJSON(), t: list }); }).then(function () { set("jkPush", list.join(",")); set("jkPushAt", String(Date.now())); });
+    }
+    function open() {
+      var m = document.createElement("div"), keep = document.documentElement.style.overflow;
+      m.className = "tbe";
+      function row(k, t, d) { return '<button type="button" class="ntf-r" role="switch" data-k="' + k + '" aria-checked="' + (on() && kinds().indexOf(k) >= 0) + '"><span><b>' + t + "</b><small>" + d + "</small></span><i></i></button>"; }
+      var body;
+      if (IOS && !can()) body = '<p class="ntf-m">아이폰은 사이트를 <b>홈 화면에 추가</b>해야 알림을 받을 수 있어요. (iOS 16.4부터)</p>' + ["사파리 공유 버튼 누르기", "홈 화면에 추가 누르기", "홈 화면의 아이콘으로 다시 열기", "전체 메뉴 › 알림 받기에서 켜기"].map(function (t, i) { return '<div class="ntf-s"><u>' + (i + 1) + "</u>" + t + "</div>"; }).join("");
+      else if (!can()) body = '<p class="ntf-m">이 화면에서는 알림을 켤 수 없어요. <b>크롬이나 사파리에서 사이트를 직접</b> 열어 주세요. 카톡이나 X 안에서 열린 창은 안 돼요.</p>';
+      else body = row("note", "중요 공지", "컴백, 급한 투표처럼 꼭 필요할 때만") + (test() ? row("test", "시험용 폰", "운영자만 보여요. 시험 알림을 이 폰으로 받아요") : "") + '<p class="ntf-m" role="status"></p>';
+      m.innerHTML = '<div class="tbe-s" role="dialog" aria-modal="true" aria-label="알림"><div class="tbe-h"><b>알림</b><button type="button" class="tbe-ok">완료</button></div>' + body + "</div>";
+      var st = m.querySelector("[role=status]"), INTRO = "처음에는 꺼져 있어요. 켜면 폰이 허용할지 물어봐요. 언제든 여기서 끌 수 있어요.";
+      function say(t) { if (st) st.textContent = t; }
+      say(can() && Notification.permission === "denied" ? "이 폰에서 알림이 차단돼 있어요. 폰이나 브라우저 설정의 알림에서 이 사이트를 허용으로 바꿔 주세요." : INTRO);
+      if (can()) key().catch(function () {});
+      function close() { document.documentElement.style.overflow = keep; removeEventListener("keydown", esc, true); m.remove(); paint(); }
+      function esc(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
+      m.addEventListener("click", function (e) {
+        if (e.target === m || e.target.closest(".tbe-ok")) return close();
+        var b = e.target.closest(".ntf-r"); if (!b) return;
+        var all = [].slice.call(m.querySelectorAll(".ntf-r")), was = b.getAttribute("aria-checked");
+        b.setAttribute("aria-checked", was === "true" ? "false" : "true");
+        var list = all.filter(function (x) { return x.getAttribute("aria-checked") === "true"; }).map(function (x) { return x.dataset.k; });
+        all.forEach(function (x) { x.disabled = true; }); say(was === "true" ? "끄는 중" : "켜는 중");
+        save(list).then(function () { say(list.length ? "켜졌어요." : "껐어요. 저장된 알림 주소도 지웠어요."); }).catch(function (er) {
+          b.setAttribute("aria-checked", was);
+          say(er.message === "denied" ? "알림이 차단돼 있어요. 폰이나 브라우저 설정의 알림에서 이 사이트를 허용으로 바꿔 주세요." : er.message === "wait" ? "허용을 눌러야 알림을 받을 수 있어요." : "지금은 바꾸지 못했어요. 잠시 뒤에 다시 해 주세요.");
+        }).then(function () { all.forEach(function (x) { x.disabled = false; }); paint(); });
+      });
+      document.body.appendChild(m); document.documentElement.style.overflow = "hidden"; addEventListener("keydown", esc, true);
+    }
+    if (can() && kinds().length) setTimeout(function () {   // 폰이 알림 주소를 바꿨을 수 있어서 일주일에 한 번 맞춰요
+      if (Notification.permission !== "granted") { set("jkPush", null); return paint(); }
+      if (Date.now() - (+get("jkPushAt") || 0) > 6048e5) save(kinds()).then(paint).catch(function () {});
+    }, 3000);
+    paint();
+    return { show: show, on: on, open: open, knock: knock, BELL: BELL };
+  })();
+
   // 전체 버튼 (오른쪽에 고정) → 전체 메뉴 화면
   var DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>', X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var allB = document.createElement("button"), am = document.createElement("div");
@@ -198,6 +284,7 @@
     var body = grp("응원하기", one("guide.html", G) + one("votes.html", R) + one("radio.html", O)) + grp("차트 · 기록", one("streams.html", G) + one("videos.html", R) + one("records.html", O)), jk = one("albums.html", B) + one("stages.html", P);
     jk += ALL.slice(1).map(function (a) { return used[key(a)] ? "" : one(key(a), B); }).join("");   // 새로 생긴 메뉴
     return '<div class="tba-h"><b>전체 메뉴</b><button type="button">아래 메뉴 편집</button></div><div class="tba-q">' + q.map(function (x, i) { return '<a href="' + x[0] + '"' + (i === 3 ? " data-icon" : "") + ">" + sv(x[2], x[3]) + x[1] + "</a>"; }).join("") + "</div>" +
+      (NT.show() ? '<button type="button" class="tba-n">' + NT.BELL + "알림 받기<em>" + (NT.on() ? "켜짐" : "꺼짐") + " ›</em></button>" : "") +
       (recent.some(function (h) { return by[h]; }) ? '<p class="tba-l">최근 본 메뉴</p><div class="tba-r">' + recent.map(function (h) { return by[h] ? '<span class="tba-c"><a href="' + h + '">' + label(by[h]) + '</a><button type="button" data-x="' + h + '" aria-label="' + label(by[h]) + ' 지우기"></button></span>' : ""; }).join("") + "</div>" : "") + body + grp("정국", jk);
   }
   var amKeep = "";
@@ -222,6 +309,8 @@
   if (history.state && history.state.jkAll) try { history.replaceState(null, ""); } catch (e) {}
   am.addEventListener("click", function (e) {
     if (e.target.closest(".tba-h button")) return editMenu();
+    if (e.target.closest(".tba-n")) return NT.open();
+    if (e.target.closest(".tba-h b")) return NT.knock();
     var x = e.target.closest("[data-x]");
     if (x) {   // 최근 본 메뉴 지우기
       recent = recent.filter(function (h) { return h !== x.dataset.x; });
