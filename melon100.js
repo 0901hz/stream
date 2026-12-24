@@ -1,7 +1,7 @@
 /* 차트 › 멜론: TOP100 전체 (실시간 · 일간 + 데일리 감상자). 탭을 열 때만 불러와요 */
 (function () {
   var root = document.getElementById("stM100"); if (!root) return;
-  var START = "2026-12-13", DAY0 = "2026-12-16", LIVE = "https://live.0901hz.workers.dev";
+  var START = "2026-12-13", DAY0 = "2026-12-16", HOT0 = "2026-12-24", LIVE = "https://live.0901hz.workers.dev";
   var css = document.createElement("style");
   css.textContent = [
     ".mh-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}.mh-top .mx-seg{margin:0}",
@@ -45,6 +45,8 @@
     ".mh-r.pick{box-shadow:inset 3px 0 0 #1fbf5c}",
     "@media (max-width:860px){.mh-ls{display:block}.mh-ls li.c1 .mh-r,.mh-ls li.c2 .mh-r{border-radius:0;border-bottom:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)))}.mh-r{gap:10px;padding:8px 12px 8px 8px}}",
     "@media (max-width:600px){.mh-top{gap:6px}.mh-top .mx-seg button{padding-left:10px;padding-right:10px}.mh-nv button{width:28px}.mh-jk{padding:0 12px}.mh-jk span,.pk-sec .pk-lb i{display:none}}",
+    "@media (max-width:600px){.mh-jk{order:1}.mh-nv{order:2}.mh-top .mh-q{order:3;flex:1 1 0;width:auto;min-width:0}}",   // 폰: 첫 줄 차트 종류 · 정국, 둘째 줄 날짜 · 검색
+    ".mh-v .hp{margin-right:4px;vertical-align:-1.5px}.mh-v .lk{display:block;white-space:nowrap}.mh-v .lk em,.mh-cp em{font-style:normal;color:#ff375f}.mh-cps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin:0 0 7px}.mh-cp{display:block;padding:0 14px;text-align:right;font-size:11.5px;color:var(--muted);white-space:nowrap}.mh-cp .hp{margin-right:4px;vertical-align:-1.5px}.mh-cp i{font-style:normal;opacity:.75}.mh-cp u{margin:0 6px;text-decoration:none;opacity:.5}@media (max-width:860px){.mh-cps{display:block}.mh-cp+.mh-cp{display:none}}",
     "@media (max-width:380px){.mh-top{gap:5px}.mh-top .mx-seg button{padding-left:8px;padding-right:8px}.mh-nv button{width:24px}.mh-nv .mh-lb{padding:0 3px;font-size:13px}.mh-jk{padding:0 10px}.pk-sec{gap:5px}.pk-sel{padding:0 19px 0 7px;font-size:12px;background-position:right 6px center}.pk-sec button{padding:3px 8px}}"
   ].join("");
   css.textContent += [
@@ -55,7 +57,7 @@
   document.head.appendChild(css);
 
   var AR = function (d) { return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
-  root.innerHTML = '<div class="mh-top"><div class="mx-seg" role="group" aria-label="차트 종류"><button type="button" data-v="live" aria-pressed="true">TOP100</button><button type="button" data-v="day" aria-pressed="false">일간</button></div>' +
+  root.innerHTML = '<div class="mh-top"><div class="mx-seg" role="group" aria-label="차트 종류"><button type="button" data-v="live" aria-pressed="true">TOP100</button><button type="button" data-v="hot" aria-pressed="false">HOT100</button><button type="button" data-v="day" aria-pressed="false">일간</button></div>' +
     '<span class="mh-nv"><button type="button" data-mv="-1" aria-label="이전">' + AR("M15 5l-7 7 7 7") + '</button><button type="button" class="mh-lb" aria-haspopup="dialog" aria-expanded="false"><span class="mh-d"></span><span class="mh-h"></span> ▾</button><button type="button" data-mv="1" aria-label="다음">' + AR("M9 5l7 7-7 7") + "</button></span>" +
     '<label class="mh-q"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" placeholder="곡 · 가수 검색" aria-label="곡이나 가수 검색" autocomplete="off" enterkeyhint="search"></label>' +
     '<button type="button" class="mh-jk" aria-pressed="false">정국<span> 곡만</span></button></div><div class="mh-pk" hidden></div><div class="mh-b"><p class="lv-empty">불러오는 중...</p></div>';
@@ -74,13 +76,17 @@
   function dlb(d) { return (innerWidth < 600 ? d.slice(5).replace("-", ".") + " (" : +d.slice(5, 7) + "월 " + +d.slice(8) + "일 (") + "일월화수목금토"[new Date(d + "T00:00:00Z").getUTCDay()] + ")"; }
   function load(dir, d) {
     var k = dir + d;
-    if (d < (dir === "melon100" ? START : DAY0)) return Promise.resolve(null);
+    if (d < (dir === "melon100" ? START : dir === HD ? HOT0 : DAY0)) return Promise.resolve(null);
     if (C[k] && Date.now() - C[k].t < (d === today() ? 6e4 : 36e5)) return C[k].p;
     var p = fetch("data/" + dir + "/" + d + ".json?t=" + Math.floor(Date.now() / 6e4)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     C[k] = { t: Date.now(), p: p };
     return p;
   }
-  var hr = function (d) { return load("melon100", d); }, dy = function (d) { return load("melon100-day", d); };
+  // HOT100도 TOP100과 같은 모양으로 시간마다 모아요 (data/melon100/hot/날짜.json)
+  var HD = "melon100/hot";
+  function dir() { return view === "hot" ? HD : "melon100"; }
+  function st0() { return view === "hot" ? HOT0 : START; }
+  var hr = function (d) { return load(dir(), d); }, dy = function (d) { return load("melon100-day", d); };
   function hours(j) { return j ? Object.keys(j.hours).sort() : []; }
   function map(rows) { var o = {}; (rows || []).forEach(function (x) { o[x[0]] = x; }); return o; }
   function chg(p, x, has) {
@@ -95,10 +101,23 @@
     if (s.j && /^(정국|jungkook|jk)$/.test(Q)) return true;
     return nm(s.t).indexOf(Q) >= 0 || nm(s.a).indexOf(Q) >= 0 || (Q === "bts" && nm(s.a).indexOf("방탄소년단") >= 0);
   }
+  // 목록의 듣는 사람 (LN 곡별 숫자 · LT 모은 시각)
+  var LN = null, LT = "", AT_END = false, HP = '<svg class="hp" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#1fbf5c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="듣는 사람"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg>';
+  function t10(t) { return t.slice(0, 4) + "0"; }   // 멜론 숫자는 10분 단위라 12:21에 받은 건 "12:20 기준"
+  function nowL() { return fetch("data/melon100-live/now.json?t=" + Math.floor(Date.now() / 6e4)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function cap(two) {   // 목록 위 이름표
+    if (view === "day" || !LN) return "";
+    var c = '<span class="mh-cp">' + HP + "듣는 사람" + (LT ? " <i>" + LT + " 기준</i>" : "") + "<u>/</u>" + (view === "hot" ? "TOP100 순위" : "<em>♥</em> 좋아요") + "</span>";
+    return '<div class="mh-cps">' + c + (two ? c : "") + "</div>";
+  }
+  setInterval(function () {   // 열어 둔 동안 듣는 사람 숫자만 새로 받아요
+    if (location.hash !== "#top100" || document.hidden || view === "day" || picking || !AT_END || !LAST) return;
+    nowL().then(function (n) { if (!n || !AT_END || view === "day" || picking || t10(n.t.slice(11)) === LT || Date.now() - Date.parse(n.t.replace(" ", "T") + ":00+09:00") > 72e5) return; LN = n.n; LT = t10(n.t.slice(11)); list(LAST[0], LAST[1], LAST[2], LAST[3], true); });
+  }, 6e4);
   function list(j, rows, prev, val, quiet) {
     LAST = [j, rows, prev, val];
     var pm = map(prev), r = rows.filter(function (x) { var s = j.songs[x[0]] || {}; return (!only || s.j) && hit(s); }), n = Math.ceil(r.length / 2);
-    box.innerHTML = !r.length ? '<p class="lv-empty">' + (Q ? "검색한 곡이 이 차트에 없어요." : only ? "정국 곡이 없어요." : "기록이 없어요.") + "</p>" : '<ol class="mh-ls" style="--n:' + n + '">' + r.map(function (x, i) {
+    box.innerHTML = !r.length ? '<p class="lv-empty">' + (Q ? "검색한 곡이 이 차트에 없어요." : only ? "정국 곡이 없어요." : "기록이 없어요.") + "</p>" : cap(r.length > 1) + '<ol class="mh-ls" style="--n:' + n + '">' + r.map(function (x, i) {
       var s = j.songs[x[0]] || {}, p = pm[x[0]];
       return "<li" + (i === n - 1 && r.length > 1 ? ' class="c1"' : i === n ? ' class="c2"' : "") + '><button type="button" class="mh-r' + (s.j ? " jk" : "") + '" data-id="' + esc(x[0]) + '"><span class="mh-k"><b>' + x[1] + "</b>" + chg(p, x, prev) + '</span><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="mh-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="mh-v">' + val(x, p) + "</span></button></li>";
     }).join("") + "</ol>";
@@ -122,10 +141,10 @@
     off = off || 0;
     var back = 2 + Math.ceil(off / 24), ds = []; for (var q = back; q >= 0; q--) ds.push(shift(date, -q));
     MJ = MJ || fetch("data/melon.json?t=" + Math.floor(Date.now() / 6e4)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-    return Promise.all(ds.map(function (d) { return d < START ? null : hr(d); }).concat([MJ])).then(function (a) {
+    return Promise.all(ds.map(function (d) { return d < st0() ? null : hr(d); }).concat([MJ])).then(function (a) {
       return metric === "rank" ? [a, [], {}] : Promise.all([Promise.all(ds.map(lis)), repOf(id)]).then(function (b) { return [a, b[0], b[1]]; });
     }).then(function (ab) {
-      var a = ab[0], out = [], H = +hour, jh = (a[a.length - 1] && a[a.length - 1].songs && a[a.length - 1].songs[id] || {}).history || {};   // 정국 곡은 멜론 기록(2주)으로 빈 시간을 채워요
+      var a = ab[0], out = [], H = +hour, mj = a[a.length - 1] || {}, jh = (view === "hot" ? (((mj.charts || {}).hot100 || {}).history || {})[id] : ((mj.songs || {})[id] || {}).history) || {};   // 정국 곡은 멜론 기록(2주)으로 빈 시간을 채워요
       for (var k = span - 1; k >= (off ? -1 : 0); k--) {
         var t = H - k - off, dI = back + Math.floor(t / 24), j = a[dI], hh = ((t % 24) + 24) % 24, h = (hh < 10 ? "0" : "") + hh, row = j && j.hours[h] ? map(j.hours[h])[id] : null;
         out.push({ l: k ? (hh ? h + "시" : +shift(date, dI - back).slice(8) + "일") : "현재", r: row ? row[1] : (jh[shift(date, dI - back) + " " + h] || null), u: metric === "rank" ? null : lisAt(ab[1][dI], ab[2], shift(date, dI - back), h, id) || (!off && !k && NOWN[id] && NOWN[id].h === date + " " + h ? NOWN[id].n : null), f: +shift(date, dI - back).slice(5, 7) + "/" + +shift(date, dI - back).slice(8) + " " + hh + "시", has: !!(j && j.hours[h]) || (shift(date, dI - back) + " " + h) in jh, hh: hh });
@@ -199,7 +218,7 @@
       var p = pp[0], qs = pp.slice(1), L = pp.length;
       // 멜론 앱처럼 "현재" 다음에 예측 순위를 점선으로 (한 곡 · 순위 · 지금 시간을 볼 때만)
       var isNow = !day && date === today() && pickJ && pickJ.hours && Object.keys(pickJ.hours).sort().pop() === hour, pr = PRED[id];
-      var withP = isNow && live && metric === "rank" && pr && pr.p && pr.h === hour && p.length && p[p.length - 1].r;
+      var withP = isNow && view === "live" && live && metric === "rank" && pr && pr.p && pr.h === hour && p.length && p[p.length - 1].r;
       if (withP) { p = p.concat([{ l: "예측", r: pr.p, pred: 1 }]); pp[0] = p; }
       pp.forEach(function (r, k) { if (k && r.length && r[r.length - 1].nx && !withP) pp[k] = r.slice(0, -1); });   // 예측이 없으면 어제 다음 시간도 빼요
       qs = pp.slice(1);
@@ -288,7 +307,7 @@
       }
       pk.innerHTML = (head ? head : '<div class="pk-hd"><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="pk-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="pk-now">' + (now ? "<b>" + now + "<i>위</i></b>" : "<b>-</b>") + '<small class="pk-live">' + (view === "day" ? "일간" : +hour + "시") + "</small></span></div>") +
         (head ? "" : '<p class="pk-gap"></p>') +
-        '<p class="pk-sec">' + ('<select class="pk-sel" data-k="metric" aria-label="항목">' + (day ? [["rank", "일간 순위"], ["user", "일간 이용자수"]] : [["rank", m ? "순위" : "TOP100 순위"], ["user", "듣는 사람"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === metric ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + (!live ? "" : '<select class="pk-sel" data-k="tcmp" aria-label="비교">' + (day ? [[7, "지난주와 비교"], [0, "비교 안 함"]] : [[24, m ? "어제와" : "어제와 비교"], [168, m ? "지난주와" : "지난주와 비교"], [0, "비교 안 함"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === tc ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + '<select class="pk-sel" data-k="span" aria-label="기간">' + (view === "day" ? [7, 14] : [12, 24, 48]).map(function (o) { return '<option value="' + o + '"' + (o === span ? " selected" : "") + ">" + (m && !day ? "" : "최근 ") + o + (view === "day" ? "일" : "시간") + "</option>"; }).join("") + '</select>' + ('<span style="margin-left:auto;display:flex;gap:6px">' + (cmps.length && !picking ? '<button type="button" class="pk-vs">비교 해제</button>' : "") + (s.j && view !== "day" ? '<button type="button" class="pk-more">자세히</button>' : "") + "</span>") + "</p>" +
+        '<p class="pk-sec">' + ('<select class="pk-sel" data-k="metric" aria-label="항목">' + (day ? [["rank", "일간 순위"], ["user", "일간 이용자수"]] : [["rank", m ? "순위" : view === "hot" ? "HOT100 순위" : "TOP100 순위"], ["user", "듣는 사람"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === metric ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + (!live ? "" : '<select class="pk-sel" data-k="tcmp" aria-label="비교">' + (day ? [[7, "지난주와 비교"], [0, "비교 안 함"]] : [[24, m ? "어제와" : "어제와 비교"], [168, m ? "지난주와" : "지난주와 비교"], [0, "비교 안 함"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === tc ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + '<select class="pk-sel" data-k="span" aria-label="기간">' + (view === "day" ? [7, 14] : [12, 24, 48]).map(function (o) { return '<option value="' + o + '"' + (o === span ? " selected" : "") + ">" + (m && !day ? "" : "최근 ") + o + (view === "day" ? "일" : "시간") + "</option>"; }).join("") + '</select>' + ('<span style="margin-left:auto;display:flex;gap:6px">' + (cmps.length && !picking ? '<button type="button" class="pk-vs">비교 해제</button>' : "") + (s.j && view !== "day" ? '<button type="button" class="pk-more">자세히</button>' : "") + "</span>") + "</p>" +
         '<div class="pk-g"><svg class="pk-svg" viewBox="0 0 ' + W + " " + (GH + 58) + '" role="img" aria-label="순위 추이">' + g + out + "</svg></div>" + (user && !day && vs.length < 2 ? '<p class="vs-note" style="margin-top:4px">듣는 사람은 매시간 모으고 있어요. 기록이 쌓이면 그래프가 채워져요</p>' : "") + (day && p[n - 1].r && p[n - 1].u == null ? '<p class="vs-note" style="margin-top:4px">' + p[n - 1].l + " 이용자 수는 오후 3시쯤 채워져요</p>" : "") + tip +
         (names.length > 1 ? '<div class="pk-cmp' + (live ? " tm" : "") + '">' + names.map(function (x, k) { return '<span class="pk-li">' + (live ? '<i style="background:' + cols[k] + '"></i>' : '<i class="lg-img" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></i>') + "<b>" + esc(x.t) + "</b>" + (live ? "" : '<i class="lg-dot" style="background:' + cols[k] + '"></i>') + (live ? "" : '<button type="button" class="pk-cx" data-cx="' + (k - 1) + '" aria-label="비교에서 빼기"' + (k ? "" : ' data-main="1"') + ">×</button>") + "</span>"; }).join("") + "</div>" : "") +
         (picking ? '<p class="pk-wait">목록에서 곡을 눌러 고르고, 아래 "비교하기"를 눌러 주세요 (최대 4곡)</p>' : "") +
@@ -354,17 +373,24 @@
   // 실시간
   function drawLive() {
     var me = ++seq;
-    (date ? Promise.resolve() : hr(today()).then(function (j) { date = hours(j).length ? today() : shift(today(), -1); })).then(function () { return Promise.all([hr(date), hr(shift(date, -1)), hr(today())]); }).then(function (a) {
+    (date ? Promise.resolve() : hr(today()).then(function (j) { date = hours(j).length ? today() : shift(today(), -1); })).then(function () { return Promise.all([hr(date), hr(shift(date, -1)), hr(today()), view === "hot" ? load("melon100", date) : null, lis(date), lis(shift(date, -1)), date === today() ? nowL() : null]); }).then(function (a) {
       if (me !== seq) return;
       var j = a[0], h = hours(j);
       $(".mh-d").textContent = dlb(date);
-      if (!h.length) { nv[0].disabled = date <= START; nv[1].disabled = date >= today(); $(".mh-h").textContent = ""; box.innerHTML = '<p class="lv-empty">이 날짜는 기록이 없어요.</p>'; return; }
+      if (!h.length) { nv[0].disabled = date <= st0(); nv[1].disabled = date >= today(); $(".mh-h").textContent = ""; box.innerHTML = view === "hot" && date <= HOT0 ? '<p class="lv-empty">HOT100은 이제 막 모으기 시작했어요. 다음 정각이 지나면 보여요.</p>' : '<p class="lv-empty">이 날짜는 기록이 없어요.</p>'; return; }
       if (hour === "last" || hour === null) hour = h[h.length - 1]; else if (hour === "first") hour = h[0]; else if (h.indexOf(hour) < 0) hour = h[h.length - 1];
       var i = h.indexOf(hour), ph = hours(a[1]);
       $(".mh-h").textContent = " " + +hour + "시";
-      nv[0].disabled = date <= START && !i; nv[1].disabled = i === h.length - 1 && (date >= today() || (date === shift(today(), -1) && !hours(a[2]).length));
+      nv[0].disabled = date <= st0() && !i; nv[1].disabled = i === h.length - 1 && (date >= today() || (date === shift(today(), -1) && !hours(a[2]).length));
       stamp(date.slice(5).replace("-", ".") + " " + hour + ":00 기준");
+      var tp = view === "hot" && a[3] && a[3].hours[hour] ? map(a[3].hours[hour]) : null;   // HOT100: 오른쪽에 같은 시간 TOP100 순위
+      // 듣는 사람: 지금 시간은 10분마다 모은 숫자, 지난 시간은 그 시간 30분쯤 숫자
+      var end = i === h.length - 1 && date === today(), lh = a[4] && a[4].h, o = lh && lh[hour];
+      if (end) { if (a[6] && Date.now() - Date.parse(a[6].t.replace(" ", "T") + ":00+09:00") < 72e5) o = { t: a[6].t.slice(11), n: a[6].n }; else if (!o) o = i ? lh && lh[h[i - 1]] : a[5] && a[5].h && a[5].h["23"]; }
+      LN = o ? o.n : null; LT = o ? t10(o.t) : ""; AT_END = end;
       list(j, j.hours[hour], i ? j.hours[h[i - 1]] : ph.length ? a[1].hours[ph[ph.length - 1]] : null, function (x, p) {
+        if (LN) return "<b>" + HP + (LN[x[0]] ? LN[x[0]].toLocaleString() + "명" : "–") + '</b><small class="lk">' + (view === "hot" ? (tp ? "TOP100 " + (tp[x[0]] ? tp[x[0]][1] + "위" : "밖") : "") : x[2] == null ? "" : "<em>♥</em> " + man(x[2]) + (p && p[2] != null ? " " + sm(x[2] - p[2]) : "")) + "</small>";
+        if (view === "hot") return !tp ? "" : tp[x[0]] ? "<small>TOP100</small><b>" + tp[x[0]][1] + "위</b>" : "<small>TOP100</small><b>밖</b>";
         return x[2] == null ? "" : "<b><em>♥</em> " + man(x[2]) + "</b>" + (p && p[2] != null ? sm(x[2] - p[2]) : "");
       });
     });
@@ -414,16 +440,17 @@
     if (location.hash !== "#top100" || document.hidden || view === "day" || picking || Date.now() - tryAt < 4e4) return;   // 정각 지나 1분부터 40초마다 확인
     var k = kst(), t = k.slice(0, 10), H = k.slice(11, 13);
     if (+k.slice(14, 16) < 1) return;
-    var c = C["melon100" + t];
+    var c = C[dir() + t];
     (c ? c.p : Promise.resolve(null)).then(function (j0) {
       var h0 = hours(j0), last = h0[h0.length - 1];
-      if (last === H) return;   // 이미 이번 시간 순위가 있어요
+      var late = view === "hot" && +k.slice(14, 16) < 30, old = last && JSON.stringify(j0.hours[last]);   // HOT100은 정각보다 몇 분 늦게 바뀌어서 30분까지는 다시 확인
+      if (last === H && !late) return;   // 이미 이번 시간 순위가 있어요
       tryAt = Date.now();
       return Promise.resolve(date ? hr(date) : null).then(function (jd) {
         var hd = hours(jd), at = !date || hour === hd[hd.length - 1];   // 맨 마지막 시간을 보고 있었나
-        delete C["melon100" + t];
+        delete C[dir() + t];
         return hr(t).then(function (j) {
-          var h = hours(j); if (!h.length || h[h.length - 1] === last) return;
+          var h = hours(j); if (!h.length || (h[h.length - 1] === last && (!late || JSON.stringify(j.hours[last]) === old))) return;
           if (at) { date = t; hour = "last"; }
           if (!picking && view !== "day") draw();
         });
@@ -482,7 +509,7 @@
   root.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.dataset.v || b.dataset.mv) shut();
-    if (b.dataset.v) { if (b.dataset.v !== view) { sel = []; marks(); bar(); picking = false; view = b.dataset.v;   // 비교 중인 곡은 그대로 두고 TOP100↔일간만 바꿔요
+    if (b.dataset.v) { if (b.dataset.v !== view) { sel = []; marks(); bar(); picking = false; view = b.dataset.v; if (view === "hot" && date && date < HOT0) { date = null; hour = null; }   // 비교 중인 곡은 그대로 두고 TOP100↔일간만 바꿔요
       window.m100View = view; if (window.stRender && location.hash === "#top100") window.stRender(); metric = "rank"; span = view === "day" ? 7 : 12; tipI = -1; draw(); } return; }
     if (b.classList.contains("mh-jk")) { only = !only; b.setAttribute("aria-pressed", only); draw(); return; }
     if (b.dataset.mv) {
@@ -511,7 +538,7 @@
   // 달력 (실시간은 시간까지 한 번에)
   function shut() { if (cal) { cal.remove(); cal = null; lb.setAttribute("aria-expanded", "false"); } }
   function drawCal() {
-    var day = view === "day", cur = day ? dd : date, lo = day ? DAY0 : START, hi = day ? dLast : today();
+    var day = view === "day", cur = day ? dd : date, lo = day ? DAY0 : st0(), hi = day ? dLast : today();
     (day ? Promise.resolve(null) : hr(cur)).then(function (j) {
       if (!cal) return;
       var y = +cm.slice(0, 4), m = +cm.slice(5, 7), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), g = "", hh = hours(j);
