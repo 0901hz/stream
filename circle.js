@@ -32,7 +32,7 @@
     yShow(b, b.getAttribute("aria-pressed") !== "true" || e.pointerType === "mouse");
   });
   function total(j) {
-    if (!j || !j.albums) return '<p class="lv-empty">' + (J === null ? "불러오는 중..." : "기록을 불러오지 못했어요.") + "</p>";
+    if (!j || !j.albums) return '<p class="lv-empty' + (J === null ? " sk" : "") + '">' + (J === null ? "불러오는 중..." : "기록을 불러오지 못했어요.") + "</p>";
     var L = j.last, groups = {};
     Object.keys(j.albums).forEach(function (n) { (groups[base(n)] = groups[base(n)] || []).push(n); });
     var html = "";

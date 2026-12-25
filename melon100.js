@@ -42,6 +42,8 @@
     ".mh-fb{position:fixed;left:50%;bottom:28px;z-index:60;display:flex;align-items:center;height:44px;padding:0 6px 0 5px;color:var(--text);background:color-mix(in srgb, var(--surface) 72%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(var(--fg-rgb, 255, 255, 255),.14);border-radius:99px;box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35);transform:translateX(-50%)}.mh-fb[hidden]{display:none}.mh-fb button{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:34px;font:inherit;font-size:13.5px;font-weight:800;color:inherit;background:none;border:0;cursor:pointer}.fb-go{padding:0 6px 0 0}.fb-go i{display:grid;place-items:center;width:30px;height:30px;font-style:normal;font-size:15px;font-weight:800;color:#fff;background:#1fbf5c;border-radius:50%}.fb-go:disabled{cursor:default}.fb-go:disabled i{opacity:.55}.fb-x{width:28px;justify-content:center;font-size:12px!important;font-weight:600!important;opacity:.45}",
     "@media (max-width:860px){.mh-fb{bottom:calc(env(safe-area-inset-bottom) + 96px)}}",
     "@media (min-width:861px){.mh-pk{max-width:680px;margin:0 auto 14px}}",
+    ".pk-more{position:relative}.pk-more::after{content:'';position:absolute;inset:-9px -5px}",   // 누르는 범위만 넓혀요
+    ".mh-pk.wt{box-sizing:border-box;height:381px}@media (max-width:360px){.mh-pk.wt{height:393px}}@media (min-width:861px){.mh-pk.wt{height:374px}}#stM100:has(.wt) .mh-lb span{visibility:hidden}.pk-gap.rs:empty{display:block;min-height:19px}",   // 그래프가 오기 전 자리
     ".mh-r.pick{box-shadow:inset 3px 0 0 #1fbf5c}",
     "@media (max-width:860px){.mh-ls{display:block}.mh-ls li.c1 .mh-r,.mh-ls li.c2 .mh-r{border-radius:0;border-bottom:1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(.07 * var(--wk, 1)))}.mh-r{gap:10px;padding:8px 12px 8px 8px}}",
     "@media (max-width:600px){.mh-top{gap:6px}.mh-top .mx-seg button{padding-left:10px;padding-right:10px}.mh-nv button{width:28px}.mh-jk{padding:0 12px}.mh-jk span,.pk-sec .pk-lb i{display:none}}",
@@ -60,11 +62,14 @@
   root.innerHTML = '<div class="mh-top"><div class="mx-seg" role="group" aria-label="차트 종류"><button type="button" data-v="live" aria-pressed="true">TOP100</button><button type="button" data-v="hot" aria-pressed="false">HOT100</button><button type="button" data-v="day" aria-pressed="false">일간</button></div>' +
     '<span class="mh-nv"><button type="button" data-mv="-1" aria-label="이전">' + AR("M15 5l-7 7 7 7") + '</button><button type="button" class="mh-lb" aria-haspopup="dialog" aria-expanded="false"><span class="mh-d"></span><span class="mh-h"></span> ▾</button><button type="button" data-mv="1" aria-label="다음">' + AR("M9 5l7 7-7 7") + "</button></span>" +
     '<label class="mh-q"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" placeholder="곡 · 가수 검색" aria-label="곡이나 가수 검색" autocomplete="off" enterkeyhint="search"></label>' +
-    '<button type="button" class="mh-jk" aria-pressed="false">정국<span> 곡만</span></button></div><div class="mh-pk" hidden></div><div class="mh-b"><p class="lv-empty">불러오는 중...</p></div>';
+    '<button type="button" class="mh-jk" aria-pressed="false">정국<span> 곡만</span></button></div><div class="mh-pk wt"></div><div class="mh-b"><p class="lv-empty sk">불러오는 중...</p></div>';
   var $ = function (q) { return root.querySelector(q); };
   var box = $(".mh-b"), nv = $(".mh-nv").querySelectorAll("[data-mv]"), lb = $(".mh-lb"), cal = null, cm = null;
   var pk = root.querySelector(".mh-pk"), pick = null, pickJ = null, cmps = [], sel = [], picking = false, tcmp = 24, dcmp = 7, MJ = null, metric = "rank", span = 12, tipI = -1;
   var view = "live", only = false, C = {}, date = null, hour = null, dd = null, dLast = null, seq = 0, on = false;
+
+  $(".mh-d").textContent = dlb(today()); $(".mh-h").textContent = " " + +kst().slice(11, 13) + "시";   // 자리만 잡아 둬요 (숫자가 오기 전까지 안 보여요)
+  function noPk() { if (pk.classList.contains("wt")) { pk.classList.remove("wt"); pk.hidden = true; } }
 
   function esc(s) { return String(s == null ? "" : s).replace(/&nbsp;/g, " ").replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function kst(ms) { return new Date((ms || Date.now()) + 9 * 3600e3).toISOString(); }
@@ -130,7 +135,7 @@
       return "<li" + (i === n - 1 && r.length > 1 ? ' class="c1"' : i === n ? ' class="c2"' : "") + '><button type="button" class="mh-r' + (s.j ? " jk" : "") + '" data-id="' + esc(x[0]) + '"><span class="mh-k"><b>' + x[1] + "</b>" + chg(p, x, prev) + '</span><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="mh-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="mh-v">' + val(x, p) + "</span></button></li>";
     }).join("") + "</ol>";
     if (quiet) { rowMarks(); return; }   // 검색 중에는 위 그래프를 그대로 둬요
-    if (!r.length && !Q) { pk.hidden = true; return; }
+    if (!r.length && !Q) { pk.hidden = true; pk.classList.remove("wt"); return; }
     if (Q) r = rows;
     var inR = function (id) { return rows.some(function (x) { return x[0] === id; }); };
     cmps = cmps.filter(inR);   // 이 차트에 없는 곡은 비교에서 빠져요
@@ -187,7 +192,8 @@
   function yLine(id, v) {   // 곡 이름 아래: 듣는 사람 숫자의 시각과 어제 이 시간과의 비교
     if (view === "day" || cmps.length || !v || !v.at) return;
     yday(id, v.at).then(function (y) {
-      var el = pk.querySelector(".pk-gap"); if (!el || id !== pick || view === "day" || cmps.length || y == null) return;
+      var el = pk.querySelector(".pk-gap"); if (!el || id !== pick || view === "day" || cmps.length) return;
+      if (y == null) { el.classList.remove("rs"); return; }   // 어제 기록이 없는 곡은 빈 줄을 없애요
       var d = v.n - y; el.innerHTML = "<span><i>" + esc(v.at.slice(11)) + "</i> 듣는 사람, 어제 이 시간보다 <b class=\"" + (d > 0 ? "up" : d < 0 ? "dn" : "") + "\">" + (d > 0 ? "▲" : d < 0 ? "▼" : "") + (d ? Math.abs(d).toLocaleString() + "명" : "같음") + "</b></span>";
     });
   }
@@ -231,7 +237,7 @@
       if (withP) { p = p.concat([{ l: "예측", r: pr.p, pred: 1 }]); pp[0] = p; }
       pp.forEach(function (r, k) { if (k && r.length && r[r.length - 1].nx && !withP) pp[k] = r.slice(0, -1); });   // 예측이 없으면 어제 다음 시간도 빼요
       qs = pp.slice(1);
-      pk.hidden = false;
+      pk.hidden = false; pk.classList.remove("wt");
       var m = innerWidth < 600, W = Math.max(300, pk.clientWidth - 34), n = p.length, user = metric !== "rank";
       var NR = withP ? n - 2 : n - 1;   // 실제 마지막(현재) 칸
       var n0 = NR + 1, few = n0 > (m ? 12 : 16) || (user && !day), crowd = L >= 3, tap = few || crowd, step = Math.ceil(n0 / (m ? 6 : 12));   // 예측 칸은 세지 않아요
@@ -315,7 +321,7 @@
         head = '<div class="vs-wrap">' + vsRow(ord, function (x) { return day ? x.u : 0; }, day ? "일간 이용자 수 · 사이 숫자는 두 곡 차이" : "지금 듣는 사람") + "</div>";
       }
       pk.innerHTML = (head ? head : '<div class="pk-hd"><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="pk-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="pk-now">' + (now ? "<b>" + now + "<i>위</i></b>" : "<b>-</b>") + '<small class="pk-live">' + (view === "day" ? "일간" : +hour + "시") + "</small></span></div>") +
-        (head ? "" : '<p class="pk-gap"></p>') +
+        (head ? "" : '<p class="pk-gap' + (!day && isNow ? " rs" : "") + '"></p>') +
         '<p class="pk-sec">' + ('<select class="pk-sel" data-k="metric" aria-label="항목">' + (day ? [["rank", "일간 순위"], ["user", "일간 이용자수"]] : [["rank", m ? "순위" : view === "hot" ? "HOT100 순위" : "TOP100 순위"], ["user", "듣는 사람"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === metric ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + (!live ? "" : '<select class="pk-sel" data-k="tcmp" aria-label="비교">' + (day ? [[7, "지난주와 비교"], [0, "비교 안 함"]] : [[24, m ? "어제와" : "어제와 비교"], [168, m ? "지난주와" : "지난주와 비교"], [0, "비교 안 함"]]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === tc ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + '<select class="pk-sel" data-k="span" aria-label="기간">' + (view === "day" ? [7, 14] : [12, 24, 48]).map(function (o) { return '<option value="' + o + '"' + (o === span ? " selected" : "") + ">" + (m && !day ? "" : "최근 ") + o + (view === "day" ? "일" : "시간") + "</option>"; }).join("") + '</select>' + ('<span style="margin-left:auto;display:flex;gap:6px">' + (cmps.length && !picking ? '<button type="button" class="pk-vs">비교 해제</button>' : "") + (s.j && view !== "day" ? '<button type="button" class="pk-more">자세히</button>' : "") + "</span>") + "</p>" +
         '<div class="pk-g"><svg class="pk-svg" viewBox="0 0 ' + W + " " + (GH + 58) + '" role="img" aria-label="순위 추이">' + g + out + "</svg></div>" + (user && !day && vs.length < 2 ? '<p class="vs-note" style="margin-top:4px">듣는 사람은 매시간 모으고 있어요. 기록이 쌓이면 그래프가 채워져요</p>' : "") + (day && p[n - 1].r && p[n - 1].u == null ? '<p class="vs-note" style="margin-top:4px">' + p[n - 1].l + " 이용자 수는 오후 3시쯤 채워져요</p>" : "") + tip +
         (names.length > 1 ? '<div class="pk-cmp' + (live ? " tm" : "") + '">' + names.map(function (x, k) { return '<span class="pk-li">' + (live ? '<i style="background:' + cols[k] + '"></i>' : '<i class="lg-img" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></i>') + "<b>" + esc(x.t) + "</b>" + (live ? "" : '<i class="lg-dot" style="background:' + cols[k] + '"></i>') + (live ? "" : '<button type="button" class="pk-cx" data-cx="' + (k - 1) + '" aria-label="비교에서 빼기"' + (k ? "" : ' data-main="1"') + ">×</button>") + "</span>"; }).join("") + "</div>" : "") +
@@ -386,7 +392,7 @@
       if (me !== seq) return;
       var j = a[0], h = hours(j);
       $(".mh-d").textContent = dlb(date);
-      if (!h.length) { nv[0].disabled = date <= st0(); nv[1].disabled = date >= today(); $(".mh-h").textContent = ""; box.innerHTML = view === "hot" && date <= HOT0 ? '<p class="lv-empty">HOT100은 이제 막 모으기 시작했어요. 다음 정각이 지나면 보여요.</p>' : '<p class="lv-empty">이 날짜는 기록이 없어요.</p>'; return; }
+      if (!h.length) { nv[0].disabled = date <= st0(); nv[1].disabled = date >= today(); $(".mh-h").textContent = ""; noPk(); box.innerHTML = view === "hot" && date <= HOT0 ? '<p class="lv-empty">HOT100은 이제 막 모으기 시작했어요. 다음 정각이 지나면 보여요.</p>' : '<p class="lv-empty">이 날짜는 기록이 없어요.</p>'; return; }
       if (hour === "last" || hour === null) hour = h[h.length - 1]; else if (hour === "first") hour = h[0]; else if (h.indexOf(hour) < 0) hour = h[h.length - 1];
       var i = h.indexOf(hour), ph = hours(a[1]);
       $(".mh-h").textContent = " " + +hour + "시";
@@ -414,13 +420,13 @@
     last().then(function (l) {
       if (me !== seq) return;
       dLast = l;
-      if (!l) { $(".mh-d").textContent = "일간"; nv[0].disabled = nv[1].disabled = true; box.innerHTML = '<p class="lv-empty">일간 기록을 모으는 중이에요.</p>'; stamp(""); return; }
+      if (!l) { $(".mh-d").textContent = "일간"; nv[0].disabled = nv[1].disabled = true; noPk(); box.innerHTML = '<p class="lv-empty">일간 기록을 모으는 중이에요.</p>'; stamp(""); return; }
       dd = dd || l; $(".mh-d").textContent = dlb(dd);
       nv[0].disabled = dd <= DAY0; nv[1].disabled = dd >= l;
       stamp(dd.slice(5).replace("-", ".") + " 일간 차트");
       return Promise.all([dy(dd), dy(shift(dd, -1))]).then(function (a) {
         if (me !== seq) return;
-        if (!a[0]) { box.innerHTML = '<p class="lv-empty">이 날짜는 기록이 없어요.</p>'; return; }
+        if (!a[0]) { noPk(); box.innerHTML = '<p class="lv-empty">이 날짜는 기록이 없어요.</p>'; return; }
         list(a[0], a[0].rows, a[1] && a[1].rows, function (x, p) { return "<b>" + (x[2] ? x[2].toLocaleString() + "명" : "-") + "</b>" + (p && p[2] && x[2] ? sm(x[2] - p[2]) : ""); });
       });
     });

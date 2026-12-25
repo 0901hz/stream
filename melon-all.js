@@ -191,7 +191,7 @@
   var WV = null; setInterval(function () { var w = WAIT(); if (WV !== null && w !== WV && db) render(); WV = w; }, 1e4);
   function render() {
     if (seg) [].forEach.call(seg.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.dataset.v === view ? "true" : "false"); });
-    if (!db) { box.innerHTML = '<p class="lv-empty">불러오는 중...</p>'; return; }
+    if (!db) { box.innerHTML = '<p class="lv-empty sk">불러오는 중...</p>'; return; }
     var cs = {};
     KEYS.forEach(function (k) { cs[k] = chart(k); });
     var hr = function (x) { return String(x || "").slice(0, 13); }, ref = hr(db.checked);

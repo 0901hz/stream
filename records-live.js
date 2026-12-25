@@ -348,6 +348,7 @@
     var all = today.concat(yest);
     var vals = all.map(function (p) { return p.r; }).filter(function (r) { return typeof r === "number"; });
     if (!vals.length) return '<p class="dt-empty">' + lab(day) + (cn ? ", " + cn : "") + " " + (opt.name || "TOP 100") + "에 오른 기록이 아직 없어요.</p>";
+    if (opt.next && opt.next.k.slice(0, 10) === day && end === NV) vals.push(opt.next.r);   // 예측 순위도 그래프 안에 들어오게
     var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), span = Math.max(mx - mn, 4);
     var step = [1, 2, 5, 10, 20, 25].filter(function (x) { return span / x <= 4; })[0] || 25;
     var lo = Math.max(step === 1 ? 1 : 0, Math.floor((mn - 1) / step) * step), hi = Math.min(100, Math.ceil((mx + 1) / step) * step);

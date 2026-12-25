@@ -275,6 +275,8 @@ img.th, img.shot { display: block; aspect-ratio: auto; height: auto; object-fit:
 .rm-h { margin: 0; font-size: var(--fs-sec, clamp(18px, 3.4vw, 21px)); font-weight: 800; letter-spacing: -0.02em; }
 .rm-reset { padding: 0; font: inherit; font-size: 12px; color: var(--L-fg-808088, #808088); background: none; border: 0; cursor: pointer; }
 .rm-reset:hover { color: var(--text); }
+.rm-reset { position: relative; }
+.rm-reset::after { content: ""; position: absolute; inset: -13px -8px; }   /* 누르는 범위만 넓혀요 */
 .rm-bar { height: 6px; margin: 12px 0 4px; overflow: hidden; background: var(--line); border-radius: 3px; }
 .rm-bar span { display: block; width: 0; height: 100%; background: var(--accent); transition: width 0.3s; }
 .rm-cnt { margin: 0 0 18px; font-size: 12px; color: var(--muted); }
