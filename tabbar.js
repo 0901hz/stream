@@ -225,11 +225,12 @@
       open();
     }
     function hideAsk() { var a = document.querySelector(".ntf-a"); if (a) { a.remove(); set("jkPushAsk", "1"); } }
-    function ask() {   // 홈 화면 아이콘으로 연 사람에게 홈에서 한 번 물어봐요 (답하면 다시 안 나와요)
+    function ask() {   // 홈 화면 아이콘으로 연 사람에게 홈에서 한 번 물어봐요 (답하면 다시 안 나오고, 안 눌러도 3번까지만 나와요)
       var app = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
       if (!OPEN || !app || !document.querySelector(".home-hero") || !can() || test() || kinds().length || Notification.permission !== "default" || get("jkPushAsk") || document.querySelector(".ntf-a")) return;
+      var n = +get("jkPushAskN") || 0; if (n >= 3) return; set("jkPushAskN", String(n + 1));
       var a = document.createElement("div"); a.className = "ntf-a"; a.setAttribute("role", "region"); a.setAttribute("aria-label", "알림 안내");
-      a.innerHTML = "<div><u>" + BELL + '</u><span><b>새 소식을 알림으로 받을까요?</b><small>언제든 위의 종에서 끌 수 있어요</small></span></div><p><button type="button">나중에</button><button type="button" class="y">받기</button></p>';
+      a.innerHTML = "<div><u>" + BELL + '</u><span><b>투표·스밍 소식을 알려 드릴까요?</b><small>언제든 끌 수 있어요</small></span></div><p><button type="button">나중에</button><button type="button" class="y">알림 받기</button></p>';
       a.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var y = b.className === "y"; hideAsk(); if (y) turnOn(); });
       document.body.appendChild(a); key().catch(function () {});
     }
