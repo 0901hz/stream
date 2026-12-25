@@ -230,7 +230,7 @@
       if (!OPEN || !app || !document.querySelector(".home-hero") || !can() || test() || kinds().length || Notification.permission !== "default" || get("jkPushAsk") || document.querySelector(".ntf-a")) return;
       var n = +get("jkPushAskN") || 0; if (n >= 3) return; set("jkPushAskN", String(n + 1));
       var a = document.createElement("div"); a.className = "ntf-a"; a.setAttribute("role", "region"); a.setAttribute("aria-label", "알림 안내");
-      a.innerHTML = "<div><u>" + BELL + '</u><span><b>투표·스밍 소식을 알려 드릴까요?</b><small>언제든 끌 수 있어요</small></span></div><p><button type="button">나중에</button><button type="button" class="y">알림 받기</button></p>';
+      a.innerHTML = "<div><u>" + BELL + '</u><span><b>투표·스밍 소식을 알려 드릴까요?</b><small>언제든 위의 종에서 끌 수 있어요</small></span></div><p><button type="button">나중에</button><button type="button" class="y">알림 받기</button></p>';
       a.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var y = b.className === "y"; hideAsk(); if (y) turnOn(); });
       document.body.appendChild(a); key().catch(function () {});
     }
