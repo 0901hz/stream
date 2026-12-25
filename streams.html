@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css?v=1218">
-  <link rel="stylesheet" href="streams.css?v=1220rv">
+  <link rel="stylesheet" href="streams.css?v=1237">
   <link rel="stylesheet" href="theme-v2.css?v=1228">
 </head>
 <body>
@@ -43,7 +43,7 @@
     </nav>
   </header>
 
-  <main class="sub-page">
+  <main class="sub-page st-wait">
     <div class="gh">
       <div class="gh-l">
         <h1>차트</h1>
@@ -72,11 +72,11 @@
           <div class="st-menu" hidden><button type="button" data-k="streams" class="on">누적순</button><button type="button" data-k="daily">일간순</button></div>
         </div>
       </div>
-      <ol class="st-list" id="stream-list"><li class="st-empty">불러오는 중...</li></ol>
+      <ol class="st-list" id="stream-list"><li class="st-empty sk">불러오는 중...</li></ol>
     </section>
 
     <section id="stDaily" class="st-pane" hidden>
-      <div id="dlBox"><p class="lv-empty">불러오는 중...</p></div>
+      <div id="dlBox"><p class="lv-empty sk">불러오는 중...</p></div>
     </section>
 
     <section id="stM100" class="st-pane" hidden></section>
@@ -87,7 +87,7 @@
         <button type="button" data-v="song" aria-pressed="true">곡별</button>
         <button type="button" data-v="chart" aria-pressed="false">차트별</button>
       </div>
-      <div id="maBox"><p class="lv-empty">불러오는 중...</p></div>
+      <div id="maBox"><p class="lv-empty sk">불러오는 중...</p></div>
       <div id="itBox" class="it-card" hidden></div>
       <div id="recLive" hidden></div>
       <p style="margin-top:20px;font-size:12px;color:#8a8a92">멜론 역대 최고 순위는 <a href="records.html#chart-melon" style="color:var(--accent)">기록 › 차트 › 멜론</a>에서 볼 수 있어요.</p>
@@ -123,6 +123,7 @@
       document.querySelectorAll("#stTabs a").forEach(function (a) {
         if (a.dataset.id === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
       });
+      document.querySelector("main").classList.remove("st-wait");
       document.title = ({ melon: "실시간", daily: "일간", spotify: "스포티파이", top100: "멜론 TOP100", album: "써클 앨범 판매량" })[id] + " 차트 - 정국 음원정보팀";
     };
     window.addEventListener("hashchange", function () { window.stRender(); window.scrollTo(0, 0); });
@@ -130,13 +131,13 @@
 </script>
   <script src="records-data.js?v=11"></script>
   <script src="melon-fill-data.js?v=3"></script>
-  <script src="records-live.js?v=1229"></script>
-  <script src="melon-all.js?v=1220rv"></script>
-  <script src="itunes-globe.js?v=1213"></script>
+  <script src="records-live.js?v=1236"></script>
+  <script src="melon-all.js?v=1236"></script>
+  <script src="itunes-globe.js?v=1237"></script>
   <script src="albums-data.js?v=4"></script>
   <script src="daily.js?v=1220rv"></script>
-  <script src="melon100.js?v=1233"></script>
-  <script src="circle.js?v=1220rv"></script>
+  <script src="melon100.js?v=1237"></script>
+  <script src="circle.js?v=1236"></script>
 
   <script type="module">
     const ID = "6HaGTQPmzraVmaVxvz6EUc";

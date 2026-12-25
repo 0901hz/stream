@@ -1,4 +1,4 @@
-var IT_ON = false;   // ← 순위를 보여 줄 때 true로 바꿔요 (false면 "준비 중" 카드)
+var IT_ON = false;   // ← 순위를 보여 줄 때 true로 바꿔요 (false면 화면에 안 보여요)
 (function () {
   var box = document.getElementById("itBox");
   if (!box) return;
@@ -128,14 +128,7 @@ var IT_ON = false;   // ← 순위를 보여 줄 때 true로 바꿔요 (false면
     addEventListener("resize", size);
   }
 
-  if (!IT_ON) {
-    box.hidden = false;
-    box.innerHTML = '<div class="it-hd"><h3>해외 아이튠즈</h3><span class="it-soon">준비 중</span></div>' +
-      '<div class="it-wait"><canvas class="it-gl" aria-label="지구본" role="img"></canvas>' +
-      '<p class="it-next">다음 신곡부터 제공</p></div>';
-    setupGlobe(box.querySelector(".it-gl"), {});
-    return;
-  }
+  if (!IT_ON) return;
   box.addEventListener("click", function (e) { var b = e.target.closest(".it-songs button"); if (b) { cur = b.dataset.k; render(); } });
   fetch("data/itunes.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { data = d; render(); } }).catch(function () {});
 })();

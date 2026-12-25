@@ -150,6 +150,8 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .gh-r { flex-direction: row; align-items: center; gap: 12px; }
 .ci-btn { display: inline-flex; align-items: center; gap: 4px; padding: 0; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; cursor: pointer; }
 .ci-btn:hover { color: var(--text); }
+.ci-btn { position: relative; }
+.ci-btn::after { content: ""; position: absolute; inset: -12px -6px; }   /* 누르는 범위만 넓혀요 */
 .ci-ov { position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(var(--bg-rgb, 0, 0, 0), 0.6); }
 .ci-ov[hidden] { display: none; }
 .ci-box { width: 100%; max-width: 380px; max-height: 80vh; overflow: auto; padding: 18px 20px 20px; background: var(--L-bg-18181b, #18181b); border: 1px solid var(--L-bd-2a2a31, #2a2a31); border-radius: 14px; }
@@ -284,3 +286,10 @@ nav a.on { color: var(--text); border-color: var(--accent); }
 .ma-dod tr:not(:first-child) th { padding-left: 8px; }
 #maSeg { padding: 4px; border: 1px solid rgba(var(--fg-rgb, 255, 255, 255), calc(0.08 * var(--wk, 1))); }
 :root[data-theme="light"] #maSeg { border-color: transparent; }
+/* 열릴 때 화면이 밀리지 않게: 숫자가 오기 전에도 그만큼 자리를 비워 둬요 */
+.st-wait, .st-wait + .ci-ov + .site-foot { visibility: hidden; }
+#maBox:has(> .sk), #dlBox:has(> .sk), .mh-b:has(> .sk), #stream-list:has(> .sk), #stM100:empty, #stCircle:empty, #stCircle:has(.lv-empty.sk) { min-height: 100vh; }
+#stSpotify:has(.st-empty.sk)::before { content: ""; display: block; height: 146px; }
+@media (min-width: 601px) { #stSpotify:has(.st-empty.sk)::before { height: 112px; } }
+#maBox > .lv-empty.sk { height: 520px; margin: 0; border-radius: 22px; }
+#dlBox > .lv-empty.sk { height: 300px; margin: 0; border-radius: 18px; }
