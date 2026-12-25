@@ -110,6 +110,9 @@
   document.head.appendChild(document.createElement("style")).textContent =
     ".thm.thm{padding:0;background:none!important;box-shadow:none}.thm.thm button{width:32px;height:32px}.thm.thm button[aria-pressed=false]{display:none}.thm.thm button[aria-pressed=true]{color:var(--text);background:var(--surface)!important;box-shadow:none!important}.thm.thm button svg{width:17px;height:17px}.thm.thm{gap:8px}.thm.thm .nbell{position:relative;color:var(--text);background:var(--surface);-webkit-tap-highlight-color:transparent}.nbell.on{color:#ffa726!important}.nbell.on::after{content:'';position:absolute;right:6px;top:5px;width:7px;height:7px;border-radius:50%;background:#30c463;box-shadow:0 0 0 2px var(--surface)}@media (min-width:761px){.has-bell body>header{padding-right:calc(max(24px,calc((100vw - 1072px)/2)) + 92px)!important}}" +
     ".tba-n{display:flex;align-items:center;gap:11px;width:100%;margin:10px 0 0;border:0;padding:13px 16px;border-radius:18px;background:var(--surface);color:inherit;font:inherit;font-size:var(--fs-card,14.5px);font-weight:600;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none}.tba-n svg{width:21px;height:21px;color:#ffa726}.tba-n em{margin-left:auto;font-style:normal;font-size:var(--fs-sub,12px);font-weight:500;color:var(--muted)}" +
+    ".ntf-a,.ntf-t{--k:#25252a;--kt:#f4f4f6;--km:#a5a5ae;--kb:#3a3a41;position:fixed;box-sizing:border-box;color:var(--kt);background:var(--k);box-shadow:0 10px 34px rgba(0,0,0,.24);animation:ntfUp .25s}:root[data-theme=light] .ntf-a,:root[data-theme=light] .ntf-t{--k:#fff;--kt:#1c1c1e;--km:#66666e;--kb:#eeeef2}@keyframes ntfUp{from{opacity:0;transform:translateY(12px)}}@media (prefers-reduced-motion:reduce){.ntf-a,.ntf-t{animation:none}}" +
+    ".ntf-a{z-index:87;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;padding:16px;border-radius:20px}.ntf-a div{display:flex;align-items:center;gap:12px}.ntf-a u{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--kb);text-decoration:none}.ntf-a svg{width:22px;height:22px}.ntf-a b{display:block;font-size:16px;font-weight:700}.ntf-a small{display:block;margin-top:1px;font-size:13.5px;color:var(--km)}.ntf-a p{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}.ntf-a button{height:44px;padding:0;border:0;border-radius:13px;background:var(--kb);color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.ntf-a .y{background:#30c463;color:#fff;font-weight:700}" +
+    ".ntf-t{z-index:9998;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom));width:fit-content;max-width:calc(100vw - 32px);margin:0 auto;padding:12px 18px;border-radius:16px;font-size:14.5px;font-weight:600;text-align:center;word-break:keep-all}@media (min-width:601px){.ntf-a,.ntf-t{bottom:28px}}" +
     ".ntf-r{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0!important;text-align:left;border-top:1px solid var(--l)!important}.tbe-h + .ntf-r{margin-top:8px!important;border-top:0!important}.ntf-r b{display:block;font-size:14.5px;font-weight:700}.ntf-r small{display:block;margin-top:2px;font-size:12px;color:var(--m)}.ntf-r i{position:relative;flex:none;margin-left:auto;width:44px;height:26px;border-radius:99px;background:rgba(128,130,140,.45);transition:background .2s}.ntf-r i::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.ntf-r[aria-checked=true] i{background:#30c463}.ntf-r[aria-checked=true] i::after{transform:translateX(18px)}.ntf-r:disabled{opacity:.5}.ntf-w{display:flex;gap:8px;margin:0 0 14px}.ntf-w input{flex:1;min-width:0;padding:11px 13px;border:1px solid var(--l);border-radius:12px;background:var(--c);color:var(--t);font:inherit;font-size:16px}.ntf-w button{flex:none;padding:0 14px!important;border-radius:12px!important;background:var(--c)!important;color:var(--t);font-size:13px;font-weight:700}.ntf-w button[type=submit]{background:#30c463!important;color:#fff}.ntf-m{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--c);font-size:13px;line-height:1.6;color:var(--m);word-break:keep-all}.ntf-m b{color:var(--t)}.ntf-s{display:flex;gap:11px;align-items:center;margin-top:12px;font-size:14px;font-weight:600}.ntf-s u{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--c);font-size:12.5px;text-decoration:none}" +
     // 전체 버튼과 전체 메뉴 화면 (글씨 크기는 style.css 의 --fs-sec, --fs-card, --fs-sub 를 따라가요)
     ".tb-all,.tba{display:none}@media (max-width:600px){.tabbar.scroll{--tw:calc((100vw - 33px)/5);right:calc(16px + var(--tw));padding-right:0;scroll-snap-type:x mandatory;scroll-padding-left:5px;-webkit-mask-image:none;mask-image:none}.tabbar.scroll .tb-i{flex:0 0 var(--tw);scroll-snap-align:start}.tabbar.scroll.few .tb-i{flex:1 0 var(--tw)}.tabbar.scroll.go{scroll-snap-type:none}" +
@@ -197,11 +200,38 @@
     function paint() {
       var box = document.querySelector("header .thm"); if (!box) return;
       if (show() && !btn) {
-        btn = document.createElement("button"); btn.type = "button"; btn.className = "nbell"; btn.innerHTML = BELL; btn.addEventListener("click", open);
+        btn = document.createElement("button"); btn.type = "button"; btn.className = "nbell"; btn.innerHTML = BELL; btn.addEventListener("click", tap);
         box.insertBefore(btn, box.firstChild); document.documentElement.classList.add("has-bell");
       }
       if (btn) { btn.classList.toggle("on", on()); btn.setAttribute("aria-label", on() ? "알림 켜짐" : "알림 꺼짐"); }
       var em = document.querySelector(".tba-n em"); if (em) em.textContent = (on() ? "켜짐" : "꺼짐") + " ›";
+    }
+    function toast(t) {   // 화면 아래에 잠깐 뜨는 한 줄
+      var o = document.querySelector(".ntf-t") || document.createElement("div"); o.className = "ntf-t"; o.setAttribute("role", "status"); o.textContent = t;
+      document.body.appendChild(o); clearTimeout(toast.t); toast.t = setTimeout(function () { o.remove(); }, 3600);
+    }
+    function turnOn() {   // 바로 켜기. 폰의 허용 창은 누른 순간에만 뜰 수 있어서 save 를 곧바로 불러요
+      if (busy) return; busy = true;
+      var l = kinds(); if (l.indexOf("note") < 0) l = ["note"].concat(l);
+      var p = save(l); toast("알림을 켜는 중이에요");
+      p.then(function () { toast("알림이 켜졌어요. 끄려면 위의 종을 누르세요."); }, function (er) {
+        if (er.message === "denied") return open();
+        toast(er.message === "wait" ? "허용을 눌러야 알림을 받을 수 있어요." : "지금은 켜지 못했어요. 잠시 뒤에 다시 해 주세요.");
+      }).then(function () { busy = false; paint(); });
+    }
+    function tap() {   // 종: 꺼져 있으면 바로 켜고, 켜져 있으면 끌 수 있는 창을 열어요
+      hideAsk();
+      if (can() && !on() && !test() && Notification.permission !== "denied") return turnOn();
+      open();
+    }
+    function hideAsk() { var a = document.querySelector(".ntf-a"); if (a) { a.remove(); set("jkPushAsk", "1"); } }
+    function ask() {   // 홈 화면 아이콘으로 연 사람에게 홈에서 한 번 물어봐요 (답하면 다시 안 나와요)
+      var app = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+      if (!OPEN || !app || !document.querySelector(".home-hero") || !can() || test() || kinds().length || Notification.permission !== "default" || get("jkPushAsk") || document.querySelector(".ntf-a")) return;
+      var a = document.createElement("div"); a.className = "ntf-a"; a.setAttribute("role", "region"); a.setAttribute("aria-label", "알림 안내");
+      a.innerHTML = "<div><u>" + BELL + '</u><span><b>새 소식을 알림으로 받을까요?</b><small>언제든 위의 종에서 끌 수 있어요</small></span></div><p><button type="button">나중에</button><button type="button" class="y">받기</button></p>';
+      a.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var y = b.className === "y"; hideAsk(); if (y) turnOn(); });
+      document.body.appendChild(a); key().catch(function () {});
     }
     function knock() {
       var t = Date.now(); taps = t - tapT < 900 ? taps + 1 : 1; tapT = t;
@@ -236,6 +266,7 @@
       });
     }
     function open(msg) {
+      var o = document.querySelector(".ntf-t"); if (o) o.remove();
       var m = document.createElement("div"), keep = document.documentElement.style.overflow;
       m.className = "tbe";
       function row(k, t, d) { return '<button type="button" class="ntf-r" role="switch" data-k="' + k + '" aria-checked="' + (on() && kinds().indexOf(k) >= 0) + '"><span><b>' + t + "</b>" + (d ? "<small>" + d + "</small>" : "") + "</span><i></i></button>"; }
@@ -246,7 +277,7 @@
       m.innerHTML = '<div class="tbe-s" role="dialog" aria-modal="true" aria-label="알림"><div class="tbe-h"><b>알림</b><button type="button" class="tbe-ok">닫기</button></div>' + body + "</div>";
       var st = m.querySelector("[role=status]"), INTRO = "처음에는 꺼져 있어요. 켜면 폰이 허용할지 물어봐요. 언제든 여기서 끌 수 있어요.";
       function say(t) { if (st) st.textContent = t; }
-      say(can() && Notification.permission === "denied" ? "이 폰에서 알림이 차단돼 있어요. 폰이나 브라우저 설정의 알림에서 이 사이트를 허용으로 바꿔 주세요." : INTRO);
+      say(can() && Notification.permission === "denied" ? "이 폰에서 알림이 차단돼 있어요. 폰이나 브라우저 설정의 알림에서 이 사이트를 허용으로 바꿔 주세요." : on() ? "알림이 켜져 있어요. 스위치를 누르면 꺼져요." : INTRO);
       if (typeof msg === "string") say(msg);
       if (can()) key().catch(function () {});
       function close() { document.documentElement.style.overflow = keep; removeEventListener("keydown", esc, true); m.remove(); paint(); }
@@ -283,7 +314,7 @@
       if (Notification.permission !== "granted") { set("jkPush", null); return paint(); }
       if (Date.now() - (+get("jkPushAt") || 0) > 6048e5) save(kinds()).then(paint).catch(function () {});
     }, 3000);
-    paint();
+    paint(); setTimeout(ask, 2000);
     return { show: show, on: on, open: open, knock: knock, BELL: BELL };
   })();
 
