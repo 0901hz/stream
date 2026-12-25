@@ -225,8 +225,9 @@
       open();
     }
     function hideAsk() { var a = document.querySelector(".ntf-a"); if (a) { a.remove(); set("jkPushAsk", "1"); } }
-    function ask() {   // 홈 화면 아이콘으로 연 사람에게 홈에서 한 번 물어봐요 (답하면 다시 안 나오고, 안 눌러도 3번까지만 나와요)
-      var app = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    function ask() {   // 홈 화면 아이콘으로 연 사람과 갤럭시(안드로이드) 브라우저로 온 사람에게 홈에서 한 번 물어봐요 (답하면 다시 안 나오고, 안 눌러도 3번까지만 나와요)
+      var app = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches), ua = navigator.userAgent;
+      if (/Android/.test(ua) && !/; wv\)|KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(ua)) app = true;   // 앱 안에서 열린 창은 빼요
       if (!OPEN || !app || !document.querySelector(".home-hero") || !can() || test() || kinds().length || Notification.permission !== "default" || get("jkPushAsk") || document.querySelector(".ntf-a")) return;
       if (document.querySelector(".tbe,.tba.on")) return;
       var n = +get("jkPushAskN") || 0, seen = false; try { seen = sessionStorage.getItem("jkPushSeen") === "1"; } catch (e) {}
