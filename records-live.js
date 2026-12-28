@@ -195,11 +195,12 @@
       '<button type="button" class="dt-rf" aria-label="새로고침"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg></button></div>';
   }
   // 듣는 사람: 오늘 vs 어제 (시간마다 평균)
-  var LGW = 1;   // 비교: 1 = 어제, 7 = 지난주
+  var LGW = 1;   // 비교: 1 = 어제, 2~6 = 그 요일, 7 = 지난주
+  function lgn(n) { return n === 1 ? "어제" : n === 7 ? "지난주" : "일월화수목금토"[new Date(Date.parse(kstNow().slice(0, 10) + "T00:00:00Z") - n * 864e5).getUTCDay()] + "요일"; }
   var LGR = "d";   // 시간 평균만 써요 (최근 3시간 보기는 뺐어요)   // d = 하루(시간 평균), r = 최근 3시간(10분 단위)
   function liveGraph(id, mode) {
     mode = mode || "n";
-    var lv = (REP[id] || {}).live || {}, lk = ((((DB || {}).songs || {})[id]) || {}).likes || {}, td = kstNow().slice(0, 10), yw = LGW === 7 ? "지난주" : "어제";
+    var lv = (REP[id] || {}).live || {}, lk = ((((DB || {}).songs || {})[id]) || {}).likes || {}, td = kstNow().slice(0, 10), yw = lgn(LGW);
     function sh(key, ms) { return new Date(Date.parse(key.replace(" ", "T") + ":00Z") + ms).toISOString().slice(0, 16).replace("T", " "); }
     var ten = mode === "n" && LGR === "r", T = [], Y = [], L = [];
     if (ten) {   // 최근 3시간: 마지막 기록부터 10분씩 18칸
@@ -236,7 +237,7 @@
     var unit = mode === "l" ? "개" : "명", what = mode === "l" ? "좋아요" : ten ? "" : "평균", when = ti < 0 ? "" : ten ? L[ti] : ti + "시";
     var cur = mode === "l" ? "l" : LGR;
     return '<div class="lg-box" data-id="' + id + '" data-m="' + mode + '"><p class="lg-hd"><span class="lg-tg">' + [["d", "듣는 사람"], ["l", "좋아요"]].map(function (o) { return '<button type="button" data-lv="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</span>" +
-      '<select class="lg-sel" aria-label="비교">' + [[1, "어제와"], [7, "지난주와"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === LGW ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></p>" +
+      '<select class="lg-sel" aria-label="비교">' + [1, 2, 3, 4, 5, 6, 7].map(function (k) { return [k, lgn(k) + (k === 1 || k === 7 ? "와" : "과")]; }).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === LGW ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></p>" +
       '<svg viewBox="0 0 ' + W + " " + H + '" class="lg-svg" role="img" aria-label="듣는 사람 비교">' + g + bars + "</svg>" +
       '<p class="lg-ft"><span>' + (tv != null ? when + " " + (what ? what + " " : "") + "<b>" + (mode === "l" ? "+" : "") + tv.toLocaleString() + unit + "</b>" : "") + (dv != null ? " · " + yw + " " + (mode === "l" ? "+" : "") + yv.toLocaleString() + unit + ' <b class="' + (dv > 0 ? "up" : dv < 0 ? "dn" : "") + '">' + (dv > 0 ? "▲" + dv.toLocaleString() : dv < 0 ? "▼" + (-dv).toLocaleString() : "같음") + "</b>" : "") + (Y.every(function (v) { return v == null; }) ? " · " + yw + " 기록 없음" : "") + '</span><span class="lg-lg"><span><i style="background:#1fbf5c"></i>오늘</span><span><i style="background:#8a8a92;opacity:.6"></i>' + yw + "</span></span></p></div>";
   }
