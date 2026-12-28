@@ -8,6 +8,8 @@ const isJK = (c) => MATCH.test(c.artist ?? "") || MATCH.test(c.title ?? "") ||
   EXTRA.some((t) => String(c.title ?? "").toLowerCase().includes(t.toLowerCase()));
 const KEEP_MS = 6 * 60 * 60 * 1000;
 const HISTORY_HOURS = 24 * 14;
+// 발매 후 같은 시간대 최고 순위. 발매(12.3) 때부터 2026-12-20 23시까지의 값이고, 그 뒤는 history 로 이어서 hourBest 에 적어요 (r 최고 · at 세운 때 · p 그 전 최고)
+const BEST = { "604165914": { until: "2026-12-20 23", top: { "00": 9, "01": 11, "02": 11, "03": 11, "04": 11, "05": 11, "06": 11, "07": 11, "08": 9, "09": 8, "10": 9, "11": 9, "12": 9, "13": 9, "14": 9, "15": 9, "16": 10, "17": 10, "18": 10, "19": 10, "20": 9, "21": 9, "22": 8, "23": 7 } } };
 
 async function getChart() {
   if (process.env.MELON_MOCK) return JSON.parse(fs.readFileSync(process.env.MELON_MOCK, "utf8"));
@@ -70,6 +72,19 @@ for (const c of list) {
   if (!s.peak || c.rank < s.peak.rank) s.peak = { rank: c.rank, at: kst };
   (s.history ??= {})[hourKey] = c.rank;
   db.songs[id] = s;
+}
+
+for (const [id, b] of Object.entries(BEST)) {
+  const s = db.songs[id];
+  if (!s) continue;
+  s.hourBest ??= Object.fromEntries(Object.entries(b.top).map(([h, r]) => [h, { r, at: b.until }]));
+  s.bestUntil ??= b.until;
+  for (const k of Object.keys(s.history ?? {}).sort()) {
+    if (k <= s.bestUntil) continue;
+    const r = s.history[k], h = k.slice(11), o = s.hourBest[h];
+    if (r != null && (!o || r < o.r)) s.hourBest[h] = { r, at: k, ...(o ? { p: o.r } : {}) };
+    s.bestUntil = k;
+  }
 }
 
 for (const s of Object.values(db.songs)) {
