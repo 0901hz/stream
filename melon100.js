@@ -42,6 +42,7 @@
     ".mh-fb{position:fixed;left:50%;bottom:28px;z-index:60;display:flex;align-items:center;height:44px;padding:0 6px 0 5px;color:var(--text);background:color-mix(in srgb, var(--surface) 72%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(var(--fg-rgb, 255, 255, 255),.14);border-radius:99px;box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35);transform:translateX(-50%)}.mh-fb[hidden]{display:none}.mh-fb button{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:34px;font:inherit;font-size:13.5px;font-weight:800;color:inherit;background:none;border:0;cursor:pointer}.fb-go{padding:0 6px 0 0}.fb-go i{display:grid;place-items:center;width:30px;height:30px;font-style:normal;font-size:15px;font-weight:800;color:#fff;background:#1fbf5c;border-radius:50%}.fb-go:disabled{cursor:default}.fb-go:disabled i{opacity:.55}.fb-x{width:28px;justify-content:center;font-size:12px!important;font-weight:600!important;opacity:.45}",
     "@media (max-width:860px){.mh-fb{bottom:calc(env(safe-area-inset-bottom) + 96px)}}",
     "@media (min-width:861px){.mh-pk{max-width:680px;margin:0 auto 14px}}",
+    ".mh-sp{flex:none;width:48px;color:#8a8a92}.mh-sp svg{display:block;width:48px;height:22px;overflow:visible}.mh-sp path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.mh-sp circle{fill:currentColor}.mh-sp.up{color:#ff4d6a}.mh-sp.dn{color:#4a9eff}.mh-sp+.mh-v{min-width:66px}@media (max-width:380px){.mh-sp,.mh-sp svg{width:34px}.mh-sp svg{height:16px}.mh-r:has(.mh-sp){gap:9px;padding-left:10px;padding-right:10px}}@media (max-width:340px){.mh-sp{display:none}}",
     ".dyt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.dyt th{padding:8px 4px;font-size:12px;font-weight:600;color:var(--muted);text-align:right;border-bottom:1px solid var(--line)}.dyt td{padding:10px 4px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}.dyt th:first-child,.dyt td:first-child{text-align:left}.dyt tr:last-child td{border-bottom:0}.dyt small{font-size:12px;color:var(--muted)}.dyt b{font-weight:700}.dyt .mx b{color:#1fbf5c}.dyt .up{color:#ff4d6a}.dyt .dn{color:#4a9eff}.dyt-m{width:100%;margin-top:10px;padding:11px;font:inherit;font-size:13px;font-weight:600;color:var(--text);background:none;border:1px solid var(--line);border-radius:10px;cursor:pointer}.dyt-m[hidden]{display:none}",
     ".pk-more{position:relative}.pk-more::after{content:'';position:absolute;inset:-9px -5px}",   // 누르는 범위만 넓혀요
     ".mh-pk.wt{box-sizing:border-box;height:381px}@media (max-width:360px){.mh-pk.wt{height:393px}}@media (min-width:861px){.mh-pk.wt{height:374px}}#stM100:has(.wt) .mh-lb span{visibility:hidden}.pk-gap.rs:empty{display:block;min-height:19px}",   // 그래프가 오기 전 자리
@@ -128,13 +129,35 @@
     if (location.hash !== "#top100" || document.hidden || view === "day" || picking || !AT_END || !LAST) return;
     nowL().then(function (n) { if (!n || !AT_END || view === "day" || picking || t10(n.t.slice(11)) === LT || Date.now() - Date.parse(n.t.replace(" ", "T") + ":00+09:00") > 72e5) return; LN = n.n; LT = t10(n.t.slice(11)); list(LAST[0], LAST[1], LAST[2], LAST[3], true); });
   }, 6e4);
+  // 일간 목록의 작은 그래프: 최근 2주 이용자수 그대로
+  function sparks() {
+    var end = dd, ds = []; for (var i = 13; i >= 0; i--) { var d = shift(end, -i); if (d >= DAY0) ds.push(d); }
+    Promise.all(ds.map(dy)).then(function (a) {
+      if (view !== "day" || dd !== end) return;
+      var mp = a.map(function (j) { return j ? map(j.rows) : null; }), L = ds.length - 1; if (L < 1) return;
+      [].forEach.call(box.querySelectorAll(".mh-r"), function (b) {
+        var id = b.dataset.id, q = [], e = b.querySelector(".mh-sp"); if (!e) return;
+        mp.forEach(function (m, k) { var u = m && ((m[id] && m[id][2]) || (a[k].out && a[k].out[id])); if (u) q.push([k, Math.log(u)]); });
+        if (q.length < 2) return;
+        var n = q.length, mx = 0, my = 0, sxy = 0, sxx = 0, syy = 0;
+        q.forEach(function (o) { mx += o[0] / n; my += o[1] / n; }); q.forEach(function (o) { sxy += (o[0] - mx) * (o[1] - my); sxx += (o[0] - mx) * (o[0] - mx); syy += (o[1] - my) * (o[1] - my); });
+        var w = (Math.exp(sxy / sxx * 7) - 1) * 100, r2 = syy ? sxy * sxy / sxx / syy : 0, c = n >= 7 && r2 > .5 && Math.abs(w) > 3 ? (w > 0 ? "up" : "dn") : "";   // 한 주에 3% 넘게, 꾸준히 움직일 때만
+        var ys = q.map(function (o) { return o[1]; }), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys), sp = Math.max(.12, hi - lo), mid = (lo + hi) / 2;
+        function P(o) { return (3 + o[0] / L * 42).toFixed(1) + " " + (11 - (o[1] - mid) / sp * 16).toFixed(1); }
+        var z = P(q[n - 1]).split(" ");
+        e.className = "mh-sp " + c;
+        e.innerHTML = '<svg viewBox="0 0 48 22" role="img" aria-label="' + (n < 7 ? "기록 모으는 중" : c === "up" ? "우상향" : c === "dn" ? "우하향" : "유지") + '"><path d="M' + q.map(P).join("L") + '"/><circle cx="' + z[0] + '" cy="' + z[1] + '" r="2.4"/></svg>';
+      });
+    });
+  }
   function list(j, rows, prev, val, quiet) {
     LAST = [j, rows, prev, val];
     var pm = map(prev), r = rows.filter(function (x) { var s = j.songs[x[0]] || {}; return (!only || s.j) && hit(s); }), n = Math.ceil(r.length / 2);
     box.innerHTML = !r.length ? '<p class="lv-empty">' + (Q ? "검색한 곡이 이 차트에 없어요." : only ? "정국 곡이 없어요." : "기록이 없어요.") + "</p>" : cap(r.length > 1) + '<ol class="mh-ls" style="--n:' + n + '">' + r.map(function (x, i) {
       var s = j.songs[x[0]] || {}, p = pm[x[0]];
-      return "<li" + (i === n - 1 && r.length > 1 ? ' class="c1"' : i === n ? ' class="c2"' : "") + '><button type="button" class="mh-r' + (s.j ? " jk" : "") + '" data-id="' + esc(x[0]) + '"><span class="mh-k"><b>' + x[1] + "</b>" + chg(p, x, prev) + '</span><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="mh-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span><span class="mh-v">' + val(x, p) + "</span></button></li>";
+      return "<li" + (i === n - 1 && r.length > 1 ? ' class="c1"' : i === n ? ' class="c2"' : "") + '><button type="button" class="mh-r' + (s.j ? " jk" : "") + '" data-id="' + esc(x[0]) + '"><span class="mh-k"><b>' + x[1] + "</b>" + chg(p, x, prev) + '</span><i style="background-image:url(&quot;' + esc(s.img) + '&quot;)"></i><span class="mh-t"><b>' + esc(s.t) + "</b><span>" + esc(s.a) + '</span></span>' + (view === "day" ? '<span class="mh-sp"></span>' : "") + '<span class="mh-v">' + val(x, p) + "</span></button></li>";
     }).join("") + "</ol>";
+    if (view === "day") sparks();
     if (quiet) { rowMarks(); return; }   // 검색 중에는 위 그래프를 그대로 둬요
     if (!r.length && !Q) { pk.hidden = true; pk.classList.remove("wt"); return; }
     if (Q) r = rows;
