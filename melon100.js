@@ -67,8 +67,10 @@
     '<button type="button" class="mh-jk" aria-pressed="false">정국<span> 곡만</span></button></div><div class="mh-pk wt"></div><div class="mh-b"><p class="lv-empty sk">불러오는 중...</p></div>';
   var $ = function (q) { return root.querySelector(q); };
   var box = $(".mh-b"), nv = $(".mh-nv").querySelectorAll("[data-mv]"), lb = $(".mh-lb"), cal = null, cm = null;
-  var pk = root.querySelector(".mh-pk"), pick = null, pickJ = null, cmps = [], sel = [], picking = false, tcmp = 24, dcmp = 7, MJ = null, metric = "rank", span = 12, tipI = -1;
-  var view = "live", only = false, C = {}, date = null, hour = null, dd = null, dLast = null, seq = 0, on = false;
+  var pk = root.querySelector(".mh-pk"), pick = null, pickJ = null, cmps = [], sel = [], picking = false, tcmp = 24, dcmp = 7, MJ = null, metric = "rank", span = view === "day" ? 7 : 12, tipI = -1;
+  var view = "live"; try { var sv = sessionStorage.getItem("jkM100View"); if (sv === "hot" || sv === "day") view = sv; } catch (e) {}   // 새로고침해도 보던 탭 그대로 (창을 닫으면 TOP100부터)
+  window.m100View = view;
+  var only = false, C = {}, date = null, hour = null, dd = null, dLast = null, seq = 0, on = false;
 
   $(".mh-d").textContent = dlb(today()); $(".mh-h").textContent = " " + +kst().slice(11, 13) + "시";   // 자리만 잡아 둬요 (숫자가 오기 전까지 안 보여요)
   function noPk() { if (pk.classList.contains("wt")) { pk.classList.remove("wt"); pk.hidden = true; } }
@@ -577,6 +579,7 @@
     var b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.dataset.v || b.dataset.mv) shut();
     if (b.dataset.v) { if (b.dataset.v !== view) { sel = []; marks(); bar(); picking = false; view = b.dataset.v; if (view === "hot" && date && date < HOT0) { date = null; hour = null; }   // 비교 중인 곡은 그대로 두고 TOP100↔일간만 바꿔요
+      try { sessionStorage.setItem("jkM100View", view); } catch (e) {}
       window.m100View = view; if (window.stRender && location.hash === "#top100") window.stRender(); metric = "rank"; span = view === "day" ? 7 : 12; tipI = -1; draw(); } return; }
     if (b.classList.contains("mh-jk")) { only = !only; b.setAttribute("aria-pressed", only); draw(); return; }
     if (b.dataset.mv) {
