@@ -129,7 +129,7 @@
     x.save(); x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 80; x.shadowOffsetY = 30; rr(70, cy, o.W - 140, ch, 52); x.fillStyle = "rgba(22,22,28,0.85)"; x.fill(); x.restore();
     x.strokeStyle = "rgba(255,255,255,0.12)"; x.lineWidth = 2; rr(70, cy, o.W - 140, ch, 52); x.stroke();
   }
-  function cardFoot(o, y) { footBun(o.x, getComputedStyle(document.body).fontFamily, o.W / 2, y, 28); o.t("0901hz.github.io/stream", o.W / 2, y + 42, 24, "500", "rgba(255,255,255,0.45)", "center", 1); }
+  function cardFoot(o, y) { footBun(o.x, getComputedStyle(document.body).fontFamily, o.W / 2, y, 28); o.t("0901hz.com", o.W / 2, y + 42, 24, "500", "rgba(255,255,255,0.45)", "center", 1); }
   function drawGraph(m, NAME, ref, art, cb) {
     var F = getComputedStyle(document.body).fontFamily, o = canvasBase(art, F), x = o.x, t = o.t;
     var cy = 110, ch = 1050; cardShell(o, cy, ch);
@@ -287,7 +287,7 @@
       }
     });
     footBun(x, F, W / 2, cy + ch + 110, 30);
-    t("0901hz.github.io/stream", W / 2, cy + ch + 156, 26, "500", "rgba(255,255,255,0.45)", "center", 1);
+    t("0901hz.com", W / 2, cy + ch + 156, 26, "500", "rgba(255,255,255,0.45)", "center", 1);
     try {
       c.toBlob(function (b) { cb(b, "jk-chart-" + ref.replace(/\D/g, "").slice(0, 10) + ".png"); }, "image/png");
     } catch (e) { if (art) draw(m, NAME, ref, null, cb); }

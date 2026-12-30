@@ -602,7 +602,7 @@
       var bn = BUN2, bs = 45; x.font = "700 28px " + F; var tw = x.measureText("정국 음원정보팀").width, ok = bn.complete && bn.naturalWidth, sx = W / 2 - ((ok ? bs + 10 : 0) + tw) / 2;
       if (ok) { x.drawImage(bn, sx, cy + ch + 70 - bs * 0.78, bs, bs); sx += bs + 10; }
       t("정국 음원정보팀", sx, cy + ch + 70, 28, "700", "rgba(255,255,255,0.85)");
-      t("0901hz.github.io/stream", W / 2, cy + ch + 112, 24, "500", "rgba(255,255,255,0.45)", "center", 1);
+      t("0901hz.com", W / 2, cy + ch + 112, 24, "500", "rgba(255,255,255,0.45)", "center", 1);
       c.toBlob(function (bl) {
         var name = (isDay ? "jk-daily-" : "jk-hourly-") + day.replace(/\D/g, "") + ".png", f = new File([bl], name, { type: "image/png" });
         if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
