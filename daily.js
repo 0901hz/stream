@@ -150,7 +150,7 @@
     x.strokeStyle = "rgba(255,255,255,0.12)"; x.lineWidth = 2; rr(70, 90, W - 140, H - 240, 52); x.stroke();
     x.font = "700 28px " + F; var tw = x.measureText("정국 음원정보팀").width, bs = 45, ok = BUN.complete && BUN.naturalWidth, sx = W / 2 - ((ok ? bs + 10 : 0) + tw) / 2;
     if (ok) { x.drawImage(BUN, sx, H - 88 - bs * 0.78, bs, bs); sx += bs + 10; }
-    t("정국 음원정보팀", sx, H - 88, 28, "700", "rgba(255,255,255,0.85)"); t("0901hz.github.io/stream", W / 2, H - 46, 24, "500", "rgba(255,255,255,0.45)", "center");
+    t("정국 음원정보팀", sx, H - 88, 28, "700", "rgba(255,255,255,0.85)"); t("0901hz.com", W / 2, H - 46, 24, "500", "rgba(255,255,255,0.45)", "center");
     return { c: c, x: x, t: t, rr: rr, W: W };
   }
   function head(o, art, label, date, title) {
