@@ -236,7 +236,7 @@
       if (get("jkMoved") || document.querySelector(".ntf-a")) return !!document.querySelector(".ntf-a");
       if (document.querySelector(".tbe,.tba.on")) return true;
       var a = document.createElement("div"); a.className = "ntf-a ntf-m"; a.setAttribute("role", "dialog"); a.setAttribute("aria-modal", "true"); a.setAttribute("aria-label", "주소 변경 안내");
-      a.innerHTML = '<div><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7.3l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10.5a4 4 0 0 0-5.7-.3l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg></u><b>사이트 주소가 바뀌었어요</b><small class="ntf-d">0901hz.com</small><small class="ntf-g">예전 홈 아이콘은 지우고 다시 추가해 주세요. 알림은 위의 종을 한 번 더 누르면 켜져요.</small><p><button type="button" class="y">알겠어요</button></p></div>';
+      a.innerHTML = '<div><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7.3l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10.5a4 4 0 0 0-5.7-.3l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg></u><b>사이트 주소가 바뀌었어요</b><small class="ntf-d">0901hz.com</small><small class="ntf-g">홈 화면에 추가해 두셨다면 예전 아이콘은 지우고 다시 추가해 주세요.<br>알림은 위의 종을 한 번 더 누르면 켜져요.</small><p><button type="button" class="y">알겠어요</button></p></div>';
       a.addEventListener("click", function (e) { if (!e.target.closest("button")) return; a.remove(); set("jkMoved", "1"); try { sessionStorage.setItem("jkMovedNow", "1"); } catch (er) {} });
       document.body.appendChild(a);
       return true;
